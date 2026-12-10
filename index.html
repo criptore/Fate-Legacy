@@ -41,10 +41,12 @@
 </script>
 <title>Fate Legacy · Survive the Spell</title>
 <meta name="description" content="A narrative life-sim in a world of Nightmares. Awaken, survive your trials, and climb the Soul Ranks — if your lifespan lets you." />
-<meta name="theme-color" content="#0a0a0f" />
+<meta name="theme-color" content="#0b0a09" />
 <link rel="icon" href="data:," />
-<link rel="stylesheet" href="css/tokens.css?v=0.5.3" />
-<link rel="stylesheet" href="css/main.css?v=0.5.3" />
+<link rel="preload" href="fonts/jacquard-24-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="fonts/crimson-pro-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="css/tokens.css?v=0.6.0" />
+<link rel="stylesheet" href="css/main.css?v=0.6.0" />
 <!-- Anonymous visit counter (GoatCounter): no cookies, no personal data,
      nothing stored in the browser. It counts page views, plus two events
      sent from js/ui.js (a life started, a life ended and how far it got),
@@ -57,8 +59,10 @@
 <div id="app">
   <!-- HOME -->
   <section class="screen" id="screen-home">
-    <div class="wrap">
-      <h1 class="logo">FATE<span>LEGACY</span></h1>
+    <div class="wrap home">
+      <span class="vortex vortex-home" aria-hidden="true"></span>
+      <span class="kicker">Survive the Spell</span>
+      <h1 class="logo">Fate Legacy</h1>
       <p class="tagline">The Spell chose you. Everything after that is your own doing.</p>
       <div class="stack">
         <button class="btn btn-primary" id="btn-continue" hidden>Continue</button>
@@ -71,99 +75,137 @@
     </div>
   </section>
 
-  <!-- ORIGIN -->
-  <section class="screen" id="screen-origin" hidden>
-    <div class="wrap">
-      <h2 class="end-title">Where the Spell finds you</h2>
-      <p class="end-cause">Very few people from the outskirts survive the First Nightmare. This is the difficulty setting.</p>
-      <div class="stack" id="origin-list"></div>
+  <!-- ORIGIN (a new life) -->
+  <section class="screen screen-create" id="screen-origin" hidden>
+    <header class="create-head">
+      <span class="vortex vortex-create" aria-hidden="true"></span>
+      <div>
+        <span class="kicker">Fate Legacy</span>
+        <h1 class="create-title">A New Life</h1>
+      </div>
+    </header>
+    <div class="create-grid">
+      <section class="create-origins">
+        <h2 class="label-sc">Where the Spell finds you</h2>
+        <p class="create-note">Very few people from the outskirts survive the First Nightmare. This is the difficulty setting.</p>
+        <div class="origin-cards" id="origin-list"></div>
+      </section>
+      <section class="framed create-nature" aria-live="polite">
+        <div class="head-row">
+          <h2 class="section-title">Your nature</h2>
+          <span class="kicker" id="origin-picked"></span>
+        </div>
+        <div class="nature-list" id="origin-stats"></div>
+        <p class="create-desc" id="origin-desc"></p>
+        <button class="btn btn-primary" id="btn-begin" type="button">Begin this life</button>
+      </section>
     </div>
   </section>
 
   <!-- GAME -->
-  <section class="screen" id="screen-game" hidden>
-    <header class="hud">
-      <div class="hud-row">
-        <div class="rank-badge">
-          <span class="rank-badge-name" id="hud-rank">Dormant</span>
-          <span class="rank-pips" id="hud-pips"></span>
+  <section class="screen screen-game" id="screen-game" hidden>
+    <!-- Desktop: the shared sidebar (age, attributes, sections, last
+         entries of the chronicle). Phones get .hud and .tabbar instead. -->
+    <aside class="sidebar" id="sidebar" aria-label="Status">
+      <div class="sb-id">
+        <span class="vortex vortex-age" id="sb-vortex"><span class="vortex-core" id="sb-age"></span></span>
+        <div class="sb-who">
+          <span class="sb-name" id="sb-rank"></span>
+          <span class="sb-sub" id="sb-sub"></span>
+          <span class="rank-pips" id="sb-pips"></span>
         </div>
-        <span class="hud-age" id="hud-age"></span>
       </div>
-      <div class="lifebar" title="Remaining lifespan">
-        <div class="lifebar-fill" id="hud-life"></div>
-      </div>
-      <!-- The runes: this is the Spell's status page, the way the book
-           describes it — written where only the carrier can see it. -->
-      <div class="rune-strip" id="hud-runes"></div>
-      <button class="rune-expand" id="hud-expand" type="button" aria-expanded="false">
-        <span id="hud-expand-label">More runes ▾</span>
-      </button>
-      <div class="rune-panel" id="hud-panel" hidden>
-        <div class="rune-strip rune-strip-secondary" id="hud-runes-secondary"></div>
-        <p class="rune-flaw" id="hud-flaw"></p>
-      </div>
-    </header>
-
-    <!-- Wide screens only (css/main.css): the Status page, kept open beside
-         the story and refreshed after every choice (issue #45). -->
-    <aside class="side-status" id="side-status" aria-label="Spell Status Page">
-      <h3>Spell Status Page</h3>
-      <div id="side-status-body"></div>
+      <div class="sb-stats" id="sb-stats"></div>
+      <nav class="sb-nav" aria-label="Sections">
+        <button type="button" class="on" aria-current="page">Story</button>
+        <button type="button" data-open="sheet">Status</button>
+        <button type="button" data-open="guide">Guide</button>
+        <button type="button" data-open="quit">Abandon</button>
+      </nav>
+      <div class="sb-log" id="sb-log"></div>
     </aside>
 
-    <main class="story" id="story">
-      <h2 class="event-title" id="event-title"></h2>
-      <div class="event-text" id="event-text"></div>
-      <div class="outcome" id="outcome" hidden></div>
-      <div class="choices" id="choices"></div>
+    <header class="hud" id="hud">
+      <button class="vortex vortex-age" id="hud-vortex" type="button" title="Open Status">
+        <span class="vortex-core" id="hud-age"></span>
+      </button>
+      <div class="hud-stats" id="hud-stats"></div>
+    </header>
+
+    <main class="play" id="story">
+      <div class="trial-bar" id="trial-bar" hidden>
+        <span class="kicker kicker-red" id="trial-tier"></span>
+        <span class="trial-name" id="trial-name"></span>
+      </div>
+      <div class="play-grid">
+        <section class="scene framed">
+          <div class="scene-visual" aria-hidden="true"></div>
+          <span class="scene-kicker" id="scene-kicker"></span>
+          <h1 class="event-title" id="event-title"></h1>
+          <div class="event-text" id="event-text"></div>
+        </section>
+        <section class="decide">
+          <div class="choose-head" id="choose-head">
+            <span class="choose-title">Choose</span>
+            <span class="choose-sub" id="choose-sub">your odds are written</span>
+          </div>
+          <div class="choices" id="choices"></div>
+          <div class="outcome" id="outcome" hidden></div>
+          <div class="next" id="next"></div>
+        </section>
+      </div>
     </main>
 
-    <footer class="toolbar">
-      <button class="btn btn-ghost" id="btn-sheet">Status</button>
-      <button class="btn btn-ghost" id="btn-guide-game" type="button">Guide</button>
-      <button class="btn btn-ghost" id="btn-quit">Abandon</button>
-    </footer>
+    <nav class="tabbar" aria-label="Sections">
+      <button type="button" class="on" aria-current="page">Story</button>
+      <button type="button" id="btn-sheet" data-open="sheet">Status</button>
+      <button type="button" id="btn-guide-game" data-open="guide">Guide</button>
+      <button type="button" id="btn-quit" data-open="quit">Abandon</button>
+    </nav>
   </section>
 
   <!-- DEATH / EPILOGUE -->
   <section class="screen screen-end" id="screen-end" hidden>
-    <div class="wrap">
-      <div class="end-badge">
-        <div class="rank-badge rank-badge-lg">
-          <span class="rank-badge-name" id="end-rank-name">Dormant</span>
-          <span class="rank-pips" id="end-rank-pips"></span>
+    <div class="end-card framed">
+      <section class="end-life">
+        <span class="eclipse-disc" aria-hidden="true"></span>
+        <span class="kicker kicker-red" id="end-rank-name">Dormant</span>
+        <span class="rank-pips" id="end-rank-pips"></span>
+        <h1 class="end-title" id="end-title">Your story ends</h1>
+        <span class="end-age" id="end-age"></span>
+        <p class="end-cause" id="end-cause"></p>
+        <div class="end-figures" id="end-figures"></div>
+        <div class="end-actions">
+          <button class="btn btn-primary" id="btn-again">Begin Again</button>
         </div>
-      </div>
-      <h2 class="end-title" id="end-title">Your story ends</h2>
-      <p class="end-cause" id="end-cause"></p>
-
-      <div class="rune-strip rune-strip-end" id="end-runes"></div>
-
-      <h3 class="end-section-title">Achievements</h3>
-      <div class="achv-grid" id="end-achv"></div>
-
-      <h3 class="end-section-title">Life at a Glance</h3>
-      <div class="stat-grid" id="end-stats"></div>
-      <div id="end-extra"></div>
-
-      <button class="btn btn-primary" id="btn-again">Begin Again</button>
-
-      <div class="feedback-row">
-        <a class="btn btn-ghost" id="link-bug" target="_blank" rel="noopener">Report a bug ↗</a>
-        <a class="btn btn-ghost" id="link-feedback" target="_blank" rel="noopener">Leave feedback ↗</a>
-      </div>
-      <p class="feedback-note">Opens GitHub in a new tab, with this run's details pre-filled. Nothing is sent unless you submit it there — you'll need a (free) GitHub account.</p>
+        <div class="feedback-row">
+          <a class="btn" id="link-bug" target="_blank" rel="noopener">Report a bug ↗</a>
+          <a class="btn" id="link-feedback" target="_blank" rel="noopener">Leave feedback ↗</a>
+        </div>
+        <p class="feedback-note">Opens GitHub in a new tab, with this run's details pre-filled. Nothing is sent unless you submit it there — you'll need a (free) GitHub account.</p>
+        <div class="end-rings" id="end-runes"></div>
+      </section>
+      <section class="end-record">
+        <div id="end-extra"></div>
+        <h3 class="section-title">Achievements</h3>
+        <div class="achv-grid" id="end-achv"></div>
+        <h3 class="section-title">Life at a Glance</h3>
+        <div class="stat-grid" id="end-stats"></div>
+      </section>
     </div>
   </section>
 
-  <!-- STATUS SHEET -->
+  <!-- STATUS SHEET: a drawer on phones, a full page beside the sidebar on
+       a desktop. -->
   <div class="sheet-backdrop" id="sheet" hidden>
-    <div class="sheet">
-      <h3>Spell Status Page</h3>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Spell Status Page">
+      <h3 class="sheet-head">Spell Status Page</h3>
       <div id="sheet-body"></div>
-      <button class="btn btn-ghost hint-toggle" type="button" aria-pressed="false">Stat hints: off</button>
-      <button class="btn" id="btn-sheet-close">Close</button>
+      <div class="sheet-actions">
+        <button class="btn hint-toggle" type="button" aria-pressed="false">Stat hints: off</button>
+        <button class="btn theme-switch" type="button">Day mode: off</button>
+        <button class="btn btn-primary" id="btn-sheet-close">Close</button>
+      </div>
     </div>
   </div>
 
@@ -171,8 +213,8 @@
        Pages are built in ui.js from STATS/RANKS, so they never drift from
        the actual numbers. -->
   <div class="sheet-backdrop" id="guide" hidden>
-    <div class="sheet guide" role="dialog" aria-modal="true" aria-labelledby="guide-title">
-      <h3 id="guide-step"></h3>
+    <div class="sheet guide framed" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <h3 id="guide-step" class="kicker"></h3>
       <h2 class="guide-title" id="guide-title"></h2>
       <div class="guide-body" id="guide-body"></div>
       <div class="guide-dots" id="guide-dots"></div>
@@ -185,49 +227,49 @@
   </div>
 </div>
 
-<script src="js/hooks.js?v=0.5.3"></script>
-<script src="js/data.js?v=0.5.3"></script>
+<script src="js/hooks.js?v=0.6.0"></script>
+<script src="js/data.js?v=0.6.0"></script>
 <!-- CONTENT PACKS. Each slot below belongs to exactly one pull request,
      which replaces its own comment with a <script> tag. Keep the blank
      lines: they are what lets several packs merge without conflicts. -->
-<script src="js/packs/noon-tribute.js?v=0.5.3"></script>
+<script src="js/packs/noon-tribute.js?v=0.6.0"></script>
 
-<script src="js/packs/fleet-never-lands.js?v=0.5.3"></script>
+<script src="js/packs/fleet-never-lands.js?v=0.6.0"></script>
 
-<script src="js/packs/crown-nobody-wears.js?v=0.5.3"></script>
+<script src="js/packs/crown-nobody-wears.js?v=0.6.0"></script>
 
-<script src="js/packs/fifth-nightmare.js?v=0.5.3"></script>
+<script src="js/packs/fifth-nightmare.js?v=0.6.0"></script>
 
-<script src="js/packs/sixth-nightmare.js?v=0.5.3"></script>
+<script src="js/packs/sixth-nightmare.js?v=0.6.0"></script>
 
-<script src="js/packs/hanging-forest.js?v=0.5.3"></script>
+<script src="js/packs/hanging-forest.js?v=0.6.0"></script>
 
-<script src="js/packs/high-rank-events.js?v=0.5.3"></script>
+<script src="js/packs/high-rank-events.js?v=0.6.0"></script>
 
-<script src="js/packs/divine-era.js?v=0.5.3"></script>
+<script src="js/packs/divine-era.js?v=0.6.0"></script>
 
-<script src="js/packs/new-origins.js?v=0.5.3"></script>
+<script src="js/packs/new-origins.js?v=0.6.0"></script>
 
 <!-- slot:pack-spare-1 -->
 
 <!-- slot:pack-spare-2 -->
 
-<script src="js/save.js?v=0.5.3"></script>
-<script src="js/engine.js?v=0.5.3"></script>
+<script src="js/save.js?v=0.6.0"></script>
+<script src="js/engine.js?v=0.6.0"></script>
 <!-- MODULES (features built on Hooks). Same rule: one slot per PR. -->
-<script src="js/modules/aspect-abilities.js?v=0.5.3"></script>
+<script src="js/modules/aspect-abilities.js?v=0.6.0"></script>
 
-<script src="js/modules/rival.js?v=0.5.3"></script>
+<script src="js/modules/rival.js?v=0.6.0"></script>
 
-<script src="js/modules/chronicle.js?v=0.5.3"></script>
+<script src="js/modules/chronicle.js?v=0.6.0"></script>
 
-<script src="js/modules/legacy.js?v=0.5.3"></script>
+<script src="js/modules/legacy.js?v=0.6.0"></script>
 
 <!-- slot:module-spare-1 -->
 
 <!-- slot:module-spare-2 -->
 
-<script src="js/ui.js?v=0.5.3"></script>
+<script src="js/ui.js?v=0.6.0"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   addEventListener("load", function () { navigator.serviceWorker.register("sw.js"); });

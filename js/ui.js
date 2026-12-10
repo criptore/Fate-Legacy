@@ -6,16 +6,18 @@
   const $ = id => document.getElementById(id);
   const el = {
     home:$("screen-home"), origin:$("screen-origin"), game:$("screen-game"), end:$("screen-end"),
-    originList:$("origin-list"),
+    originList:$("origin-list"), originStats:$("origin-stats"), originPicked:$("origin-picked"),
+    originDesc:$("origin-desc"), btnBegin:$("btn-begin"),
     btnNew:$("btn-new"), btnContinue:$("btn-continue"), saveInfo:$("home-save-info"),
-    rank:$("hud-rank"), pips:$("hud-pips"), age:$("hud-age"), life:$("hud-life"),
-    runes:$("hud-runes"), runesSecondary:$("hud-runes-secondary"), flawLine:$("hud-flaw"),
-    expand:$("hud-expand"), expandLabel:$("hud-expand-label"), panel:$("hud-panel"),
-    title:$("event-title"), text:$("event-text"), outcome:$("outcome"), choices:$("choices"),
-    sheet:$("sheet"), sheetBody:$("sheet-body"), sideBody:$("side-status-body"),
-    btnSheet:$("btn-sheet"), btnSheetClose:$("btn-sheet-close"),
-    btnQuit:$("btn-quit"), btnAgain:$("btn-again"),
-    endRankName:$("end-rank-name"), endRankPips:$("end-rank-pips"),
+    hudVortex:$("hud-vortex"), hudAge:$("hud-age"), hudStats:$("hud-stats"),
+    sbVortex:$("sb-vortex"), sbAge:$("sb-age"), sbRank:$("sb-rank"), sbSub:$("sb-sub"), sbPips:$("sb-pips"),
+    sbStats:$("sb-stats"), sbLog:$("sb-log"),
+    trialBar:$("trial-bar"), trialTier:$("trial-tier"), trialName:$("trial-name"), kicker:$("scene-kicker"),
+    title:$("event-title"), text:$("event-text"), outcome:$("outcome"), choices:$("choices"), next:$("next"),
+    chooseHead:$("choose-head"), chooseSub:$("choose-sub"),
+    sheet:$("sheet"), sheetBody:$("sheet-body"),
+    btnSheetClose:$("btn-sheet-close"), btnAgain:$("btn-again"),
+    endRankName:$("end-rank-name"), endRankPips:$("end-rank-pips"), endAge:$("end-age"), endFigures:$("end-figures"),
     endTitle:$("end-title"), endCause:$("end-cause"), endRunes:$("end-runes"),
     endAchv:$("end-achv"), endStats:$("end-stats"), endExtra:$("end-extra"), homeExtra:$("home-extra"),
     linkBug:$("link-bug"), linkFeedback:$("link-feedback"),
@@ -29,32 +31,28 @@
   let S = null;         // current run state
   let EV = null;        // event on screen
 
-  /* ---------- runes ----------
-     The Spell's status page, the way the book describes it: a script only
-     the carrier can see, showing what they are made of right now. Each
-     stat gets a glyph in a ring that glows the colour of the current rank;
-     Aspect gets its own glyph in the memory-gold accent, since it is
-     personal rather than rank-conferred. */
-  const GLYPH = {
-    vitality:"♥", willpower:"◈", perception:"◉", essence:"✦",
-    cunning:"◆", renown:"★", tether:"⚓",
+  /* ---------- rings ----------
+     Each attribute is a ring gauge, filled to its value against what is
+     high for the current rank (a 20 is a lot for a Sleeper and nothing for
+     a Saint), so the rings stay readable all life long. Body and will burn
+     red, the senses gold, the soul and the mind cobalt. */
+  const RING_COLOR = {
+    vitality:"var(--red)", willpower:"var(--red)", perception:"var(--gold)", essence:"var(--blue)",
+    cunning:"var(--blue)", renown:"var(--gold)", tether:"var(--bone)",
   };
+  const RING_TOP = [20, 36, 50, 75, 99, 99, 99];   // ~90th percentile per rank, tools/sim.js
 
-  function runeHTML(def, value) {
-    return `<span class="rune" title="${escape(def.name)} — ${escape(def.desc)}">
-      <span class="rune-glyph">${GLYPH[def.id] ?? "●"}</span>
-      <span class="rune-val">${Math.floor(value)}</span>
-      <span class="rune-label">${escape(def.short)}</span>
-    </span>`;
+  function ringHTML(def, value, size = "", rank = S ? S.rank : 0) {
+    const v = Math.floor(value);
+    const top = def.max && def.max < 99 ? def.max : RING_TOP[rank] ?? 99;
+    const p = Math.max(0, Math.min(100, Math.round(v / top * 100)));
+    return `<span class="ring ${size}" style="--p:${p}%;--c:${RING_COLOR[def.id] ?? "var(--red)"}"><b>${v}</b></span>`;
   }
-
-  function aspectRuneHTML(aspect) {
-    if (!aspect) return "";
-    return `<span class="rune rune-aspect" data-aspect title="${escape(aspect.name)} — ${escape(aspect.desc)}">
-      <span class="rune-glyph">✧</span>
-      <span class="rune-name">${escape(aspect.name)}</span>
-      <span class="rune-label">Aspect</span>
-    </span>`;
+  /* "VIT" -> "Vit": the small caps face draws the rest as small capitals. */
+  const shortName = def => def.short[0] + def.short.slice(1).toLowerCase();
+  /* A ring with its short name beside it: the header, the sidebar, the end. */
+  function statHTML(def, value, size = "") {
+    return `<span class="stat" title="${escape(def.name)} — ${escape(def.desc)}">${ringHTML(def, value, size)}<span class="stat-k">${escape(shortName(def))}</span></span>`;
   }
 
   /* A Flaw's mechanical price, spelled out. Player feedback: the poetic
@@ -119,6 +117,8 @@
   /* ---------- screens ---------- */
   function show(name) {
     for (const k of ["home","origin","game","end"]) el[k].hidden = (k !== name);
+    document.body.classList.toggle("in-game", name === "game");
+    if (name !== "game") document.body.classList.remove("in-trial");
     /* A screen switch is a new page as far as the reader is concerned.
        Without this, the end screen can appear scrolled halfway down —
        whatever position a long event happened to leave the page at —
@@ -128,55 +128,72 @@
   }
 
   /* ---------- HUD ---------- */
+  /* The rank as the Spell names you. Canon: you are an "Aspirant" until you
+     pass the First Nightmare, a "Sleeper" until you return from the Dream
+     Realm, and only then Awakened. All three are the Dormant soul rank. */
+  function rankLabel(st = S) {
+    const r = Engine.rank(st);
+    if (st.rank === 0 && st.chapter === "aspirant") return "Aspirant";
+    return r.common === r.name ? r.name : `${r.name} · ${r.common}`;
+  }
+
+  const TRIAL_TIER_NAME = { first:"First Nightmare", second:"Second Nightmare", third:"Third Nightmare", fourth:"Fourth Nightmare", fifth:"Fifth Nightmare", sixth:"Sixth Nightmare" };
+
   function renderHud() {
     const r = Engine.rank(S);
     document.body.dataset.rank = r.id;
-    /* Canon: you are an "Aspirant" until you pass the First Nightmare, a
-       "Sleeper" until you return from the Dream Realm, and only then Awakened.
-       All three are the Dormant soul rank; only the word changes. */
-    el.rank.textContent = S.chapter === "aspirant" ? "Aspirant"
-      : (r.common === r.name ? r.name : `${r.name} · ${r.common}`);
-    renderPips(el.pips, S.rank);
 
+    /* Age sits in the ring vortex; the lit part of the vortex is the
+       lifespan still ahead of you. */
     const span = Engine.lifespanYears(S);
-    el.age.textContent = span == null
-      ? `Age ${Engine.years(S).toLocaleString()} · unbound`
-      : `Age ${Engine.years(S).toLocaleString()} / ${span.toLocaleString()}`;
-    el.life.style.width = (Engine.lifeRemaining(S) * 100).toFixed(1) + "%";
+    const age = Engine.years(S);
+    const life = (Engine.lifeRemaining(S) * 100).toFixed(1) + "%";
+    const ageTitle = span == null ? `Age ${age.toLocaleString()} · unbound`
+      : `Age ${age.toLocaleString()} of a ${span.toLocaleString()}-year lifespan`;
+    for (const [v, a] of [[el.hudVortex, el.hudAge], [el.sbVortex, el.sbAge]]) {
+      v.style.setProperty("--life", span == null ? "100%" : life);
+      v.title = ageTitle;
+      a.textContent = age.toLocaleString();
+    }
 
-    // Primary runes: always visible while playing — VIT/WIL/PER/ESS, plus
-    // Aspect once the Spell has granted one.
-    const aspect = S.aspect && ASPECTS.find(a => a.id === S.aspect);
-    el.runes.innerHTML = STATS.filter(d => d.hud).map(d => runeHTML(d, S.stats[d.id] ?? 0)).join("")
-      + aspectRuneHTML(aspect);
+    const hud = STATS.filter(d => d.hud);
+    el.hudStats.innerHTML = hud.map(d => statHTML(d, S.stats[d.id] ?? 0)).join("");
+    el.sbStats.innerHTML = hud.map(d => statHTML(d, S.stats[d.id] ?? 0, "ring-lg")).join("");
+    el.sbRank.textContent = rankLabel();
+    const origin = Engine.ORIGINS().find(o => o.id === S.origin);
+    el.sbSub.textContent = span == null ? `Age ${age.toLocaleString()} · unbound`
+      : `Age ${age.toLocaleString()} / ${span.toLocaleString()}`;
+    el.sbSub.title = origin ? origin.name : "";
+    renderPips(el.sbPips, S.rank);
 
-    // Secondary runes: Cunning/Renown/Tether, plus the Flaw's text. Tucked
-    // behind the expander so the always-on strip stays short on a phone.
-    el.runesSecondary.innerHTML = STATS.filter(d => !d.hud).map(d => runeHTML(d, S.stats[d.id] ?? 0)).join("");
-    const flaw = S.flaw && FLAWS.find(f => f.id === S.flaw);
-    const lin = S.lineage && LINEAGES.find(l => l.id === S.lineage);
-    const cls = Engine.soulClass(S);
-    const lines = [];
-    /* Aspect first: its rune only carries a hover title, which a phone can
-       never show, so this line is the only place mobile players can read it. */
-    if (aspect) lines.push(`Aspect — ${aspect.name}${S.aspectRank && S.aspectRank !== "Dormant" ? ` (${S.aspectRank} rank)` : ""}: ${aspect.desc}${aspectGift(aspect)}`);
-    if (lin && lin.id !== "none") lines.push(`Lineage — ${lin.name}${lin.divine ? " (divine)" : ""}: ${lin.desc}`);
-    if (flaw) lines.push(`Flaw — ${flaw.name}: ${flaw.desc} ${flawCost(flaw)}.`);
-    /* Class only earns HUD space once it stops being the default. Everyone
-       starts a Beast with one core and almost everyone stays one. */
-    if ((S.soulClass ?? 0) > 0) lines.push(`Class — ${cls.name}, ${cls.cores} Soul Cores.`);
-    if (S.echoes && S.echoes.length) lines.push(`Echoes — ${S.echoes.map(e => ECHOES[e].name).join(", ")}.`);
-    el.flawLine.textContent = lines.join("  ·  ");
-    renderSide();
+    /* The last two lines of the chronicle (js/modules/chronicle.js). */
+    const log = (S.chronicle ?? []).slice(-2);
+    el.sbLog.innerHTML = log.length
+      ? `<span class="label-sc">Last entries</span>` + log.map(e => `<span>Age ${e.y}. ${escape(e.t)}</span>`).join("")
+      : "";
+
+    /* Inside a Nightmare the page turns: fingerprint ground, red frame. */
+    const trial = !S.dead && S.currentTrial;
+    document.body.classList.toggle("in-trial", !!trial);
+    el.trialBar.hidden = !trial;
+    if (trial) {
+      el.trialTier.textContent = TRIAL_TIER_NAME[trial.tier] ?? "Nightmare";
+      el.trialName.textContent = trial.name;
+    }
+    el.kicker.textContent = trial
+      ? `${TRIAL_TIER_NAME[trial.tier] ?? "Nightmare"} · ${trial.name}`
+      : rankLabel();
   }
 
   /* ---------- stat hints ----------
      Player feedback: naming the rolled stat under every choice turns a
      decision into "press the button you're best at". Hidden by default, so
      you choose by what your character would do; the roll line after the
-     choice still names the stat, so the system stays learnable. Only stat
-     names are stripped; flavour after them ("Willpower. Years of it." ->
-     "Years of it.") and non-stat hints (costs, warnings) are kept.
+     choice still names the stat, so the system stays learnable. With hints
+     on, each choice card names the attribute it rolls and the odds of
+     passing ("your odds are written"). Flavour
+     after a stat name ("Willpower. Years of it." -> "Years of it.") and
+     non-stat hints (costs, warnings) are always kept.
      Display preference, kept outside the save like the theme. */
   const HINTS_KEY = "fatelegacy.statHints";
   let showStatHints = false;
@@ -191,11 +208,11 @@
     return parts.length ? ` (${parts.join(", ")})` : "";
   }
 
-  function shownHint(c) {
-    if (showStatHints) return c.hint ? c.hint + aidHint(c) : aidHint(c).trim();
-    if (!c.hint) return c.hint;
-    // A bare stat name on an unchecked choice advertises what it pays out —
-    // the same min-maxing nudge, so it goes too.
+  /* The hint with any stat name taken out: what is left is flavour or a
+     warning, and is shown whatever the toggle says. */
+  function flavourHint(c) {
+    if (!c.hint) return "";
+    // A bare stat name on an unchecked choice advertises what it pays out.
     if (!c.check) return STATS.some(d => d.name === c.hint) ? "" : c.hint;
     const name = Engine.statDef(c.check.stat)?.name;
     const names = [name, name && name.split(" ").pop()].filter(Boolean);   // "Soul Essence" / "Essence"
@@ -204,6 +221,32 @@
       if (c.hint.startsWith(n + ".")) return c.hint.slice(n.length + 1).trim();
     }
     return c.hint;
+  }
+
+  /* The card's top line: the attribute rolled, with hints on. */
+  function statLine(c) {
+    if (!showStatHints) return "";
+    if (c.check) return (Engine.statDef(c.check.stat)?.name ?? c.check.stat) + aidHint(c);
+    return STATS.some(d => d.name === c.hint) ? c.hint : "";
+  }
+
+  /* The odds of passing, with hints on. Passive bonuses count (a Domain, a
+     past life's notes); an Aspect Ability counts once it is armed. Read
+     with S.armed cleared, because arming is spent by the real roll. */
+  function oddsOf(c) {
+    if (!showStatHints || !c.check || !S) return "";
+    const armed = S.armed;
+    S.armed = null;
+    let extra = 0;
+    try { extra = Hooks.collect("checkMods", S, c).reduce((n, m) => n + (m?.value ?? 0), 0); }
+    finally { S.armed = armed; }
+    if (armed) extra += armedBonus(c);
+    return Math.round(Engine.odds(S, c, extra) * 100) + "%";
+  }
+  /* What the armed Aspect Ability would add (js/modules/aspect-abilities.js
+     exposes it; without that module, nothing). */
+  function armedBonus(c) {
+    try { return globalThis.AspectAbilities?.bonus?.(S, c) ?? 0; } catch (e) { return 0; }
   }
 
   function syncHintToggles() {
@@ -223,16 +266,30 @@
   for (const b of document.querySelectorAll(".hint-toggle")) b.onclick = toggleStatHints;
   syncHintToggles();
 
-  /* ---------- event ---------- */
+  /* ---------- event ----------
+     The scene is a card; the choices are arched tarot cards, three across.
+     The one you take turns red and stays up while the outcome is read. */
+  function cardHTML(c) {
+    const flav = flavourHint(c);
+    return `<span class="tarot-stat">${escape(statLine(c))}</span>
+      <span class="tarot-label">${escape(c.label)}${flav ? `<span class="tarot-hint">${escape(flav)}</span>` : ""}</span>
+      <span class="tarot-odds">${escape(oddsOf(c))}</span>`;
+  }
+
   function renderEvent(ev) {
     EV = ev;
     el.outcome.hidden = true;
     el.outcome.className = "outcome";
+    el.next.innerHTML = "";
+    el.chooseHead.hidden = false;
+    el.chooseSub.hidden = !showStatHints;
     el.title.textContent = ev.title ?? "";
     el.text.textContent = Engine.eventText(S, ev) ?? "";
     el.choices.innerHTML = "";
     for (const node of Hooks.collect("choiceBar", S, ev)) el.choices.appendChild(node);
 
+    const cards = document.createElement("div");
+    cards.className = "cards";
     ev.choices.forEach((c, i) => {
       const ok = Engine.choiceAvailable(S, c);
       /* A choice written for one Aspect or Flaw is hidden from everyone else,
@@ -242,13 +299,24 @@
                       (c.requires?.flaw && !c.requires.flaw.includes(S.flaw));
       if (notMine) return;
       const b = document.createElement("button");
-      b.className = "btn";
+      b.type = "button";
+      b.className = "tarot";
+      b.dataset.i = i;
       b.disabled = !ok;
-      const hint = shownHint(c);
-      b.innerHTML = escape(c.label) + (hint ? `<span class="choice-hint">${escape(hint)}</span>` : "");
+      b.innerHTML = cardHTML(c);
       if (ok) b.onclick = () => resolve(i);
-      el.choices.appendChild(b);
+      cards.appendChild(b);
     });
+    const n = cards.children.length;
+    cards.dataset.n = n >= 5 ? 3 : n;
+    el.choices.appendChild(cards);
+    /* Arming an Aspect Ability changes the odds: redraw them. */
+    el.choices.querySelector(".ability-bar")?.addEventListener("click", () => setTimeout(() => {
+      for (const b of cards.querySelectorAll(".tarot")) {
+        const o = b.querySelector(".tarot-odds");
+        if (o) o.textContent = oddsOf(ev.choices[b.dataset.i]);
+      }
+    }));
     renderHud();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -257,16 +325,30 @@
     const out = Engine.choose(S, EV, i);
     Save.write(S);
 
+    /* The card you took stays, filled red; the others step back. */
+    for (const b of el.choices.querySelectorAll(".tarot")) {
+      b.disabled = true;
+      b.onclick = null;
+      b.classList.add(+b.dataset.i === i ? "picked" : "spent");
+    }
+    el.choices.querySelector(".ability-bar")?.remove();
+
     const parts = [];
     if (out.rollInfo) {
       const r = out.rollInfo;
-      const label = Engine.statDef(r.statId)?.short ?? r.statId;
-      const extra = (r.weapon ? ` + Weapon ${r.weapon}` : "") + (r.echoDie ? ` + Echo d${r.echoDie} (${r.echoRoll})` : "") +
-        (r.mods ?? []).map(m => ` ${m.value < 0 ? "−" : "+"} ${escape(m.label)} ${Math.abs(m.value)}`).join("");
-      parts.push(`<div class="choice-hint">${r.die} + ${label} ${r.stat}${extra} vs ${r.dc} — ${out.ok ? "success" : "failure"}</div>`);
-      if (out.soaked) parts.push(`<div class="choice-hint">Armor took ${out.soaked} Vitality of it.</div>`);
+      const name = Engine.statDef(r.statId)?.name ?? r.statId;
+      const extra = (r.weapon ? `, Weapon ${r.weapon}` : "") + (r.echoDie ? `, Echo ${r.echoRoll} on a d${r.echoDie}` : "") +
+        (r.mods ?? []).map(m => `, ${escape(m.label)} ${m.value < 0 ? "−" : "+"}${Math.abs(m.value)}`).join("");
+      parts.push(`<div class="roll${out.ok ? "" : " fail"}">
+        <span class="vortex"><span class="vortex-core">${r.die}</span></span>
+        <span class="roll-txt">
+          <span class="roll-head">${escape(name)} check · ${out.ok ? "success" : "failure"}</span>
+          <span class="roll-line">${r.die} on the die, plus ${escape(name)} ${r.stat}${extra}, against ${r.dc}.</span>
+        </span>
+      </div>`);
+      if (out.soaked) parts.push(`<div class="note">Armor took ${out.soaked} Vitality of it.</div>`);
     }
-    if (out.text) parts.push(escape(out.text).replace(/\n/g, "<br>"));
+    if (out.text) parts.push(`<p class="outcome-text">${escape(out.text).replace(/\n/g, "<br>")}</p>`);
     if (out.deltas.length) {
       parts.push(`<div class="deltas">` + out.deltas.map(d => {
         const def = Engine.statDef(d.id);
@@ -279,13 +361,14 @@
     el.outcome.hidden = !parts.length;
     if (out.ok === false) el.outcome.classList.add("fail");
 
-    el.choices.innerHTML = "";
+    el.next.innerHTML = "";
     const next = document.createElement("button");
     next.className = "btn btn-primary";
     next.textContent = S.dead ? "…" : "Continue";
     next.onclick = step;
-    el.choices.appendChild(next);
+    el.next.appendChild(next);
     renderHud();
+    (el.outcome.hidden ? next : el.outcome).scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function step() {
@@ -297,7 +380,6 @@
   }
 
   /* ---------- end ---------- */
-  const TRIAL_TIER_NAME = { first:"First Nightmare", second:"Second Nightmare", third:"Third Nightmare", fourth:"Fourth Nightmare" };
 
   function buildAchievements() {
     const items = [];
@@ -356,6 +438,9 @@
     return `${REPO_URL}/issues/new?${params.toString()}`;
   }
 
+  const ORDINAL = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"];
+  const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+
   function end() {
     show("end");
     const r = Engine.rank(S);
@@ -364,15 +449,25 @@
       hollow:"Hollow", lost:"Lost", murdered:"Murdered", war:"Killed in the war of the Domains",
       chain:"Killed by the Chain of Nightmares", age:"Died of the years", wounds:"Died of wounds",
       ascension:"Unmade on the Path" };
-    const finalRankLabel = S.rank === 0 && S.chapter === "aspirant" ? "Aspirant" : (r.common === r.name ? r.name : `${r.name} · ${r.common}`);
+    const finalRankLabel = rankLabel();
     el.endRankName.textContent = finalRankLabel;
     renderPips(el.endRankPips, S.rank);
     el.endTitle.textContent = Hooks.reduce("endTitle", KIND[S.causeKind] ?? `Died ${r.common}`, S);
+    const born = S.chronicle?.[0]?.y;
+    const age = Engine.years(S).toLocaleString();
+    el.endAge.textContent = `${born != null && born !== Engine.years(S) ? `Age ${born} to ${age}` : `Age ${age}`} · ${r.name}, ${ORDINAL[S.rank] ?? S.rank + 1} of ${NUMBER[RANKS.length] ?? RANKS.length} ranks`;
     el.endCause.textContent = S.cause ?? "The story ends here.";
 
-    const aspect = S.aspect && ASPECTS.find(a => a.id === S.aspect);
-    el.endRunes.innerHTML = STATS.map(d => runeHTML(d, S.stats[d.id] ?? 0)).join("") + aspectRuneHTML(aspect);
+    const figures = [
+      [(S.trials ?? []).length, "Nightmares"],
+      [S.memories.length, "Memories"],
+      [(S.echoes ?? []).length, "Echoes"],
+      [S.eventCount ?? S.history.length, "Decisions"],
+    ];
+    el.endFigures.innerHTML = figures.map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
+    el.endRunes.innerHTML = STATS.map(d => statHTML(d, S.stats[d.id] ?? 0, "ring-lg")).join("");
 
+    const aspect = S.aspect && ASPECTS.find(a => a.id === S.aspect);
     const achievements = buildAchievements();
     el.endAchv.innerHTML = achievements.length
       ? achievements.map(a => `<div class="achv-chip"><b>${escape(a.name)}</b><span>${escape(a.desc)}</span></div>`).join("")
@@ -420,23 +515,51 @@
     const a = S.aspect && ASPECTS.find(x => x.id === S.aspect);
     const f = S.flaw && FLAWS.find(x => x.id === S.flaw);
     const line = (k, v) => `<div class="sheet-line"><span>${escape(k)}</span><span>${escape(v)}</span></div>`;
+    const org = Engine.ORIGINS().find(o => o.id === S.origin);
+    const cl = Engine.soulClass(S);
+    const span = Engine.lifespanYears(S);
+
+    /* Left: who you are. */
+    let id = `<section class="fiche-id">
+      <div class="fiche-visual" aria-hidden="true"></div>
+      <h2 class="fiche-name">${escape(rankLabel())}</h2>
+      <span class="fiche-sub">Age ${Engine.years(S).toLocaleString()}${org ? ` · ${escape(org.name)}` : ""}</span>
+      <p class="fiche-note">${span == null ? "No natural lifespan." : `A natural lifespan of ${span.toLocaleString()} years.`}
+        ${escape(cl.name)} Class, ${cl.cores} Soul Core${cl.cores > 1 ? "s" : ""}.</p>
+    </section>`;
+
+    /* Middle: attributes as rings, then the Aspect and its Flaw. */
+    let nature = `<section class="fiche-col"><h3 class="section-title">Attributes</h3>`;
+    nature += STATS.map(d => `<div class="nature-row">${ringHTML(d, S.stats[d.id] ?? 0, "ring-xl")}
+      <span><span class="nature-k">${escape(d.name)}</span><span class="nature-note">${escape(d.desc)}</span></span></div>`).join("");
+    nature += `<div class="fiche-pair">
+      <div class="fiche-box"><span class="kicker">Aspect${S.aspectRank && S.aspectRank !== "Dormant" ? ` · ${escape(S.aspectRank)} rank` : ""}</span>
+        <b>${a ? escape(a.name) : "—"}</b><span>${a ? escape(a.desc + aspectGift(a)) : "Not yet Awakened"}</span></div>
+      <div class="fiche-box price"><span class="kicker">Flaw</span>
+        <b>${f ? escape(f.name) : "—"}</b><span>${f ? escape(`${f.desc} ${flawCost(f)}.`) : "Not yet Awakened"}</span></div>
+    </div></section>`;
+
+    /* Right: what you carry, then the rest of the page. */
+    let carry = `<section class="fiche-col"><h3 class="section-title">Memories</h3>`;
+    carry += S.memories.length ? S.memories.map(m => {
+      const M = MEMORIES[m];
+      const c = M.type === "Weapon" || M.type === "Armor" || M.type === "Garment" ? "var(--red)" : "var(--gold)";
+      return `<div class="relic" style="--c:${c}"><i></i><span><b>${escape(M.name)}</b><span>${escape(`${M.rank} ${M.type}. ${M.desc} ${memoryEffect(m)}.`)}</span></span></div>`;
+    }).join("") : `<p class="fiche-empty">None yet.</p>`;
+    carry += `<h3 class="section-title">Echoes</h3>`;
+    if (S.echoes && S.echoes.length) {
+      carry += `<p class="sheet-note">An Echo fights beside you: +d${A.echoDie} on dangerous checks. If a fight would kill you, your strongest Echo dies in your place instead.</p>`;
+      carry += S.echoes.map(e => `<div class="relic echo"><i></i><span><b>${escape(ECHOES[e].name)} · ${escape(ECHOES[e].rank)}</b><span>${escape(`${ECHOES[e].desc} ${echoEffect(e)}.`)}</span></span></div>`).join("");
+    } else carry += `<p class="fiche-empty">None bound.</p>`;
 
     let h = line("Soul Rank", `${r.name} · ${r.common}`);
     h += line("Age", `${Engine.years(S).toLocaleString()}`);
     h += line("Natural lifespan", r.lifespan == null ? "None" : `${r.lifespan.toLocaleString()} years`);
-    const org = Engine.ORIGINS().find(o => o.id === S.origin);
     if (org) h += line("Born", org.name);
     if (S.aspectRank) h += line("Spell's appraisal", `${S.aspectRank}-rank Aspect`);
-    const cl = Engine.soulClass(S);
     h += line("Class", `${cl.name} · ${cl.cores} Soul Core${cl.cores > 1 ? "s" : ""}`);
     h += line("Soul fragments", Math.round(S.fragments ?? 0).toLocaleString());
     if (S.region) h += line("Solstice", S.region);
-    h += `<div class="sheet-section">Attributes</div>`;
-    h += `<div class="rune-strip">${STATS.map(d => runeHTML(d, S.stats[d.id] ?? 0)).join("")}${aspectRuneHTML(a)}</div>`;
-    h += `<div class="sheet-section">Aspect</div>`;
-    h += a ? line(a.name, a.desc + aspectGift(a)) : line("—", "Not yet Awakened");
-    h += `<div class="sheet-section">Flaw</div>`;
-    h += f ? line(f.name, `${f.desc} ${flawCost(f)}.`) : line("—", "Not yet Awakened");
     const l = S.lineage && LINEAGES.find(x => x.id === S.lineage);
     h += `<div class="sheet-section">Lineage</div>`;
     h += l ? line(l.name + (l.divine ? " (divine)" : ""), l.desc + lineageBefore(S)) : line("—", "None");
@@ -444,30 +567,31 @@
       h += `<div class="sheet-section">Your organization</div>`;
       h += line(S.org.name, orgLine(S.org));
     }
-    if (S.echoes && S.echoes.length) {
-      h += `<div class="sheet-section">Echoes</div>`;
-      h += `<p class="sheet-note">An Echo fights beside you: +d${A.echoDie} on dangerous checks. If a fight would kill you, your strongest Echo dies in your place instead.</p>`;
-      for (const e of S.echoes) h += line(`${ECHOES[e].name} · ${ECHOES[e].rank}`, `${ECHOES[e].desc} ${echoEffect(e)}.`);
-    }
-    if (S.memories.length) {
-      h += `<div class="sheet-section">Memories</div>`;
-      for (const m of S.memories) h += line(`${MEMORIES[m].name} · ${MEMORIES[m].rank} ${MEMORIES[m].type}`, `${MEMORIES[m].desc} ${memoryEffect(m)}.`);
-    }
     h += Hooks.collect("sheet", S).join("");
-    return h;
+    carry += `<div class="sheet-section">The Spell's record</div>${h}</section>`;
+
+    return `<div class="fiche">${id}${nature}${carry}</div>`;
+  }
+
+  const navButtons = () => document.querySelectorAll(".sb-nav button, .tabbar button");
+  function markNav(which) {
+    for (const b of navButtons()) {
+      const on = (b.dataset.open ?? "story") === which;
+      b.classList.toggle("on", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    }
   }
 
   function openSheet() {
     el.sheetBody.innerHTML = sheetHTML();
     el.sheet.hidden = false;
+    el.sheet.querySelector(".sheet").scrollTop = 0;
+    markNav("sheet");
   }
-
-  const wideScreen = matchMedia("(min-width: 1300px)");
-  function renderSide() {
-    if (!S || !wideScreen.matches) return;
-    el.sideBody.innerHTML = sheetHTML();
+  function closeSheet() {
+    el.sheet.hidden = true;
+    markNav("story");
   }
-  wideScreen.addEventListener?.("change", renderSide);
 
   /* ---------- guide ----------
      First-launch primer, asked for in player feedback: the stat system was
@@ -493,39 +617,41 @@
       <p class="guide-formula">d10 &nbsp;+&nbsp; attribute &nbsp;≥&nbsp; difficulty</p>
       <p>The result shows the exact roll, e.g. <span class="guide-code">7 + WIL 6 vs 12 — success</span>.
       Missing <b>badly</b> on a dangerous check can kill you outright.</p>
-      <p>Prefer to see the attribute before choosing? Turn on <b>Stat hints</b>
-      from the home screen or the Status page.</p>
+      <p>Prefer to see the attribute and your odds before choosing? Turn on
+      <b>Stat hints</b> from the home screen or the Status page: each card then
+      shows what it rolls and its chance of success.</p>
       <p>Greyed-out choices need something you don't have yet. Difficulty rises
       with your rank <i>and</i> with the years you've lived — staying put is
       never perfectly safe.</p>` },
-    { title:"Your runes", body:() => `
-      <p>Your attributes, as the Spell writes them. Higher is better; changes
-      appear in green or red after each choice.</p>
+    { title:"Your attributes", body:() => `
+      <p>Your attributes, as the Spell writes them. Each ring fills as the
+      number grows, measured against what counts as high for your rank.
+      Changes appear in gold or red after each choice.</p>
       <div class="guide-runes">${STATS.map(d => `
         <div class="guide-rune">
-          <span class="rune"><span class="rune-glyph">${GLYPH[d.id] ?? "●"}</span><span class="rune-label">${escape(d.short)}</span></span>
-          <span><b>${escape(d.name)}</b>${d.hud ? "" : ` <span class="guide-tag">More runes</span>`}<br>${escape(d.desc)}</span>
+          ${ringHTML(d, Engine.BASE_STATS[d.id] ?? 0, "", 0)}
+          <span><b>${escape(d.name)}</b> <span class="guide-code">${escape(d.short)}</span><br>${escape(d.desc)}</span>
         </div>`).join("")}
       </div>
-      <p class="guide-note">Runes tagged <i>More runes</i> sit behind <b>More runes ▾</b> under the HUD.
-      Hover a rune (or open Status) to see its meaning again.</p>` },
+      <p class="guide-note">The top of the screen shows ${STATS.filter(d => d.hud).map(d => escape(d.short)).join(", ")}.
+      <b>Status</b> shows all of them, and what each one means.</p>` },
     { title:"Rank, lifespan, Aspect", body:() => `
-      <p>The <b>badge</b> top-left is your Soul Rank, the dots its place on the
-      ladder: ${RANKS.map(r => escape(r.common)).join(" → ")}.</p>
-      <p>The thin <b>bar</b> under it is your remaining lifespan. Each rank lives
-      far longer — but years pass faster the higher you climb, and your
-      <b>Tether</b> to the waking world thins.</p>
+      <p>Your <b>Soul Rank</b> is written above each scene, and its dots sit on
+      the Status page: ${RANKS.map(r => escape(r.common)).join(" → ")}.</p>
+      <p>The red <b>vortex</b> around your age is your lifespan: the part
+      still lit is what you have left. Each rank lives far longer, but years
+      pass faster the higher you climb, and your <b>Tether</b> to the waking
+      world thins.</p>
       <p>You carry an <b>Aspect</b> (your power) from the start; survive the
       First Nightmare and the Spell adds a <b>Flaw</b>, its price: a permanent
-      penalty to some runes, shaped by how you played. Tap the gold Aspect
-      rune to read both.
+      penalty to some attributes, shaped by how you played. Status shows both.
       Later you may gain Memories, Echoes, and more Soul Cores.</p>
       <p><b>Memories</b> give permanent bonuses; in a fight a Weapon also helps
       your roll and Armor softens a failed one. An <b>Echo</b> gives bonuses,
       fights beside you (+d${Engine.AID.echoDie} in a fight), and dies in your place once if
       a fight would kill you. Status lists exactly what each one gives.</p>` },
     { title:"Status, saves, the end", body:() => `
-      <p><b>Status</b> (bottom of the screen) opens your full Spell status page:
+      <p><b>Status</b> (bottom of the screen, or left on a computer) opens your full Spell status page:
       Aspect, Flaw, Lineage, Memories, Echoes.</p>
       <p>The game <b>saves automatically</b> after every choice — close the tab
       and <i>Continue</i> from the home screen.</p>
@@ -578,18 +704,56 @@
   $("btn-guide-home").onclick = openGuide;
   $("btn-guide-game").onclick = openGuide;
 
-  /* ---------- boot ---------- */
+  /* ---------- boot ----------
+     A new life: the Origins as arched cards, and beside them the nature
+     the chosen one gives you. Pick a card, then begin. */
+  const ORIGIN_TAG = { outskirts:"Hard", evacuee:"Hard", citadel:"Fair", sworn_house:"Gentle", clan:"Gentle" };
+  let picked = null;
+
+  function originStats(o) {
+    const st = { ...Engine.BASE_STATS };
+    for (const [id, d] of Object.entries(o.stats ?? {})) st[id] = Math.max(0, (st[id] ?? 0) + d);
+    return st;
+  }
+
+  function pickOrigin(id) {
+    picked = Engine.ORIGINS().find(o => o.id === id) ?? Engine.ORIGINS()[0];
+    for (const b of el.originList.children) {
+      const on = b.dataset.id === picked.id;
+      b.classList.toggle("picked", on);
+      b.setAttribute("aria-pressed", String(on));
+    }
+    const st = originStats(picked);
+    const shown = STATS.filter(d => d.id !== "tether" && (st[d.id] || picked.stats?.[d.id]));
+    el.originStats.innerHTML = shown.map(d => {
+      const m = picked.stats?.[d.id] ?? 0;
+      return `<div class="nature-row">${ringHTML(d, st[d.id], "ring-xl", 0)}
+        <span><span class="nature-k">${escape(d.name)}${m ? `<span class="nature-mod${m < 0 ? " down" : ""}">${m > 0 ? "+" : "−"}${Math.abs(m)}</span>` : ""}</span>
+        <span class="nature-note">${escape(d.desc)}</span></span></div>`;
+    }).join("");
+    el.originPicked.textContent = picked.name;
+    el.originDesc.textContent = picked.desc;
+  }
+
   function chooseOrigin() {
     show("origin");
     el.originList.innerHTML = "";
     for (const o of Engine.ORIGINS()) {
       const b = document.createElement("button");
-      b.className = "btn";
-      b.innerHTML = escape(o.name) + `<span class="choice-hint">${escape(o.desc)}</span>`;
-      b.onclick = () => startNew(o.id);
+      b.type = "button";
+      b.className = "tarot";
+      b.dataset.id = o.id;
+      const short = o.desc.split(/(?<=\.)\s/)[0];
+      b.innerHTML = `<span class="tarot-stat">${escape(ORIGIN_TAG[o.id] ?? "")}</span>
+        <span class="tarot-name">${escape(o.name)}</span>
+        <span class="tarot-text">${escape(short)}</span>`;
+      b.onclick = () => pickOrigin(o.id);
+      b.ondblclick = () => startNew(o.id);
       el.originList.appendChild(b);
     }
+    pickOrigin(picked?.id ?? "citadel");
   }
+  el.btnBegin.onclick = () => startNew(picked.id);
 
   /* Anonymous event counts for the visit counter in index.html. Optional by
      design: blocked, offline or on localhost, window.goatcounter is missing
@@ -621,22 +785,22 @@
     chooseOrigin();
   };
   el.btnAgain.onclick = chooseOrigin;
-  el.btnSheet.onclick = openSheet;
-  el.btnSheetClose.onclick = () => el.sheet.hidden = true;
-  el.sheet.onclick = e => { if (e.target === el.sheet) el.sheet.hidden = true; };
-  el.btnQuit.onclick = () => {
+  el.btnSheetClose.onclick = closeSheet;
+  el.sheet.onclick = e => { if (e.target === el.sheet) closeSheet(); };
+  addEventListener("keydown", e => { if (e.key === "Escape" && !el.sheet.hidden) closeSheet(); });
+  function quit() {
     if (!confirm("Abandon this life?")) return;
-    Save.clear(); show("home"); boot();
-  };
-
-  function setPanel(open) {
-    el.panel.hidden = !open;
-    el.expand.setAttribute("aria-expanded", String(open));
-    el.expandLabel.textContent = open ? "Fewer runes ▴" : "More runes ▾";
+    closeSheet(); Save.clear(); show("home"); boot();
   }
-  el.expand.onclick = () => setPanel(el.panel.hidden);
-  // Tapping the Aspect rune opens the panel where its text is written out.
-  el.runes.onclick = e => { if (e.target.closest("[data-aspect]")) setPanel(true); };
+  /* The phone tab bar and the desktop sidebar carry the same four entries. */
+  for (const b of navButtons()) b.onclick = () => {
+    const what = b.dataset.open;
+    if (what === "sheet") openSheet();
+    else if (what === "guide") openGuide();
+    else if (what === "quit") quit();
+    else closeSheet();
+  };
+  el.hudVortex.onclick = openSheet;
 
   /* Day mode. Persisted separately from the save — it is a display
      preference, not part of any life. Set in <head> too, so the very
@@ -644,11 +808,17 @@
      the toggle works instantly without a reload. */
   function applyTheme(light) {
     document.documentElement.dataset.theme = light ? "light" : "";
-    document.querySelector('meta[name="theme-color"]').content = light ? "#f6f3ec" : "#0a0a0f";
+    document.querySelector('meta[name="theme-color"]').content = light ? "#e4d8b4" : "#0b0a09";
     el.themeToggle.textContent = light ? "☀" : "☾";
+    for (const b of document.querySelectorAll(".theme-switch")) {
+      b.textContent = `Day mode: ${light ? "on" : "off"}`;
+      b.setAttribute("aria-pressed", String(light));
+    }
     try { localStorage.setItem("fatelegacy.theme", light ? "light" : "dark"); } catch (e) {}
   }
-  el.themeToggle.onclick = () => applyTheme(document.documentElement.dataset.theme !== "light");
+  const flipTheme = () => applyTheme(document.documentElement.dataset.theme !== "light");
+  el.themeToggle.onclick = flipTheme;
+  for (const b of document.querySelectorAll(".theme-switch")) b.onclick = flipTheme;
   applyTheme(document.documentElement.dataset.theme === "light");
 
   /* Flush on the way out — mobile users leave by switching tabs. */

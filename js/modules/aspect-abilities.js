@@ -58,6 +58,15 @@
 
   Hooks.on("draw", s => { s.armed = null; });
 
+  /* What the armed Ability would add to this check, without spending it:
+     the choice cards show odds with it counted (js/ui.js). */
+  globalThis.AspectAbilities = {
+    bonus(s, c) {
+      const tier = s.armed && unlocked(s).find(t => t.id === s.armed);
+      return tier && (s.stats.essence ?? 0) >= tier.cost ? bonusFor(s, tier, c) : 0;
+    },
+  };
+
   Hooks.on("checkMods", (s, c) => {
     if (!s.armed) return null;
     const tier = unlocked(s).find(t => t.id === s.armed);
@@ -112,13 +121,13 @@
     const st = document.createElement("style");
     st.id = "ability-style";
     st.textContent = `
-      .ability-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-      .ability-head{width:100%;font:11px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-2,var(--ink-faint))}
-      .ability{flex:1 1 140px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;font:13px/1.3 ui-sans-serif,system-ui,sans-serif}
+      .ability-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+      .ability-head{width:100%;font:14px/1.3 var(--f-sc,serif);letter-spacing:1px;color:var(--accent-2,var(--ink-faint))}
+      .ability{flex:1 1 150px;text-align:left;padding:9px 12px;border:1px solid var(--line-2,var(--line));border-radius:0;background:var(--bg-2,transparent);color:var(--ink);cursor:pointer;font:16px/1.25 var(--f-body,serif)}
       .ability:disabled{opacity:.4;cursor:not-allowed}
       .ability.armed{border-color:var(--accent-2,var(--accent));box-shadow:0 0 0 1px var(--accent-2,var(--accent)) inset}
-      .ability-name{display:block;font-weight:600}
-      .ability-meta{display:block;font-size:11px;color:var(--ink-faint);margin-top:2px}`;
+      .ability-name{display:block;font-family:var(--f-sc,serif)}
+      .ability-meta{display:block;font-size:14px;color:var(--ink-dim,var(--ink-faint));margin-top:2px}`;
     document.head.appendChild(st);
   });
 })();

@@ -39,6 +39,9 @@ const Engine = (() => {
   function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
   /* ---------- run creation ---------- */
+  /* Everyone's attributes before the Origin adds its own. */
+  const BASE_STATS = { vitality:8, willpower:5, perception:5, cunning:5, essence:0, renown:0, tether:10 };
+
   function newRun(originId) {
     const o = ORIGINS.find(x => x.id === originId) || ORIGINS[0];
     const s = {
@@ -50,7 +53,7 @@ const Engine = (() => {
          Aspect without the Flaw or Aspect Ability" — so the Aspect exists from
          infection. The Flaw is only granted on surviving the First Nightmare,
          "in exchange for the power received". (wiki: Awakened / Aspect) */
-      stats: { vitality:8, willpower:5, perception:5, cunning:5, essence:0, renown:0, tether:10 },
+      stats: { ...BASE_STATS },
       appraisal: 0,    // Spell's judgement of the First Nightmare
       fragments: 0,    // soul fragments, 2^(rankDiff) per kill
       soulCores: 1,    // "the average nightmare spell carrier has only one Soul Core"
@@ -655,6 +658,30 @@ const Engine = (() => {
     return Math.min(ERA_CAP, Math.floor(years(s) / 20));
   }
 
+  /* The bar a check must clear: d10 + stat + aid + mods >= dcOf(s, c). */
+  function dcOf(s, c) {
+    return c.check.dcSelf
+      ? (s.stats[c.check.stat] ?? 0) + c.check.dc
+      : c.check.dc + (c.check.dcScale ?? 0) * s.rank + (c.check.dcEra ?? 0) * eraOf(s);
+  }
+
+  /* The chance, 0 to 1, that a check succeeds, before the die is rolled.
+     Shown on the choice cards. It counts the stat, a Weapon, the Echo's die
+     and the passive mods (a Domain, a past life's notes); an Aspect Ability
+     is counted only while it is armed. Deterministic, like checkAid: it
+     never rolls and never spends anything. */
+  function odds(s, c, extraMods = 0) {
+    if (!c.check) return null;
+    const aid = checkAid(s, c);
+    const base = (s.stats[c.check.stat] ?? 0) + aid.weapon + extraMods - dcOf(s, c);
+    const faces = aid.echoDie || 1;
+    let hit = 0;
+    for (let e = 1; e <= faces; e++)
+      for (let r = 1; r <= 10; r++)
+        if (r + base + (aid.echoDie ? e : 0) >= 0) hit++;
+    return hit / (10 * faces);
+  }
+
   function choose(s, ev, index) {
     const out = resolveChoice(s, ev, index);
     if (out.text) out.text = Hooks.reduce("text", out.text, s);
@@ -680,16 +707,13 @@ const Engine = (() => {
          Ascension thickens the Gates worldwide, so the longer you live the
          worse the world you live in gets. An Awakened who refuses to climb
          does not get to coast to a peaceful old age. */
-      const era = eraOf(s);
       /* dcSelf: the trial is measured against the challenger, not against a
          fixed bar. Canon uses this for the personal trials — the Fifth
          Nightmare has "a personal trial tailored specifically to the
          challenger" — and mechanically it is what stops a high stat from
          turning the late game into a formality. Being strong stops being
          the same thing as being safe. */
-      const dc = c.check.dcSelf
-        ? (s.stats[c.check.stat] ?? 0) + c.check.dc
-        : c.check.dc + (c.check.dcScale ?? 0) * s.rank + (c.check.dcEra ?? 0) * era;
+      const dc = dcOf(s, c);
       /* Modules may add to a roll (an Aspect Ability, an ally). Each mod is
          {label, value} and is shown on the roll line. */
       const mods = Hooks.collect("checkMods", s, c);
@@ -733,7 +757,7 @@ const Engine = (() => {
 
   return {
     newRun, draw, choose, choiceAvailable, applyEffects, harvest, ORIGINS: () => ORIGINS,
-    checkAid, isCombat, weaponBonus, armorSoak, orgSize, migrate, AID,
+    checkAid, odds, dcOf, BASE_STATS, isCombat, weaponBonus, armorSoak, orgSize, migrate, AID,
     soulClass: s => CLASSES[s.soulClass ?? 0],
     maxClassFor,
     rank, years, lifeRemaining, lifespanYears, statDef, shown, eventText, era: eraOf,

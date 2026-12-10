@@ -3,12 +3,16 @@
    worker caches `data.js?v=<CACHE>` while the page requests `data.js?v=<other>`,
    the precache never matches a real request, and the only thing saving the
    offline case is the ignoreSearch fallback at the bottom of this file. */
-const CACHE = "fatelegacy-v0.5.3", V = CACHE.split("-v")[1];
+const CACHE = "fatelegacy-v0.6.0", V = CACHE.split("-v")[1];
 const CORE = [
   "./", "./index.html",
   `./css/tokens.css?v=${V}`, `./css/main.css?v=${V}`,
   `./js/hooks.js?v=${V}`, `./js/data.js?v=${V}`, `./js/save.js?v=${V}`,
   `./js/engine.js?v=${V}`, `./js/ui.js?v=${V}`,
+  /* The self-hosted fonts (css/tokens.css), so the art direction holds
+     offline too. Their names never change, so they carry no ?v=. */
+  "./fonts/jacquard-24-latin.woff2", "./fonts/im-fell-english-sc-latin.woff2",
+  "./fonts/crimson-pro-latin.woff2", "./fonts/crimson-pro-italic-latin.woff2",
 ];
 /* Content packs and modules (js/packs/, js/modules/) are not listed here on
    purpose: each lives in its own pull request, and the fetch handler below

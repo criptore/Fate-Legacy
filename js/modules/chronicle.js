@@ -123,9 +123,9 @@
     if (!S.chronicle?.length) return null;
     const box = document.createElement("section");
     box.className = "chron";
-    box.innerHTML = `<h3 class="end-section-title">Chronicle</h3>
+    box.innerHTML = `<h3 class="section-title">The Chronicle</h3>
       <ol class="chron-list">${S.chronicle.map(e =>
-        `<li><b>${e.y}</b><span>${esc(e.t)}</span></li>`).join("")}</ol>
+        `<li${/^(Conquered|Became|Founded|Bound|The Spell named)/.test(e.t) ? ' class="mark"' : ""}><b>${e.y}</b><span>${esc(e.t)}</span></li>`).join("")}</ol>
       <div class="chron-actions">
         <button class="btn" type="button" data-act="copy">Copy as text</button>
         <button class="btn" type="button" data-act="save">Download .txt</button>
@@ -153,13 +153,16 @@
     st.id = "chron-style";
     st.textContent = `
       .chron{text-align:left}
-      .chron-list{list-style:none;margin:0 0 12px 6px;padding:0;border-left:1px solid var(--line)}
-      .chron-list li{position:relative;display:flex;gap:10px;padding:5px 0 5px 14px;font-size:14px;line-height:1.45;color:var(--ink)}
-      .chron-list li::before{content:"";position:absolute;left:-4px;top:12px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
-      .chron-list b{flex:0 0 3em;text-align:right;font:12px/1.9 ui-sans-serif,system-ui,sans-serif;color:var(--ink-faint);font-variant-numeric:tabular-nums}
-      .chron-list span{flex:1;min-width:0;overflow-wrap:anywhere}
-      .chron-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-      .chron-actions .btn{flex:1 1 140px;text-align:center}`;
+      .chron h3{margin:0 0 12px}
+      .chron-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:10px}
+      .chron-list li{display:grid;grid-template-columns:54px 12px minmax(0,1fr);gap:12px;align-items:baseline;font-size:18px;line-height:1.3;color:var(--ink-body,var(--ink))}
+      .chron-list li::before{content:"";grid-column:2;grid-row:1;width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid var(--line-2,var(--line));align-self:center}
+      .chron-list li.mark::before{border-color:var(--accent-2)}
+      .chron-list li:last-child::before{background:var(--accent);border-color:var(--accent)}
+      .chron-list b{grid-column:1;grid-row:1;text-align:right;font:400 17px/1.3 var(--f-sc,serif);color:var(--accent-2);font-variant-numeric:tabular-nums}
+      .chron-list span{grid-column:3;grid-row:1;min-width:0;overflow-wrap:anywhere}
+      .chron-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+      .chron-actions .btn{flex:1 1 140px;text-align:center;font-size:16px;padding:12px}`;
     document.head.appendChild(st);
   });
 

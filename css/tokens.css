@@ -1,60 +1,71 @@
+/* Self-hosted fonts (SIL Open Font License, see fonts/OFL-*.txt). Served
+   from this site so the game works offline and no third party sees a
+   request. Titles: Jacquard 24. Small caps: IM Fell English SC. Body:
+   Crimson Pro (one variable file covers 400 and 600). */
+@font-face{font-family:"Jacquard 24";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/jacquard-24-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Jacquard 24";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/jacquard-24-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"IM Fell English SC";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/im-fell-english-sc-latin.woff2) format("woff2")}
+@font-face{font-family:"Crimson Pro";font-style:normal;font-weight:400 600;font-display:swap;src:url(../fonts/crimson-pro-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Crimson Pro";font-style:normal;font-weight:400 600;font-display:swap;src:url(../fonts/crimson-pro-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Crimson Pro";font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/crimson-pro-italic-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Crimson Pro";font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/crimson-pro-italic-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+/* -------------------------------------------------------------
+   ART DIRECTION: "Sang et os" + "Éclipse"
+   Black ground, blood red, bone, a little gold and cobalt.
+   Small red text on black uses --red-text (#e8452c): the base
+   red #d9361e is under 4.5:1 at body sizes.
+------------------------------------------------------------- */
 :root{
-  --bg:#08080c; --bg-2:#0f1018; --bg-3:#161826;
-  --ink:#e8e6f0; --ink-dim:#9a97ad;
-  /* Was #5d5a70, which is 3.01:1 on --bg — under WCAG AA's 4.5:1 for body
-     text, in the default theme. It carries the HUD's secondary line (Flaw,
-     Lineage, Class) and every choice hint, so it has to be read, not just
-     sensed. This is 5.13:1. The light-mode value below had the same fault. */
-  --ink-faint:#827e98;
-  --line:#242536;
-  --accent:#7b5cff;      /* soul essence violet */
-  --accent-2:#c9a227;    /* memory gold — also the Aspect rune's colour */
-  --danger:#c0392b;
-  --ok:#3fb27f;
-  --radius:14px;
-  --pad:18px;
-  --fs-body:16px;
+  --bg:#0b0a09; --bg-2:#0b0a09; --bg-3:#15120e; --void:#050505;
+  --bone:#e4d8b4; --ink:#e4d8b4; --ink-title:#efe3bf; --ink-body:#d9cfb0;
+  --ink-dim:#b3a684;
+  --ink-faint:#8f8466;   /* 5.0:1 on --bg */
+  --line:#3b3426; --line-2:#5a4e37; --line-soft:#1f1c16; --track:#2a251c;
+  --red:#d9361e; --red-text:#e8452c; --red-deep:#3a0d08; --wine:#9e2342; --ember:#5a1a10;
+  --gold:#e0a23a; --gold-2:#c9a14a; --blue:#2f6fb8; --cobalt:#2f4f8a;
+  --on-red:#0b0a09;
+  --star:#e4d8b4;
+  --accent:var(--red-text);   /* modules read these two */
+  --accent-2:var(--gold);
+  --danger:var(--red-text);
+  --ok:var(--gold);
+  --f-title:"Jacquard 24",ui-serif,Georgia,serif;
+  --f-sc:"IM Fell English SC",ui-serif,Georgia,serif;
+  --f-body:"Crimson Pro",ui-serif,Georgia,"Times New Roman",serif;
+  --pad:16px;
   --maxw:640px;
 }
-/* Rank accent colours, applied on <body data-rank="...">. This is also the
-   colour the rune glyphs glow with, so the whole HUD's palette shifts as
-   the character climbs — dormant grey, awakened violet, and so on up. */
-body[data-rank="dormant"]     { --rank:#6b6f80; }
-body[data-rank="awakened"]    { --rank:#7b5cff; }
-body[data-rank="ascended"]    { --rank:#2f8fd8; }
-body[data-rank="transcendent"]{ --rank:#c9a227; }
-body[data-rank="supreme"]     { --rank:#d2603a; }
-body[data-rank="sacred"]      { --rank:#e0e0ea; }
-body[data-rank="divine"]      { --rank:#fff6c9; }
+/* Rank colour: the pips and the rank line in the sidebar. Kept inside the
+   two palettes so the whole page stays one system as the character climbs. */
+body[data-rank="dormant"]     { --rank:#b3a684; }
+body[data-rank="awakened"]    { --rank:#e8452c; }
+body[data-rank="ascended"]    { --rank:#e0a23a; }
+body[data-rank="transcendent"]{ --rank:#c9a14a; }
+body[data-rank="supreme"]     { --rank:#5b86d6; }
+body[data-rank="sacred"]      { --rank:#efe3bf; }
+body[data-rank="divine"]      { --rank:#fff4d6; }
 
 /* -------------------------------------------------------------
    DAY MODE
-   Opt-in via the toggle button (top-right, all screens). The
-   Nightmare Spell's default aesthetic is night — this is the one
-   concession to players who want to read this on a bright train.
-   Rank colours are redeclared here: several of the dark-theme
-   values (near-white "sacred", pale "divine") are unreadable once
-   the background itself turns pale, so they get darker, more
-   saturated variants instead of being reused as-is.
+   Opt-in. The same engraving, printed in ink on bone instead of
+   bone on ink. Reds and golds are darkened to stay readable.
 ------------------------------------------------------------- */
 html[data-theme="light"]{
-  --bg:#f6f3ec; --bg-2:#ffffff; --bg-3:#ece6d6;
-  --ink:#241f2e; --ink-dim:#5c5468;
-  /* --ink-faint was #8b8496, which is only 3.25:1 against this background —
-     under WCAG AA's 4.5:1 for body text. It carries the HUD's secondary line
-     (Flaw, Lineage, Class), so it has to be legible, not decorative. This is
-     5.7:1. Verified in a real browser, not by eye. */
-  --ink-faint:#625b70;
-  --line:#ddd5c0;
-  --accent:#5b3fd6;
-  --accent-2:#9a6f0e;
-  --danger:#a8332a;
-  --ok:#237a55;
+  --bg:#e4d8b4; --bg-2:#ece2c3; --bg-3:#d8caa0; --void:#1a1512;
+  --bone:#0b0a09; --ink:#1a1512; --ink-title:#0b0a09; --ink-body:#2b241b;
+  --ink-dim:#4f4430;
+  --ink-faint:#5f5238;   /* 5.3:1 on --bg */
+  --line:#b3a684; --line-2:#8f8466; --line-soft:#cdbf96; --track:#cbbd94;
+  --red:#b8291a; --red-text:#9e2316; --red-deep:#e9b8a6; --wine:#9e2342; --ember:#c9a58a;
+  --gold:#8a5a12; --gold-2:#7d5a1c; --blue:#2f4f8a; --cobalt:#2f4f8a;
+  --on-red:#f3ead0;
+  --star:#5a4e37;
 }
-html[data-theme="light"] body[data-rank="dormant"]     { --rank:#585c6d; }
-html[data-theme="light"] body[data-rank="awakened"]    { --rank:#5b3fd6; }
-html[data-theme="light"] body[data-rank="ascended"]    { --rank:#1f6fae; }
-html[data-theme="light"] body[data-rank="transcendent"]{ --rank:#9a6f0e; }
-html[data-theme="light"] body[data-rank="supreme"]     { --rank:#a8492a; }
-html[data-theme="light"] body[data-rank="sacred"]      { --rank:#6b6458; }
-html[data-theme="light"] body[data-rank="divine"]      { --rank:#a3841a; }
+html[data-theme="light"] body[data-rank="dormant"]     { --rank:#4f4430; }
+html[data-theme="light"] body[data-rank="awakened"]    { --rank:#9e2316; }
+html[data-theme="light"] body[data-rank="ascended"]    { --rank:#8a5a12; }
+html[data-theme="light"] body[data-rank="transcendent"]{ --rank:#7d5a1c; }
+html[data-theme="light"] body[data-rank="supreme"]     { --rank:#2f4f8a; }
+html[data-theme="light"] body[data-rank="sacred"]      { --rank:#2b241b; }
+html[data-theme="light"] body[data-rank="divine"]      { --rank:#0b0a09; }

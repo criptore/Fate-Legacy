@@ -4,230 +4,459 @@ html,body{margin:0;padding:0}
    attribute, and the UI hides everything with `hidden`. Without this rule
    every screen renders at once and the Close button appears to do nothing. */
 [hidden]{display:none !important}
+
+/* The starry sky: two offset fields of bone dots on black. */
 body{
-  background:var(--bg); color:var(--ink);
-  font:var(--fs-body)/1.65 ui-serif,Georgia,"Times New Roman",serif;
+  background:
+    radial-gradient(var(--star) .7px, transparent 1.2px) 0 0 / 29px 31px,
+    radial-gradient(var(--star) .5px, transparent 1px) 13px 17px / 37px 41px,
+    var(--bg);
+  color:var(--ink);
+  font:17px/1.45 var(--f-body);
   -webkit-font-smoothing:antialiased;
   touch-action:manipulation;
   min-height:100dvh;
-  transition:background-color .2s ease,color .2s ease;
+}
+a{color:var(--ink)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- type ---------- */
+.kicker,.label-sc{font-family:var(--f-sc);font-weight:400;font-size:14px;letter-spacing:2px;color:var(--gold);margin:0}
+.kicker-red{color:var(--red-text)}
+.label-sc{color:var(--ink-dim)}
+.section-title{font-family:var(--f-title);font-weight:400;font-size:40px;line-height:1;color:var(--red-text);margin:0}
+
+/* ---------- frames ---------- */
+/* "Encadré épais": a thick double border on black. */
+.framed{border:6px double var(--bone);background:var(--bg-2)}
+
+/* ---------- motifs ---------- */
+/* The ring vortex: concentric red rings. Its lit part shows how much of
+   the lifespan is left (--life, set from ui.js). */
+.vortex{
+  --life:100%;
+  display:flex;align-items:center;justify-content:center;flex:none;
+  border-radius:50%;border:0;padding:0;
+  background:repeating-radial-gradient(circle, var(--bg-2) 0 2px, var(--red) 2px 3px);
+  -webkit-mask:conic-gradient(#000 0 var(--life), rgba(0,0,0,.28) 0);
+          mask:conic-gradient(#000 0 var(--life), rgba(0,0,0,.28) 0);
+}
+.vortex-core{
+  display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:var(--bg-2);font-family:var(--f-sc);color:var(--ink);
+}
+.vortex-age{width:48px;height:48px;cursor:pointer}
+.vortex-age .vortex-core{width:30px;height:30px;font-size:16px}
+.vortex-home{width:96px;height:96px;margin:0 auto 18px}
+.vortex-create{width:70px;height:70px}
+
+/* Stat gauge: a ring filled to the value (ui.js sets --p and --c). */
+.ring{
+  --p:0%; --c:var(--red);
+  display:flex;align-items:center;justify-content:center;flex:none;border-radius:50%;
+  width:34px;height:34px;
+  background:conic-gradient(var(--c) 0 var(--p), var(--track) 0 100%);
+}
+.ring > b{
+  display:flex;align-items:center;justify-content:center;border-radius:50%;
+  width:calc(100% - 8px);height:calc(100% - 8px);background:var(--bg-2);
+  font:400 15px/1 var(--f-sc);color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.ring-lg{width:46px;height:46px}.ring-lg > b{width:36px;height:36px;font-size:18px}
+.ring-xl{width:58px;height:58px}.ring-xl > b{width:46px;height:46px;font-size:22px}
+.ring-xxl{width:72px;height:72px}.ring-xxl > b{width:58px;height:58px;font-size:26px}
+.stat{display:flex;align-items:center;gap:6px;min-width:0}
+.stat-k{font-family:var(--f-sc);font-size:13px;color:var(--ink-dim);white-space:nowrap}
+
+/* The eclipse: a black sun with a gold and red corona. */
+.eclipse-disc{
+  display:block;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle, var(--void) 0 46%, var(--gold) 47%, var(--red) 51%, var(--red-deep) 66%, transparent 74%);
 }
 
-/* --- theme toggle --- */
+/* Rank pips: how far up the ladder the current rank sits. */
+.rank-pips{display:inline-flex;gap:4px}
+.rank-pips i{width:6px;height:6px;border-radius:50%;border:1px solid var(--line-2);display:inline-block}
+.rank-pips i.on{background:var(--rank,var(--red-text));border-color:var(--rank,var(--red-text))}
+
+/* ---------- theme toggle (home, new life, end) ---------- */
 .theme-toggle{
   position:fixed;top:14px;right:14px;z-index:30;
   width:38px;height:38px;border-radius:50%;
-  border:1px solid var(--line);background:var(--bg-2);color:var(--ink-dim);
+  border:1px solid var(--line-2);background:var(--bg-2);color:var(--ink-dim);
   font-size:16px;line-height:1;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
-  transition:border-color .15s,color .15s,transform .15s;
 }
-.theme-toggle:hover{border-color:var(--accent);color:var(--ink)}
-.theme-toggle:active{transform:scale(.92)}
+.theme-toggle:hover{border-color:var(--bone);color:var(--ink)}
+body.in-game .theme-toggle{display:none}
+
+/* ---------- layout ---------- */
 #app{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad) env(safe-area-inset-bottom)}
 .screen{min-height:100dvh;display:flex;flex-direction:column}
-.wrap{margin:auto;text-align:center;padding:40px 0}
+.wrap{margin:auto;text-align:center;padding:40px 0;width:100%}
 
-/* --- home --- */
-.logo{font-size:clamp(38px,11vw,64px);letter-spacing:.14em;margin:0 0 4px;font-weight:800}
-.logo span{color:var(--accent);display:block;font-size:.55em;letter-spacing:.3em}
-.tagline{color:var(--ink-dim);font-style:italic;margin:0 0 36px}
-.stack{display:flex;flex-direction:column;gap:12px;max-width:320px;margin:0 auto}
-.fineprint{color:var(--ink-faint);font-size:13px;margin-top:24px}
-
-/* --- buttons --- */
+/* ---------- buttons ---------- */
 .btn{
-  appearance:none;border:1px solid var(--line);background:var(--bg-2);color:var(--ink);
-  font:inherit;font-size:15px;padding:13px 18px;border-radius:var(--radius);
-  cursor:pointer;text-align:left;width:100%;transition:border-color .15s,background .15s,transform .08s;
+  appearance:none;display:block;width:100%;
+  border:1px solid var(--bone);border-radius:0;background:var(--bg-2);color:var(--ink);
+  font:400 18px/1.2 var(--f-sc);letter-spacing:1px;padding:14px 18px;
+  cursor:pointer;text-align:center;text-decoration:none;
+  transition:background .15s,color .15s,border-color .15s;
 }
-.btn:hover{border-color:var(--accent);background:var(--bg-3)}
-.btn:active{transform:scale(.99)}
+.btn:hover{background:var(--bg-3)}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
-.btn[disabled]:hover{border-color:var(--line);background:var(--bg-2)}
-.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;text-align:center;font-weight:600}
-.btn-primary:hover{background:#8f74ff;border-color:#8f74ff}
-.btn-ghost{width:auto;background:none;border-color:transparent;color:var(--ink-faint);font-size:13px;padding:8px 12px}
-.btn-ghost:hover{color:var(--ink);background:none;border-color:var(--line)}
+.btn-primary{background:var(--red-text);border-color:var(--red-text);color:var(--on-red);letter-spacing:2px}
+.btn-primary:hover{background:var(--red);border-color:var(--red)}
+.btn-ghost{width:auto;display:inline-block;background:none;border-color:transparent;color:var(--ink-dim);font-size:15px;padding:8px 12px}
+.btn-ghost:hover{color:var(--ink);background:none;border-color:var(--line-2)}
 
-/* --- hud --- */
-.hud{padding:16px 0 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-/* The theme toggle is position:fixed at top-right of the viewport, and the
-   HUD is position:sticky — so this row sits in the same screen band as the
-   toggle for as long as the game screen is open. The right padding is a
-   permanent gutter, not a one-off nudge: without it the toggle button
-   overlaps the age text every time, not just at a particular scroll depth. */
-.hud-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-right:42px}
-.hud-age{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;color:var(--ink-faint);letter-spacing:.04em;white-space:nowrap}
-.lifebar{height:3px;background:var(--bg-3);border-radius:2px;margin:12px 0 14px;overflow:hidden}
-.lifebar-fill{height:100%;background:var(--rank,var(--accent));transition:width .5s ease}
+/* ---------- home ---------- */
+.home .kicker{display:block;letter-spacing:4px}
+.logo{font-family:var(--f-title);font-weight:400;font-size:clamp(60px,18vw,104px);line-height:.9;color:var(--ink-title);margin:6px 0 10px}
+.tagline{color:var(--ink-dim);font-style:italic;font-size:19px;margin:0 0 32px}
+.stack{display:flex;flex-direction:column;gap:12px;max-width:340px;margin:0 auto}
+.stack .btn-ghost{align-self:center}
+.fineprint{color:var(--ink-faint);font-size:15px;margin-top:22px}
 
-/* Rank badge: the word the Spell currently uses for you (Aspirant, Sleeper,
-   Awakened, Master...), plus a 7-pip ladder showing how far up the Soul
-   Ranks that word sits. */
-.rank-badge{display:flex;flex-direction:column;gap:5px}
-.rank-badge-name{
-  font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;font-weight:700;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--rank,var(--ink-dim));
-  border:1px solid currentColor;border-radius:99px;padding:3px 11px;
-  display:inline-block;width:fit-content;
+/* ---------- a new life ---------- */
+.screen-create{padding:28px 0 32px;gap:22px}
+.create-head{display:flex;align-items:center;gap:18px;padding-right:44px}
+.create-head .kicker{letter-spacing:4px}
+.create-title{font-family:var(--f-title);font-weight:400;font-size:clamp(46px,13vw,68px);line-height:.95;color:var(--ink-title);margin:0}
+.create-grid{display:flex;flex-direction:column;gap:26px}
+.create-origins{display:flex;flex-direction:column;gap:10px}
+.create-note{margin:0;color:var(--ink-dim);font-style:italic;font-size:16px}
+.origin-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.create-nature{padding:20px 18px;display:flex;flex-direction:column;gap:16px}
+.head-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.nature-list{display:flex;flex-direction:column;gap:12px}
+.nature-row{display:flex;align-items:center;gap:14px}
+.nature-row > span:last-child{display:flex;flex-direction:column;min-width:0}
+.nature-k{font-family:var(--f-sc);font-size:18px}
+.nature-note{font-size:15px;color:var(--ink-dim);line-height:1.3}
+.nature-mod{font-family:var(--f-sc);font-size:15px;color:var(--gold);margin-left:6px}
+.nature-mod.down{color:var(--red-text)}
+.create-desc{margin:0;font-size:17px;font-style:italic;line-height:1.4;color:var(--ink-body)}
+
+/* ---------- tarot cards: choices and origins ----------
+   Arched tops, bone outline; the one under your hand (or the one you
+   took) is filled red. */
+.tarot{
+  appearance:none;cursor:pointer;min-width:0;
+  display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  border-radius:999px 999px 4px 4px;border:1px solid var(--bone);
+  background:var(--bg-2);color:var(--ink);
+  padding:30px 8px 10px;min-height:156px;
+  transition:background .15s,color .15s,border-color .15s;
 }
-.rank-pips{display:inline-flex;gap:4px;padding-left:2px}
-.rank-pips i{width:6px;height:6px;border-radius:50%;background:var(--line);display:inline-block}
-.rank-pips i.on{background:var(--rank,var(--accent));box-shadow:0 0 5px -1px var(--rank,var(--accent))}
-
-/* Runes: the Spell's status page, as the book describes it — written where
-   only the carrier can see it. Each stat gets a glyph in a glowing ring,
-   coloured by current rank, so the whole strip's palette shifts as the
-   character climbs. Aspect gets its own rune in the memory-gold accent,
-   to read as personal rather than a rank-conferred number. */
-.rune-strip{display:flex;flex-wrap:wrap;gap:10px 14px;padding-top:2px}
-.rune{display:inline-flex;flex-direction:column;align-items:center;gap:4px;min-width:38px;cursor:default}
-.rune-glyph{
-  width:30px;height:30px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  font-size:14px;line-height:1;font-family:ui-serif,Georgia,serif;
-  color:var(--rank,var(--accent));background:var(--bg-2);
-  border:1px solid var(--rank,var(--accent));
-  box-shadow:0 0 9px -3px var(--rank,var(--accent));
+.tarot-stat{font-family:var(--f-sc);font-size:11px;letter-spacing:.5px;color:var(--gold);min-height:1em;overflow-wrap:anywhere}
+.tarot-label{flex:1;font-size:15px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.tarot-hint{display:block;margin-top:6px;font-weight:400;font-style:italic;font-size:.88em;color:var(--ink-dim)}
+.tarot:focus-visible .tarot-hint,.tarot.picked .tarot-hint{color:var(--on-red)}
+.tarot-odds{font-family:var(--f-sc);font-size:22px;line-height:1;min-height:1em}
+.tarot:focus-visible,.tarot.picked{background:var(--red-text);border-color:var(--red-text);color:var(--on-red)}
+.tarot:focus-visible .tarot-stat,.tarot.picked .tarot-stat{color:var(--on-red)}
+/* Hover only where there is a real pointer: on a phone a tap leaves :hover
+   stuck, and the next event's card under the finger would come up red. */
+@media (hover:hover){
+  .tarot:hover:not([disabled]){background:var(--red-text);border-color:var(--red-text);color:var(--on-red)}
+  .tarot:hover:not([disabled]) .tarot-stat,.tarot:hover:not([disabled]) .tarot-hint{color:var(--on-red)}
 }
-#hud-runes .rune-aspect{cursor:pointer}
-.rune-aspect .rune-glyph{color:var(--accent-2);border-color:var(--accent-2);box-shadow:0 0 9px -3px var(--accent-2)}
-.rune-val{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
-.rune-name{font-family:ui-serif,Georgia,serif;font-style:italic;font-size:12px;color:var(--ink)}
-.rune-label{font-family:ui-sans-serif,system-ui,sans-serif;font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);line-height:1}
+.tarot[disabled]{cursor:not-allowed;opacity:.38}
+.tarot.picked[disabled]{opacity:1}
+.tarot.spent{opacity:.32}
+.tarot-name{font-family:var(--f-title);font-size:30px;line-height:1}
+.tarot-text{flex:1;font-size:15px;line-height:1.3}
+.origin-cards .tarot{padding:34px 10px 14px;min-height:190px;gap:8px}
+.origin-cards .tarot-name{font-size:26px}
 
-.rune-expand{
-  appearance:none;border:none;background:none;color:var(--ink-faint);
-  font-family:ui-sans-serif,system-ui,sans-serif;font-size:11px;letter-spacing:.06em;
-  padding:10px 0 2px;cursor:pointer;text-align:left;
-}
-.rune-expand:hover{color:var(--ink)}
-.rune-panel{padding-top:6px;animation:fade .2s ease}
-.rune-strip-secondary{padding-top:4px}
-.rune-flaw{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;color:var(--ink-faint);margin:10px 0 0;font-style:italic}
+/* ---------- game: phone header ---------- */
+.hud{display:flex;align-items:center;gap:12px;padding:16px 0 4px}
+.hud-stats{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 
-/* --- story --- */
-.story{flex:1;padding:26px 0 12px;animation:fade .35s ease}
+/* ---------- game: the scene ---------- */
+.play{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 0 8px;animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.event-title{
-  font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;font-weight:700;
-  letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 14px;
+.play-grid{display:flex;flex-direction:column;gap:12px}
+.scene{display:flex;flex-direction:column;gap:10px;padding:12px 12px 14px}
+/* Reserved for the scene's own picture, to come. Until then, the eclipse. */
+.scene-visual{
+  height:176px;flex:none;border:1px solid var(--bone);border-radius:999px 999px 0 0;overflow:hidden;
+  background:radial-gradient(circle at 50% 58%, var(--void) 0 24%, var(--gold) 25%, var(--red) 28%, var(--red-deep) 40%, transparent 56%), var(--bg-2);
 }
-.event-text{font-size:17px;line-height:1.75;white-space:pre-wrap}
-.event-text em{color:var(--accent-2);font-style:italic}
-.outcome{
-  margin-top:20px;padding:14px 16px;border-left:2px solid var(--rank,var(--accent));
-  background:var(--bg-2);border-radius:0 var(--radius) var(--radius) 0;font-size:16px;
+.scene-kicker{font-family:var(--f-sc);font-size:14px;letter-spacing:2px;color:var(--gold);text-align:center}
+.scene-kicker:empty{display:none}
+.event-title{font-family:var(--f-title);font-weight:400;font-size:44px;line-height:.95;color:var(--ink-title);text-align:center;margin:0;overflow-wrap:anywhere}
+.event-text{font-size:17px;line-height:1.4;color:var(--ink-body);white-space:pre-wrap}
+.event-text em{color:var(--gold)}
+
+.trial-bar{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:1px solid var(--wine);background:var(--bg-2)}
+.trial-name{font-family:var(--f-title);font-size:32px;line-height:1;color:var(--ink-title)}
+
+/* ---------- game: choosing ---------- */
+.decide{display:flex;flex-direction:column;gap:12px}
+.choose-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 2px}
+.choose-title{font-family:var(--f-title);font-size:28px;line-height:1;color:var(--red-text)}
+.choose-sub{font-family:var(--f-sc);font-size:13px;letter-spacing:1px;color:var(--ink-dim)}
+.choices{display:flex;flex-direction:column;gap:10px}
+.cards{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
+.cards[data-n="1"]{--n:1}.cards[data-n="2"]{--n:2}.cards[data-n="4"]{--n:2}
+.cards[data-n="1"] .tarot{min-height:120px;padding-top:26px}
+
+.outcome{display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.45;color:var(--ink-body);animation:fade .3s ease}
+.roll{display:flex;align-items:center;gap:14px;padding:12px 0 0;border-top:1px solid var(--line)}
+.roll .vortex{width:56px;height:56px;-webkit-mask:none;mask:none;background:repeating-radial-gradient(circle, var(--bg-2) 0 2px, var(--gold) 2px 3px)}
+.roll .vortex-core{width:36px;height:36px;font-size:18px}
+.roll.fail .vortex{background:repeating-radial-gradient(circle, var(--bg-2) 0 2px, var(--red-text) 2px 3px)}
+.roll-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.roll-head{font-family:var(--f-sc);font-size:16px;color:var(--gold)}
+.roll.fail .roll-head{color:var(--red-text)}
+.roll-line{font-size:16px;color:var(--ink-body)}
+.outcome-text{margin:0;font-style:italic;color:var(--ink-dim)}
+.outcome .note{font-size:15px;color:var(--ink-dim)}
+.deltas{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-sc);font-size:15px}
+.delta.up{color:var(--gold)} .delta.down{color:var(--red-text)}
+.next:empty{display:none}
+
+/* ---------- game: phone tab bar ---------- */
+.tabbar{
+  position:sticky;bottom:0;z-index:5;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  border-top:1px solid var(--line);background:var(--bg);margin-top:6px;
+  padding-bottom:env(safe-area-inset-bottom);
 }
-.outcome.fail{border-left-color:var(--danger)}
-.deltas{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 12px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px}
-.delta.up{color:var(--ok)} .delta.down{color:var(--danger)}
-.choices{display:flex;flex-direction:column;gap:10px;margin:26px 0 8px}
-.choice-hint{display:block;font-size:12px;color:var(--ink-faint);font-family:ui-sans-serif,system-ui,sans-serif;margin-top:4px}
-.toolbar{display:flex;justify-content:space-between;padding:8px 0 16px;border-top:1px solid var(--line)}
-
-/* --- end --- */
-.screen-end .wrap{padding:32px 0 40px}
-.end-badge{display:flex;justify-content:center;margin-bottom:18px}
-.rank-badge-lg .rank-badge-name{font-size:14px;padding:5px 16px}
-.rank-badge-lg{align-items:center}
-.rank-badge-lg .rank-pips{align-self:center}
-.end-title{font-size:28px;margin:0 0 8px;text-align:center}
-.end-cause{color:var(--ink-dim);font-style:italic;margin:0 0 22px;text-align:center}
-
-.rune-strip-end{justify-content:center;padding:14px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:28px}
-
-.end-section-title{
-  font-family:ui-sans-serif,system-ui,sans-serif;font-size:11px;font-weight:700;
-  letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);
-  margin:0 0 12px;text-align:left;
+.tabbar button,.sb-nav button{
+  appearance:none;background:none;border:0;cursor:pointer;
+  font:400 16px/1 var(--f-sc);color:var(--ink-dim);padding:14px 0;
 }
+.tabbar button:hover,.sb-nav button:hover{color:var(--ink)}
+.tabbar button.on,.sb-nav button.on{color:var(--red-text)}
 
-/* Achievements: chips, most-dramatic-first, so a good run is legible at a
-   glance instead of buried in a stat list. */
-.achv-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
-.achv-chip{
-  display:flex;flex-direction:column;gap:2px;text-align:left;
-  background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--accent-2);
-  border-radius:0 var(--radius) var(--radius) 0;padding:10px 14px;
-}
-.achv-chip b{font-size:14px;color:var(--ink)}
-.achv-chip span{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;color:var(--ink-dim)}
-.achv-empty{color:var(--ink-faint);font-style:italic;font-size:14px;text-align:left;margin-bottom:28px}
+/* ---------- desktop sidebar ---------- */
+.sidebar{display:none}
+.sb-id{display:flex;align-items:center;gap:14px}
+.sb-id .vortex-age{width:64px;height:64px;cursor:default}
+.sb-id .vortex-core{width:40px;height:40px;font-size:20px}
+.sb-who{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sb-name{font-family:var(--f-sc);font-size:18px;line-height:1.15}
+.sb-sub{font-family:var(--f-sc);font-size:13px;letter-spacing:1px;color:var(--gold)}
+.sb-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sb-stats .stat{gap:10px}
+.sb-stats .stat-k{font-size:14px}
+.sb-nav{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.sb-nav button{text-align:left;padding:12px 0;border-bottom:1px solid var(--line-soft);font-size:18px}
+.sb-log{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.sb-log span{font-size:15px;line-height:1.35;color:var(--ink-body)}
 
-/* Life at a glance: small tiles instead of a dense list — the two or three
-   numbers that matter read in one pass. */
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px;text-align:left}
-.stat-tile{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px}
-.stat-tile b{
-  display:block;font-family:ui-sans-serif,system-ui,sans-serif;font-size:9px;font-weight:700;
-  letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:4px;
-}
-.stat-tile span{font-size:14px;color:var(--ink);line-height:1.4}
+/* ---------- the end ---------- */
+.screen-end{padding:24px 0 32px}
+.end-card{display:flex;flex-direction:column;gap:30px;padding:26px 18px}
+.end-life{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.end-life .kicker{letter-spacing:4px}
+.end-title{font-family:var(--f-title);font-weight:400;font-size:clamp(48px,14vw,72px);line-height:.9;color:var(--ink-title);margin:0}
+.end-age{font-size:19px;color:var(--ink-body)}
+.end-cause{margin:0;font-size:19px;font-style:italic;line-height:1.4;color:var(--ink-dim)}
+.end-figures{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-top:6px}
+.end-figures div{display:flex;flex-direction:column;gap:2px}
+.end-figures b{font:400 30px/1 var(--f-sc);color:var(--ink-title)}
+.end-figures span{font-family:var(--f-sc);font-size:13px;color:var(--ink-dim)}
+.end-actions{width:100%;display:flex;gap:12px;margin-top:6px}
+.feedback-row{width:100%;display:flex;gap:12px}
+.feedback-row .btn{flex:1;font-size:16px;padding:12px 6px}
+.feedback-note{color:var(--ink-faint);font-size:14px;margin:0;line-height:1.4}
+.end-rings{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;padding-top:14px;border-top:1px solid var(--line)}
+.end-rings .stat{flex-direction:column;gap:4px}
+.end-record{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+.achv-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.achv-chip{display:flex;flex-direction:column;gap:2px;border:1px solid var(--gold);padding:10px 14px}
+.achv-chip b{font:400 18px/1.2 var(--f-sc);color:var(--ink)}
+.achv-chip span{font-size:15px;color:var(--ink-body);line-height:1.3}
+.achv-empty{color:var(--ink-dim);font-style:italic;font-size:16px;margin:0 0 10px}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-tile{border:1px solid var(--line);padding:10px 14px;background:var(--bg-2)}
+.stat-tile b{display:block;font:400 14px/1.2 var(--f-sc);letter-spacing:1px;color:var(--gold);margin-bottom:4px}
+.stat-tile span{font-size:16px;color:var(--ink-body);line-height:1.35}
 .stat-tile.wide{grid-column:1 / -1}
 
-/* --- feedback links --- */
-.feedback-row{display:flex;gap:10px;margin-top:14px}
-.feedback-row .btn{width:auto;flex:1;text-align:center;font-size:13px;padding:10px 12px;border-color:var(--line)}
-.feedback-note{color:var(--ink-faint);font-size:11px;text-align:center;margin:10px 0 0;line-height:1.5}
-
-/* --- sheet --- */
-.sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.sheet{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;padding:22px;width:100%;max-width:var(--maxw);max-height:82dvh;overflow:auto;animation:up .25s ease}
-@keyframes up{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
-.sheet h3{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 16px}
-.sheet-line{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--line);font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px}
-.sheet-line span:last-child{color:var(--ink-dim);text-align:right}
-.sheet-note{margin:4px 0 6px;color:var(--ink-dim);font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;line-height:1.45}
-.sheet-section{margin:20px 0 8px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
-.sheet .btn{margin-top:20px;text-align:center}
-
-/* --- guide (first-launch primer) ---
-   Reuses the sheet backdrop, but centred rather than bottom-docked: it is
-   the first thing a new player sees, so it reads as a page, not a drawer. */
-#guide{align-items:center;padding:16px;z-index:40}
-.guide{border-radius:var(--radius);max-height:88dvh;display:flex;flex-direction:column;overflow:hidden}
-.guide h3{margin-bottom:6px}
-.guide-title{font-size:22px;margin:0 0 12px}
-.guide-body{font-size:15px;line-height:1.6;flex:1;min-height:0;overflow:auto}
-.guide-body p{margin:0 0 12px}
-.guide-body em{color:var(--accent-2)}
-.guide-formula{
-  text-align:center;font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700;
-  letter-spacing:.04em;padding:10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)
+/* ---------- the status page ---------- */
+.sheet-backdrop{position:fixed;inset:0;background:rgba(5,5,5,.78);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{
+  background:var(--bg);border-top:6px double var(--bone);
+  padding:20px 18px 18px;width:100%;max-width:var(--maxw);max-height:86dvh;overflow:auto;animation:up .25s ease;
 }
-.guide-code{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;color:var(--ink-dim);white-space:nowrap}
-.guide-note{font-size:13px;color:var(--ink-faint)}
+@keyframes up{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.sheet-head{font:400 14px/1 var(--f-sc);letter-spacing:3px;color:var(--gold);margin:0 0 16px}
+.sheet-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.sheet-actions .btn{flex:1 1 150px;font-size:16px;padding:12px}
+
+.fiche{display:flex;flex-direction:column;gap:24px}
+.fiche-id{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.fiche-visual{
+  width:100%;height:180px;border:6px double var(--bone);border-radius:999px 999px 0 0;
+  background:radial-gradient(circle at 50% 46%, var(--void) 0 24%, var(--gold) 25%, var(--red) 28%, var(--red-deep) 42%, transparent 60%), var(--bg-2);
+}
+.fiche-name{font-family:var(--f-title);font-weight:400;font-size:48px;line-height:.95;color:var(--ink-title);margin:0}
+.fiche-sub{font-family:var(--f-sc);font-size:16px;letter-spacing:2px;color:var(--gold)}
+.fiche-note{margin:0;font-size:17px;line-height:1.4;color:var(--ink-body)}
+.fiche-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.fiche-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fiche-box{border:1px solid var(--gold);padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fiche-box.price{border-color:var(--red-text)}
+.fiche-box .kicker{font-size:14px;letter-spacing:1px}
+.fiche-box.price .kicker{color:var(--red-text)}
+.fiche-box b{font:400 19px/1.15 var(--f-sc)}
+.fiche-box span{font-size:16px;line-height:1.3;color:var(--ink-body)}
+.relic{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid var(--track);padding-bottom:10px}
+.relic i{width:14px;height:14px;margin-top:5px;flex:none;border-radius:50%;border:2px solid var(--c,var(--red));display:block}
+.relic.echo i{background:var(--gold);border-color:var(--gold)}
+.relic > span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.relic b{font:400 18px/1.2 var(--f-sc)}
+.relic span span{font-size:16px;color:var(--ink-dim);line-height:1.3}
+.fiche-empty{color:var(--ink-dim);font-style:italic;margin:0}
+.fiche-more{grid-column:1 / -1}
+
+.sheet-line{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line-soft);font-size:16px;line-height:1.35}
+.sheet-line span:first-child{font-family:var(--f-sc);color:var(--ink)}
+.sheet-line span:last-child{color:var(--ink-body);text-align:right}
+.sheet-note{margin:4px 0 6px;color:var(--ink-dim);font-size:15px;line-height:1.4}
+.sheet-section{margin:20px 0 6px;font:400 26px/1 var(--f-title);color:var(--red-text)}
+
+/* ---------- guide ---------- */
+#guide{align-items:center;padding:16px;z-index:40}
+.guide{max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;border:6px double var(--bone)}
+.guide .kicker{margin-bottom:6px}
+.guide-title{font-family:var(--f-title);font-weight:400;font-size:38px;line-height:1;color:var(--ink-title);margin:0 0 12px}
+.guide-body{font-size:17px;line-height:1.5;flex:1;min-height:0;overflow:auto;color:var(--ink-body)}
+.guide-body p{margin:0 0 12px}
+.guide-body b{color:var(--ink);font-weight:600}
+.guide-body em{color:var(--gold)}
+.guide-formula{text-align:center;font-family:var(--f-sc);font-size:19px;letter-spacing:1px;padding:10px;border:1px solid var(--line-2);color:var(--ink)}
+.guide-code{font-family:var(--f-sc);color:var(--ink-dim);white-space:nowrap}
+.guide-note{font-size:15px;color:var(--ink-dim)}
 .guide-runes{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px}
-.guide-rune{display:flex;gap:12px;align-items:flex-start;font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;color:var(--ink-dim)}
-.guide-rune b{color:var(--ink)}
-.guide-rune .rune{flex:none}
-.guide-tag{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);border:1px solid var(--line);border-radius:99px;padding:1px 6px}
+.guide-rune{display:flex;gap:12px;align-items:center;font-size:16px;line-height:1.35}
+.guide-rune .ring{flex:none}
 .guide-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 4px}
-.guide-dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
-.guide-dots i.on{background:var(--accent)}
+.guide-dots i{width:7px;height:7px;border-radius:50%;border:1px solid var(--line-2)}
+.guide-dots i.on{background:var(--red-text);border-color:var(--red-text)}
 .guide-nav{display:flex;align-items:center;gap:8px;margin-top:12px}
-.guide-nav .btn{margin-top:0}
-.guide-nav .btn-primary{width:auto;margin-left:auto;padding:11px 26px}
+.guide-nav .btn-primary{width:auto;margin-left:auto;padding:12px 26px}
 .btn-guide{align-self:center}
 
-/* --- side status (wide screens) ---
-   Issue #45: on a desktop the story column leaves the left of the window
-   empty. From 1300px the Status page sits there, fixed, scrolling on its
-   own, and the toolbar's Status button (which would open the same thing)
-   steps aside. Placed relative to the centred column, so it never overlaps
-   it, and on the left so it never meets the top-right theme toggle. */
-.side-status{display:none}
-@media (min-width:1300px){
-  .side-status{
-    display:block;position:fixed;top:0;bottom:0;width:288px;
-    left:calc(50% - var(--maxw) / 2 - 312px);
-    overflow:auto;padding:22px 18px 28px;
-    border-right:1px solid var(--line);background:var(--bg);
+/* =============================================================
+   DESKTOP (1180px and up): the sidebar on the left, the scene card
+   and the cards side by side. Built on the 1440×900 mockups.
+   ============================================================= */
+@media (min-width:1180px){
+  #app{max-width:none;padding:0}
+  .screen-game{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100dvh}
+  .sidebar{
+    display:flex;flex-direction:column;gap:26px;
+    position:sticky;top:0;height:100dvh;overflow:auto;
+    background:var(--bg);border-right:1px solid var(--line);padding:28px 22px;
   }
-  .side-status h3{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 14px}
-  .side-status .sheet-line{font-size:13px}
-  .side-status .rune-strip{gap:8px 10px}
-  #btn-sheet{display:none}
+  .hud,.tabbar{display:none}
+  .play{padding:40px 48px;gap:22px;max-width:1180px}
+  .play-grid{display:grid;grid-template-columns:minmax(0,620px) minmax(320px,1fr);gap:40px;align-items:start}
+  .scene{padding:18px;gap:14px}
+  .scene-visual{height:400px}
+  .scene-kicker{font-size:16px;letter-spacing:3px}
+  .event-title{font-size:64px}
+  .event-text{font-size:19px;line-height:1.45}
+  .decide{gap:20px;padding-top:8px}
+  .choose-title{font-size:44px}
+  .choose-sub{font-size:15px}
+  .cards{gap:14px}
+  .tarot{min-height:300px;padding:56px 14px 18px;gap:10px}
+  .tarot-stat{font-size:14px;letter-spacing:1px}
+  .tarot-label{font-size:19px;line-height:1.25}
+  .tarot-odds{font-size:30px}
+  .cards[data-n="1"] .tarot{min-height:200px;padding-top:44px}
+  .roll{padding-top:18px;gap:16px}
+  .roll-head{font-size:16px}
+  .roll-line{font-size:17px}
+
+  /* Inside a Nightmare: the fingerprint ground, a red frame. */
+  body.in-trial .play{background:repeating-radial-gradient(ellipse at 72% 38%, var(--bg) 0 4px, var(--ember) 4px 6px);max-width:none}
+  body.in-trial .scene{border-color:var(--red-text)}
+  body.in-trial .scene-visual{background:repeating-radial-gradient(circle at 50% 60%, var(--bg-2) 0 3px, var(--red) 3px 4px, var(--bg-2) 4px 8px)}
+  body.in-trial .scene-kicker{display:none}
+  body.in-trial .event-title{font-size:56px}
+  body.in-trial .scene-visual{height:320px}
+  body.in-trial .choose-head,body.in-trial .outcome,body.in-trial .ability-bar{background:var(--bg)}
+  body.in-trial .choose-head{align-self:flex-start;padding:2px 10px}
+  body.in-trial .choose-sub{display:none}
+  body.in-trial .outcome{padding:16px 18px;border:1px solid var(--line)}
+  body.in-trial .roll{border-top:0;padding-top:0}
+  body.in-trial .roll .vortex{width:84px;height:84px}
+  body.in-trial .roll .vortex-core{width:54px;height:54px;font-size:28px}
+  .trial-bar{padding:14px 22px}
+  .trial-bar .kicker{font-size:15px;letter-spacing:3px}
+  .trial-name{font-size:40px}
+
+  /* A new life */
+  .screen-create{padding:44px 72px;gap:28px}
+  .create-title{font-size:68px}
+  .create-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px}
+  .create-origins .label-sc{font-size:17px}
+  .origin-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .origin-cards .tarot{min-height:300px;padding:60px 16px 20px;gap:12px}
+  .origin-cards .tarot-name{font-size:34px}
+  .tarot-text{font-size:17px;line-height:1.35}
+  .origin-cards .tarot-stat{font-size:14px;letter-spacing:1px}
+  .create-nature{padding:24px 28px;gap:18px;align-self:start}
+  .create-nature .btn-primary{margin-top:auto;font-size:20px;padding:16px 0}
+
+  /* The end */
+  .screen-end{padding:40px;align-items:center;justify-content:center;
+    background:repeating-radial-gradient(ellipse at 50% 30%, var(--bg) 0 5px, var(--red-deep) 5px 7px)}
+  .end-card{width:min(1120px,100%);display:grid;grid-template-columns:420px minmax(0,1fr);gap:44px;padding:34px 44px}
+  .end-age,.end-cause{font-size:19px}
+  .end-record .section-title{margin-top:8px}
+
+  /* The status page, as a full page beside the sidebar */
+  .sheet-backdrop#sheet{left:260px;align-items:stretch;background:var(--bg)}
+  #sheet .sheet{
+    max-width:none;max-height:none;height:100%;border:0;padding:40px 44px;animation:fade .25s ease;
+    background:
+      radial-gradient(var(--star) .7px, transparent 1.2px) 0 0 / 29px 31px,
+      radial-gradient(var(--star) .5px, transparent 1px) 13px 17px / 37px 41px,
+      var(--bg);
+  }
+  #sheet .sheet-head{display:none}
+  .fiche{display:grid;grid-template-columns:330px minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+  .fiche-visual{height:400px}
+  .fiche-name{font-size:60px}
+  .fiche-col{gap:18px}
+  #sheet .sheet-actions{max-width:620px}
+}
+@media (min-width:1180px) and (max-width:1320px){
+  .fiche{grid-template-columns:260px minmax(0,1fr) minmax(0,1fr)}
+  .fiche-visual{height:320px}
+}
+@media (min-width:1180px) and (max-height:820px){
+  .scene-visual{height:300px}
+}
+
+/* Tablet: a little more room than a phone. */
+@media (min-width:700px) and (max-width:1179px){
+  :root{--maxw:720px}
+  .origin-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .scene-visual{height:240px}
+  .event-title{font-size:52px}
+  .tarot{min-height:200px;padding:40px 14px 14px}
+  .tarot-label{font-size:17px}
+  .tarot-odds{font-size:26px}
+  .fiche{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+  .fiche-id{grid-column:1 / -1}
+}
+/* On a phone the Nightmare's name rides in the scene's kicker instead. */
+@media (max-width:1179px){
+  .trial-bar{display:none}
+}
+@media (max-width:360px){
+  .hud-stats .stat-k{display:none}
 }
