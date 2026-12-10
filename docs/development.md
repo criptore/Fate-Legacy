@@ -16,7 +16,8 @@ node tools/audit.js             # optional, see below
 
 ```
 index.html          shell + recovery hatch (/?repair)
-css/tokens.css      design tokens, per-rank accent colours
+css/tokens.css      fonts, colour tokens, per-rank colours, day mode
+fonts/              self-hosted woff2 fonts and their OFL licences
 css/main.css        everything else
 js/hooks.js         Hooks (feature hook points) and Pack (content registry); loaded first
 js/data.js          core content: ranks, origins, aspects, flaws, catalogues, events
@@ -50,40 +51,46 @@ cross-origin request, so `sw.js` (same-origin only) never touches it, and
 GoatCounter ignores localhost, so local testing is not counted. Every call
 is wrapped so a blocked or missing counter cannot break the game.
 
-## The rune HUD and day mode
+## Art direction, layout and day mode
 
-The status HUD is styled as the Spell's status page ("a script only the
-carrier can see") rather than a generic stat bar. Each attribute is a glyph
-in a ring that glows the current rank's colour (`--rank`, set per rank in
-`css/tokens.css`); Aspect gets its own glyph in the memory-gold accent
-(`--accent-2`) since it is personal rather than rank-conferred. VIT/WIL/PER/
-ESS and Aspect are always visible during play; CUN/REN/TET, the Aspect's and
-Flaw's text sit behind the "More runes" expander (tapping the Aspect rune
-opens it too). The same glyphs and rank badge are reused on the end screen
-and in the Status sheet, so the visual language is one system, not three.
+The look is "Sang et os" + "Éclipse": black ground, blood red, bone, a
+little gold and cobalt, with Jacquard 24 for titles, IM Fell English SC for
+small caps and Crimson Pro for text. The fonts are self-hosted in `fonts/`
+(SIL Open Font License, licence files beside them) and precached by `sw.js`.
+Every colour is a token in `css/tokens.css`; small red text on black uses
+`--red-text` (#e8452c), because the base red is under 4.5:1 at body size.
 
-On screens 1300px and wider the Status page is also pinned to the left of
-the story (`#side-status`) and refreshed from `renderHud()` after every
-choice; the toolbar's Status button hides there. Both use `sheetHTML()` in
-`js/ui.js`, so anything a module adds through the `sheet` hook shows in both.
+Motifs, all pure CSS: the starry sky (body background), the ring vortex
+(`.vortex`, around the age: its lit part is the lifespan left, `--life`),
+the eclipse (`.scene-visual`, `.eclipse-disc`), the fingerprint swirl
+(inside a Nightmare and on the end screen), arched frames and the thick
+double border (`.framed`). `.scene-visual` is a placeholder for the
+scene's own picture: keep it free of generated art.
 
-Day mode is an opt-in toggle (`#theme-toggle`), persisted to
-`localStorage["fatelegacy.theme"]` and applied via `html[data-theme="light"]`.
-It is applied inline in `index.html`'s `<head>`, before either stylesheet
-paints, so switching to it never flashes the dark theme first. Several rank
-colours (`sacred`, `divine`) are redeclared for light mode because the dark
-theme's near-white values are unreadable on a pale background.
+Layout B "Cartes": the scene is a big framed card, the choices are arched
+tarot cards (`.tarot`, three across; the one you take turns red and stays
+up while the outcome is read). Attributes are ring gauges (`ringHTML()` in
+`js/ui.js`), filled against what is high for the current rank
+(`RING_TOP`). With Stat hints on, each card shows the attribute rolled and
+the odds of passing, from `Engine.odds()`; hints are off by default (player
+feedback).
+
+Phones get a header (age vortex + VIT/WIL/PER/ESS rings) and a tab bar
+(Story, Status, Guide, Abandon). From 1180px wide the same entries move to
+a sidebar with the last two chronicle lines, the scene and the cards sit
+side by side, and Status opens as a full page (`.fiche`) beside the
+sidebar. Inside a Nightmare (`body.in-trial`, from `s.currentTrial`) the
+page gets a red frame and the Nightmare's name in a bar.
+
+Day mode is an opt-in toggle (`#theme-toggle` outside a life, a button on
+the Status page during one), persisted to `localStorage["fatelegacy.theme"]`
+and applied via `html[data-theme="light"]`: the same engraving in ink on
+bone. It is applied inline in `index.html`'s `<head>`, before either
+stylesheet paints, so switching to it never flashes the dark theme first.
 
 Display preferences live outside the save: `fatelegacy.theme`,
 `fatelegacy.guideSeen` (first-launch guide) and `fatelegacy.statHints`
 (choice hints, off by default).
-
-**A layout trap worth knowing before touching the HUD:** the theme toggle is
-`position:fixed` and the HUD is `position:sticky`, so they occupy the same
-screen band for as long as the game screen is open. `.hud-row` carries a
-permanent `padding-right` gutter to keep the age text clear of it; if you
-resize or reposition either element, re-check that gutter at several scroll
-depths.
 
 End-screen achievements are read from `S.trials`, populated only by
 `conquered:true` on a Nightmare's resolution node (`fn_resolve`, `sn_resolve`,

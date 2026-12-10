@@ -154,7 +154,7 @@
         <span>${esc(e.epithet ? `Remembered as ${e.epithet}. ` : "")}${esc(originName(e.origin))}, ${e.age} years${e.aspect ? `, ${esc(e.aspect)}` : ""}.
         <i>${esc(e.cause)}</i></span></li>`).join("");
     home.innerHTML = `<section class="hall">
-      <h3 class="end-section-title">Hall of Past Lives</h3>
+      <h3 class="section-title">Hall of Past Lives</h3>
       <p class="hall-sum">${list.length} ${list.length === 1 ? "life" : "lives"} remembered · deepest rank: ${esc(RANKS[deepest].name)}.
         The next life will grow up hearing about the most remarkable of the last ten.</p>
       <ol class="hall-list">${rows}</ol>
@@ -176,13 +176,14 @@
     const st = document.createElement("style");
     st.id = "hall-style";
     st.textContent = `
-      .hall{margin-top:28px;text-align:left}
-      .hall-sum{font-size:13px;color:var(--ink-faint);margin:0 0 10px}
+      .hall{margin-top:34px;text-align:left}
+      .hall h3{margin:0 0 8px}
+      .hall-sum{font-size:16px;color:var(--ink-dim,var(--ink-faint));margin:0 0 10px;font-style:italic}
       .hall-list{list-style:none;margin:0 0 12px;padding:0}
-      .hall-list li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
-      .hall-list b{flex:0 0 6.5em;font:12px/1.9 ui-sans-serif,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+      .hall-list li{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.4;color:var(--ink-body,var(--ink))}
+      .hall-list b{flex:0 0 6.5em;font:400 16px/1.4 var(--f-sc,serif);letter-spacing:1px;color:var(--accent)}
       .hall-list span{flex:1;min-width:0}
-      .hall-list i{display:block;color:var(--ink-faint)}`;
+      .hall-list i{display:block;color:var(--ink-dim,var(--ink-faint))}`;
     document.head.appendChild(st);
   });
 
