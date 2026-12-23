@@ -606,7 +606,7 @@ const EVENTS = [
 {
   id:"fn_resolve", scripted:true, once:true, days:0, fixedTime:true,
   title:"What You Came Back With",
-  text:"You wake up on a cold floor, back in the {{homeside}}. Your heart is hammering. You're alive, and most people who go in there aren't.\n\nSomething new is sitting under your ribs, small and cold and turning slowly. That is your {{core}}. The {{caller}} has watched everything you did, and it has made up its mind about you. It has given you a power, your {{gift}}. It has also given you {{a price}}, because it never gives anything for free.",
+  text:"You wake up on a cold floor, back in the {{homeside}}. Your heart is hammering. You're alive, and most people who go in there aren't.\n\nSomething new is sitting under your ribs, small and cold and turning slowly. It's a power, and nobody else has got the same one. That's your {{gift}}. It wasn't free. Something has been taken for it, or it's going to be. That's your {{price}}, and you'll find out soon enough what it is.",
   choices:[
     { label:"Find out what your {{price}} is.",
       effects:{ awardFlaw:true, flags:{ add:["sleeper"] }, chapter:"sleeper", conquered:true },
@@ -621,15 +621,15 @@ const EVENTS = [
 =================================================================== */
 {
   id:"sl_after", chapter:"sleeper", once:true, weight:100, days:20, fixedTime:true,
-  title:"{{R0}}",
-  text:"You are {{a r0}} now. It means you survived once, and that you aren't finished.\n\nYou have {{a core}}, {{a gift}} and {{a price}}, and you barely know how to use any of them. Once a year, in winter, the sun goes out at midday. People call it {{noon}}. When it comes, the {{caller}} will take every {{r0}} in the world to the {{farside}}. The only way home is to find {{a crossing}} and walk through it.\n\nMost {{r0s}} don't come back. You have a few months to get ready.",
+  title:"Room Six, Tuesdays",
+  text:"It's an evening class. There's a kettle, and twenty chairs, and on every chair there's somebody who woke up with a mark on their wrist and lived. The word for you is {{r0}}. \"Like kindling,\" says the teacher. Her name's Mrs. Ottoway. She's got one arm.\n\nShe draws a line across the board. \"This is us,\" she says, above it, \"and this is underneath.\" She writes {{farside}}. \"One day this winter the sun will go out at lunchtime. That's {{noon}}. You'll be down there before you've put your fork down. There's a door home. It's called {{a crossing}}, and it's always a long way off. You find it, and you walk through.\"\n\nSomebody asks how many do. She's looking at the register. \"I do like to keep the class small,\" says Mrs. Ottoway.",
   choices:[
     { label:"Train hard, every single day.", effects:{ stats:{ vitality:3, willpower:2 }, flags:{ add:["trained"] } },
-      text:"You run, lift, spar and throw up. By autumn you can do things in the morning that you couldn't do at all in spring." },
-    { label:"Find someone who has been there, and listen.", hint:"Cunning",
+      text:"You run up and down the stairs of Room Six with somebody else on your back. You throw up in a fire bucket. By the autumn you can carry two of them." },
+    { label:"Stay behind, and ask her how she lost the arm.", hint:"Cunning",
       check:{ stat:"cunning", dc:9 },
-      success:{ text:"\"Don't be alone at night,\" he says. \"Don't take the straight road. And when you see the {{crossing}}, don't wait for anybody.\"\n\nHe's quiet for a while after the last one.", effects:{ stats:{ perception:3, cunning:2 }, flags:{ add:["forewarned"] } } },
-      failure:{ text:"The people who came back won't talk about it. The ones who love talking about it, it turns out, never went.", effects:{ stats:{ perception:1 } } } },
+      success:{ text:"\"Holding the door,\" she says. She washes up the cups while she tells you, and you dry. Don't be alone at night. Don't take the straight road. And when you see the {{crossing}}, don't wait for anybody.\n\nShe's quiet for a while after the last one. She's washing the same cup.", effects:{ stats:{ perception:3, cunning:2 }, flags:{ add:["forewarned"] } } },
+      failure:{ text:"\"Bus,\" says Mrs. Ottoway. She hands you your coat.\n\nAt the door she says, \"Wear two pairs of socks.\" You think about it all week. It's either a joke, or it's the only thing that she's sure of.", effects:{ stats:{ perception:1 } } } },
     { label:"Accept the training {{a house}} is offering you.", requires:{ flags:{ all:["clan"] } },
       hint:"They will expect something in return.",
       effects:{ stats:{ essence:3, willpower:2, vitality:2 }, flags:{ add:["indebted"] } },

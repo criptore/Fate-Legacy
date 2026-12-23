@@ -430,6 +430,8 @@
         return `<span class="delta ${d.d > 0 ? "up" : "down"}">${escape(def?.name ?? d.id)} ${d.d > 0 ? "+" : ""}${v}</span>`;
       }).join("") + `</div>`);
     }
+    /* What a figure means, the first time it moves (js/modules/first-words.js). */
+    for (const n of out.meanings ?? []) parts.push(`<div class="note">${escape(n)}</div>`);
 
     el.outcome.innerHTML = parts.join("");
     el.outcome.hidden = !parts.length;

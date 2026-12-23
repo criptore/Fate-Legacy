@@ -49,7 +49,7 @@
   Hooks.on("draw", (s, ev) => { if (ev.id.startsWith("ln_")) s.lastNight = ev.id.slice(3); });
   Hooks.on("choose", s => swap(s));
 
-  const SPARK = "Something new is sitting under your ribs, small and cold and turning slowly. That's your {{core}}. The {{caller}} watched how you behaved in there, and it has given you a power of your own, your {{gift}}. It has also given you {{a price}}, because it never gives anything for free.";
+  const SPARK = "Something new is sitting under your ribs, small and cold and turning slowly. It's a power, and nobody else has got the same one. That's your {{gift}}. It wasn't free. Something has been taken for it, or it's going to be. That's your {{price}}, and you'll find out soon enough what it is.";
   const SPARK_AGAIN = [
     "Under your ribs your {{core}} is turning, the size of a cherry stone and very cold.",
     "You can feel your {{core}} turning when you breathe in. The {{gift}} came with it, and so did the {{price}}.",
