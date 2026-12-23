@@ -19,8 +19,8 @@
   function layDown(s) {
     if (s.dead) return;
     Engine.applyEffects(s, { death: { kind: "laid_down", text: s.currentTrial
-      ? `Sat down in the middle of ${s.currentTrial.name}, at ${Engine.years(s).toLocaleString("en-US")}, and did not get up again.`
-      : `Put it all down at ${Engine.years(s).toLocaleString("en-US")}, and walked out of the story.` } });
+      ? `Gave up in the middle of ${s.currentTrial.name}, at ${Engine.years(s).toLocaleString("en-US")}, and was never seen again.`
+      : `Left everything behind at ${Engine.years(s).toLocaleString("en-US")}, moved away, and never came back.` } });
   }
 
   Hooks.on("effects", (s, fx) => {
@@ -36,18 +36,18 @@
   id: "fw_enough", scripted: true, ambient: true, once: true, days: 100,
   requires: { chapter: FAR },
   title: "Enough",
-  text: "You are mending a gate, an ordinary one, on a hill, for a farmer who has no idea who you are. It takes you all afternoon. When you hang it, it swings shut by itself, with a click.\n\nYou stand there and open it and let it close a few more times.\n\nIt comes to you that nobody is going to ask you for anything else. You could go on for as long as there is a world. You could also just not go back up.",
+  text: "You're on a hill, mending a farm gate. The farmer, Mrs Odell, has no idea who you are. It takes you all afternoon. When you hang the gate it swings shut by itself, with a click, and you open it and let it close a few more times.\n\nThe village at the bottom of the hill needs someone to look after its clocks. Mrs Odell says the job comes with a room.\n\nYou could go back to your own life, and live for as long as there's a world. Or you could stop here, and take the job.",
   choices: [
-    { label: "Leave the tools against the wall, and go down to the village. This is the end of the story.", effects: { layDown: true },
-      text: "They need someone to look after the clocks. You tell them your name and it means nothing to them, and you have to sit down for a moment, because of how good that is." },
-    { label: "Go back up. I am not finished.", effects: { stats: { willpower: 2 } },
-      text: "The farmer gives you six eggs. You carry them all the way back in your two hands, past everything that is afraid of you." },
+    { label: "Take the job, and stay in the village. This ends your story.", effects: { layDown: true },
+      text: "You tell them your name at the village hall, and nobody has heard of it. You're so happy about that you have to sit down. The church clock is four minutes slow. You start with that one." },
+    { label: "Go back to your own life. You're not finished.", effects: { stats: { willpower: 2 } },
+      text: "Mrs Odell pays you with six eggs. You carry them all the way home in your two hands and you don't break one." },
   ],
 },
     ],
     patch() {
-      Pack.byId("quiet_years")?.choices.push({ label: "Nothing more. Let it end here.", effects: { layDown: true },
-        text: "You put your things in order. It takes less time than you thought. Then you go for a walk, and you let the walk decide how long it is." });
+      Pack.byId("quiet_years")?.choices.push({ label: "Retire. This ends your story.", effects: { layDown: true },
+        text: "You buy a small house by a lake, with bad plumbing and a good view. You tell everyone at work that you're not coming back. It takes them a week to believe you. By then you've fixed the plumbing." });
     },
   });
   globalThis.Farewell = { layDown };
