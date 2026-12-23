@@ -195,6 +195,7 @@ const Engine = (() => {
       if (req.org.max != null && n > req.org.max) return false;
     }
     if (req.fragments?.min != null && (s.fragments ?? 0) < req.fragments.min) return false;
+    if (req.signs != null && !!s.signs?.length !== req.signs) return false;
     if (req.house != null && !!(s.house && !s.house.fallen) !== req.house) return false;
     if (req.soulClass) {
       const c = s.soulClass ?? 0;
@@ -210,7 +211,7 @@ const Engine = (() => {
      days ran out after two or three events and players were asked the same
      question four times in a row. The wait is counted in decisions instead. */
   const OFFER_GAP = 6;
-  const isOffer = ev => !ev.scripted && ev.choices.some(c => c.effects?.nightmare);
+  const isOffer = ev => !ev.scripted && !ev.overreach && ev.choices.some(c => c.effects?.nightmare);
 
   function eligible(s, ev) {
     if (ev.scripted) return false;
@@ -303,6 +304,20 @@ const Engine = (() => {
     advance(s, ev.days ?? 0, ev.fixedTime);
     if (s.dead) return null;
 
+    /* A step with one button and nothing to decide is not dealt twice to
+       someone who knows it: it happens, and the next scene opens on it. */
+    const skipped = ev.choices.length === 1 && !ev.choices[0].check ? Hooks.collect("skipStep", s, ev)[0] : null;
+    if (skipped) {
+      s.seen[ev.id] = 1;
+      s.current = ev.id;
+      const out = { text: null, ok: null, notes: [], deltas: applyEffects(s, ev.choices[0].effects) };
+      Hooks.emit("choose", s, ev, ev.choices[0], out);
+      if (s.dead) return null;
+      const next = drawNext(s);
+      if (next) s.prelude = { id: next.id, text: skipped };
+      return next;
+    }
+
     s.current = ev.id;
     pickVariant(s, ev);
     s.seen[ev.id] = (s.seen[ev.id] ?? 0) + 1;
@@ -336,7 +351,8 @@ const Engine = (() => {
 
   function eventText(s, ev) {
     const i = s.current === ev.id ? (s.currentVariant ?? 0) : 0;
-    return Hooks.reduce("text", i > 0 ? (ev.variants?.[i - 1] ?? ev.text) : ev.text, s);
+    const before = s.prelude?.id === ev.id ? s.prelude.text + "\n\n" : "";
+    return before + Hooks.reduce("text", i > 0 ? (ev.variants?.[i - 1] ?? ev.text) : ev.text, s);
   }
 
   /* ---------- effects ---------- */

@@ -211,16 +211,16 @@ ev({
 ev({
   id: "cq_empty_shelves",
   title: "The Price Of Your Own Name",
-  text: "You kept your people independent, and the envoy who took that answer home was as polite as ever.\n\nThis winter {org} cannot buy medicine. Nobody refuses. There is a shortage, a form, a flood on the road. Your quartermaster, Hesper Lund, lays eleven letters of regret on the table side by side, and every one of them has been folded by the same machine.",
+  text: "You kept your people independent, and the envoy who took that answer home was as polite as ever.\n\nThis winter {org} cannot buy medicine. Nobody refuses. There is a shortage, a form, a flood on the road. {second} lays eleven letters of regret on the table side by side, and every one of them has been folded by the same machine.",
   choices: [
-    { label: "Run the medicine in ourselves, at night, past their checkpoints.", hint: "Cunning. Hesper knows a road.",
+    { label: "Run the medicine in ourselves, at night, past their checkpoints.", hint: "Cunning. Somebody in your company knows a road.",
       check: { stat: "cunning", dc: 14, dcScale: 2 },
-      success: { text: "Hesper's road is a drain. You go through it nine times that winter, and not one of your people dies of anything with a cure. The envoy sends a box of oranges in the spring. It is as close as they come to applause.", effects: { stats: { cunning: 3, renown: 4 }, org: { grow: 2 } } },
+      success: { text: "The road is a drain. You go through it nine times that winter, and not one of your people dies of anything with a cure. The envoy sends a box of oranges in the spring. It is as close as they come to applause.", effects: { stats: { cunning: 3, renown: 4 }, org: { grow: 2 } } },
       failure: { text: "They are waiting at the far end of the drain with lamps and a photographer. You get your people out. You do not get the medicine out, and it was a long winter.", effects: { stats: { vitality: -3, renown: -2 }, org: { grow: -2 } } } },
     { label: "Pay three times the price out of my own pocket.", effects: { stats: { essence: -4, tether: 1, renown: 2 }, org: { grow: 1 } },
-      text: "It costs you most of what you had put aside for yourself. Hesper Lund enters it in the book as weather damage. Everybody knows, and nobody says anything, but your boots are always clean after that." },
+      text: "It costs you most of what you had put aside for yourself. {second} enters it in the book as weather damage. Everybody knows, and nobody says anything, but your boots are always clean after that." },
     { label: "Swear to them after all.", effects: { stats: { essence: 4, renown: -3, willpower: -2 }, org: { sworn: true }, flags: { add: ["org_sworn"], remove: ["stayed_independent"] } },
-      text: "The medicine arrives before the ink is dry. It had been in a warehouse two streets away since October. Hesper takes down the old banner, and folds it, and you do not ask where she puts it." },
+      text: "The medicine arrives before the ink is dry. It had been in a warehouse two streets away since October. {second} takes down the old banner, and folds it, and you do not ask where it goes." },
   ],
 }),
 ev({

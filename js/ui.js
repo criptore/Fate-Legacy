@@ -7,7 +7,7 @@
   const el = {
     home:$("screen-home"), origin:$("screen-origin"), game:$("screen-game"), end:$("screen-end"),
     originList:$("origin-list"), originStats:$("origin-stats"), originPicked:$("origin-picked"),
-    originDesc:$("origin-desc"), btnBegin:$("btn-begin"),
+    originDesc:$("origin-desc"), createExtra:$("create-extra"), btnBegin:$("btn-begin"),
     btnNew:$("btn-new"), btnContinue:$("btn-continue"), saveInfo:$("home-save-info"),
     hudVortex:$("hud-vortex"), hudAge:$("hud-age"), hudStats:$("hud-stats"),
     sbVortex:$("sb-vortex"), sbAge:$("sb-age"), sbRank:$("sb-rank"), sbSub:$("sb-sub"), sbPips:$("sb-pips"),
@@ -162,10 +162,10 @@
     const hud = STATS.filter(d => d.hud);
     el.hudStats.innerHTML = hud.map(d => statHTML(d, S.stats[d.id] ?? 0)).join("");
     el.sbStats.innerHTML = hud.map(d => statHTML(d, S.stats[d.id] ?? 0, "ring-lg")).join("");
-    el.sbRank.textContent = rankLabel();
+    el.sbRank.textContent = S.name ?? rankLabel();
     const origin = Engine.ORIGINS().find(o => o.id === S.origin);
-    el.sbSub.textContent = span == null ? `Age ${age.toLocaleString()} · unbound`
-      : `Age ${age.toLocaleString()} / ${span.toLocaleString()}`;
+    el.sbSub.textContent = (S.name ? `${r.common} · ` : "") + (span == null ? `Age ${age.toLocaleString()} · unbound`
+      : `Age ${age.toLocaleString()} / ${span.toLocaleString()}`);
     el.sbSub.title = origin ? origin.name : "";
     renderPips(el.sbPips, S.rank);
 
@@ -286,7 +286,7 @@
       return `<span class="tarot-stat"></span><span class="tarot-label">${escape(c.label)}</span><span class="tarot-lock">${escape(why)}</span><span class="tarot-odds"></span>`;
     }
     return `<span class="tarot-stat">${escape(statLine(c))}</span>
-      <span class="tarot-label">${escape(c.label)}${flav ? `<span class="tarot-hint">${escape(flav)}</span>` : ""}</span>
+      <span class="tarot-label">${escape(Hooks.reduce("text", c.label, S))}${flav ? `<span class="tarot-hint">${escape(flav)}</span>` : ""}</span>
       ${cardNotes(c).map(n => `<span class="tarot-note">${escape(n)}</span>`).join("")}
       <span class="tarot-armed">${escape(armedOf(c))}</span>
       ${dangerOf(c)}
@@ -303,7 +303,7 @@
     el.next.innerHTML = "";
     el.chooseHead.hidden = false;
     el.chooseSub.hidden = !showStatHints;
-    el.title.textContent = ev.title ?? "";
+    el.title.textContent = Hooks.reduce("text", ev.title ?? "", S);
     el.text.textContent = Engine.eventText(S, ev) ?? "";
     el.choices.innerHTML = "";
     for (const node of Hooks.collect("choiceBar", S, ev)) el.choices.appendChild(node);
@@ -423,11 +423,47 @@
   }
 
   function step() {
-    if (S.dead) return end();
+    if (S.dead) return over();
     const ev = Engine.draw(S);
     Save.write(S);
-    if (!ev || S.dead) return end();
+    if (!ev || S.dead) return over();
     renderEvent(ev);
+  }
+
+  /* The life is over, unless a module has something to say about it first
+     (js/modules/anchor.js): a last question, answered on the same screen. */
+  function over() {
+    const ask = Hooks.collect("lastChance", S)[0];
+    if (!ask) return end();
+    document.body.classList.remove("in-trial");
+    el.trialBar.hidden = true;
+    el.kicker.textContent = ask.kicker ?? "";
+    el.title.textContent = ask.title;
+    el.text.textContent = ask.text;
+    el.outcome.hidden = true;
+    el.next.innerHTML = "";
+    el.chooseHead.hidden = false;
+    el.chooseSub.hidden = true;
+    el.choices.innerHTML = "";
+    const cards = document.createElement("div");
+    cards.className = "cards";
+    cards.dataset.n = ask.choices.length;
+    for (const c of ask.choices) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tarot";
+      b.innerHTML = `<span class="tarot-stat"></span><span class="tarot-label">${escape(c.label)}</span><span class="tarot-note">${escape(c.note ?? "")}</span>`;
+      b.onclick = () => {
+        const back = c.run();          // the state to go on with, or nothing
+        if (!back) return end();
+        S = back;
+        Save.write(S);
+        step();
+      };
+      cards.appendChild(b);
+    }
+    el.choices.appendChild(cards);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   /* ---------- end ---------- */
@@ -530,7 +566,7 @@
       chain:"Killed by the Chain of Nightmares", age:"Died of the years", wounds:"Died of wounds",
       ascension:"Unmade on the Path" };
     const finalRankLabel = rankLabel();
-    el.endRankName.textContent = finalRankLabel;
+    el.endRankName.textContent = S.name ? `${S.name} · ${finalRankLabel}` : finalRankLabel;
     renderPips(el.endRankPips, S.rank);
     el.endTitle.textContent = Hooks.reduce("endTitle", KIND[S.causeKind] ?? `Died ${r.common}`, S);
     const born = S.chronicle?.[0]?.y;
@@ -578,7 +614,7 @@
     el.endStats.innerHTML = tiles.map(([k, v, wide]) =>
       `<div class="stat-tile${wide ? " wide" : ""}"><b>${escape(k)}</b><span>${escape(String(v))}</span></div>`).join("");
     el.endExtra.innerHTML = "";
-    for (const node of Hooks.collect("endExtra", S)) el.endExtra.appendChild(node);
+    for (const node of [...Hooks.collect("endExtraTop", S), ...Hooks.collect("endExtra", S)]) el.endExtra.appendChild(node);
 
     Save.clear();
   }
@@ -599,8 +635,8 @@
     /* Left: who you are. */
     let id = `<section class="fiche-id">
       <div class="fiche-visual" aria-hidden="true"></div>
-      <h2 class="fiche-name">${escape(rankLabel())}</h2>
-      <span class="fiche-sub">Age ${Engine.years(S).toLocaleString()}${org ? ` · ${escape(org.name)}` : ""}</span>
+      <h2 class="fiche-name">${escape(S.name ?? rankLabel())}</h2>
+      <span class="fiche-sub">${S.name ? escape(rankLabel()) + " · " : ""}Age ${Engine.years(S).toLocaleString()}${org ? ` · ${escape(org.name)}` : ""}</span>
       <p class="fiche-note">${span == null ? "No natural lifespan." : `A natural lifespan of ${span.toLocaleString()} years.`}
         ${escape(cl.name)} Class, ${cl.cores} Soul Core${cl.cores > 1 ? "s" : ""}.</p>
     </section>`;
@@ -808,6 +844,7 @@
         <span><span class="nature-k">${escape(d.name)}${m ? `<span class="nature-mod${m < 0 ? " down" : ""}">${m > 0 ? "+" : "−"}${Math.abs(m)}</span>` : ""}</span>
         <span class="nature-note">${escape(d.desc)}</span></span></div>`;
     }).join("");
+    Hooks.emit("originPicked", picked);
     el.originPicked.textContent = picked.name;
     el.originDesc.textContent = picked.desc;
   }
@@ -828,6 +865,8 @@
       b.ondblclick = () => startNew(o.id);
       el.originList.appendChild(b);
     }
+    el.createExtra.innerHTML = "";
+    for (const node of Hooks.collect("create")) el.createExtra.appendChild(node);
     pickOrigin(picked?.id ?? "citadel");
   }
   el.btnBegin.onclick = () => startNew(picked.id);
@@ -839,16 +878,23 @@
     try { window.goatcounter?.count?.({ path, title: title ?? path, event: true }); } catch (e) {}
   }
 
-  function startNew(originId) {
-    S = Engine.newRun(originId);
-    track(`life-start/${originId}`, "Life started");
+  function startNew(originId, opts) {
+    S = Engine.newRun(originId, opts ?? Hooks.reduce("birth", {}, originId));
+    track(`life-start/${S.seed ? "daily" : originId}`, "Life started");
     show("game");
     step();
   }
 
+  /* For modules with their own way in (js/modules/daily.js). */
+  addEventListener("fatelegacy:begin", e => {
+    if (Save.read() && !confirm("Start a new life? Your current one is lost.")) return;
+    startNew(e.detail.origin, e.detail.opts);
+  });
+
   function resume(state) {
     S = Engine.migrate(state);
     show("game");
+    if (S.dead) return over();
     const ev = S.current && Engine.eventById(S.current);
     if (ev) renderEvent(ev); else step();
   }
@@ -904,11 +950,13 @@
 
   function boot() {
     const box = Save.read();
-    if (box && box.state && !box.state.dead) {
+    /* A tab closed between the last roll and the last question. */
+    const open = box?.state && (!box.state.dead || Hooks.collect("lastChance", box.state).length);
+    if (open) {
       el.btnContinue.hidden = false;
       el.btnContinue.onclick = () => resume(box.state);
       const r = RANKS[box.state.rank];
-      el.saveInfo.textContent = `A life in progress — ${r.common}, age ${Math.floor(box.state.ageDays / Engine.DAYS_PER_YEAR).toLocaleString()}.`;
+      el.saveInfo.textContent = `${box.state.name ? `${box.state.name}: a` : "A"} life in progress. ${r.common}, age ${Math.floor(box.state.ageDays / Engine.DAYS_PER_YEAR).toLocaleString()}.`;
     } else {
       el.btnContinue.hidden = true;
       el.saveInfo.textContent = "";

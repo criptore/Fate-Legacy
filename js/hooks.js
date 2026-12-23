@@ -40,6 +40,13 @@
                                     something, and the cards redraw.
      cardNote(S, choice) -> str     a line on that choice's card
      seesOdds(S) -> bool            always show the odds to this character
+     create() -> Element[]          the new-life screen, above Begin
+     originPicked(origin)           an Origin card was picked there
+     birth(opts, originId) -> opts  what Engine.newRun gets: name, points...
+     lastChance(S) -> {title, text, choices:[{label, note, run}]}   asked
+                                    before the end screen; run() returns the
+                                    state to go on with, or nothing
+     endExtraTop(S) -> Element[]    above the end screen's record
      sheet(S) -> html[]             appended to the Status page
      endTiles(S) -> [k, v, wide][]  extra end-screen tiles
      endExtra(S) -> Element[]       below the end-screen tiles

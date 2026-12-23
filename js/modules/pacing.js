@@ -139,6 +139,12 @@
     return ago === 0 || ago > 2 || follows || Engine.isOffer(ev) ? w : w * 0.1;
   });
 
+  const KNOWN = {
+    sl_solstice: "Then the winter solstice, and the cold like a door opening, and you are somewhere else.",
+    sl_return: "You came out of a Gateway on your knees, on concrete, in the cold, and the Spell wrote one word across the inside of your eyes. Awakened.",
+  };
+  Hooks.on("skipStep", (s, ev) => s.seed == null && memory.life > 1 ? KNOWN[ev.id] : null);
+
   Pack.add({ id: "pacing", events: [
 {
   id: ID, scripted: true, days: 0, fixedTime: true, ambient: true,
