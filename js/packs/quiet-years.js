@@ -151,7 +151,7 @@
   choices:[
     { label:"Take the boy. Come back for the dog.", hint:"Perception. Watch the water, not the boy.",
       check: self("perception", 5),
-      success:{ text:"He hits you the whole way. You put him down, turn round, and go back, and the thing in the water comes up exactly where you thought it would and gets your boot.\n\nYou return with one boot and forty kilos of wet dog. The boy, whose name is {kid}, asks if he can see where your toes were. They are still there. He is a little disappointed.", effects:{ stats:{ renown:3, vitality:-1 }, flags:{ add:["qy_kid", "qy_dog"] } } },
+      success:{ text:"He hits you the whole way. You put him down, turn round, and go back, and the thing in the water comes up exactly where you thought it would and gets your boot.\n\nYou return with one boot and forty kilos of wet dog. The boy, whose name is {kid}, asks if he can see where your toes were. They are still there. He is a little disappointed.", effects:{ stats:{ renown:3, vitality:-1 }, flags:{ add:["qy_kid", "qy_dog", "qy_roof_dog"] } } },
       failure:{ text:"You get the boy across. When you turn round the bus is on its side and the water is moving over it.\n\nHis name is {kid}. He does not say anything at all, and he does not let go of your sleeve until his father comes.", effects:{ stats:{ renown:1, willpower:-1 }, flags:{ add:["qy_kid", "qy_dog_lost"] } } } },
     { label:"Take both, and hope your hands are not needed.", hint:"Vitality. The dog weighs as much as the boy.",
       check:{ stat:"vitality", dc:11, dcScale:2, dcEra:2, fatal:7, fatalKind:"gate",
@@ -373,7 +373,7 @@
   id:"qm_kid_grown", chapter:"ascended", weight:60, once:true, days:30,
   requires:{ flags:{ all:["qy_kid_lives"], none:["under_60"] } },
   title:"He Does It Differently",
-  text:"{kid} runs a squad of his own now. You go to watch them work. They are good. They are also doing it all wrong: nobody goes in until every last person is out, even when the thing inside is getting stronger by the minute.\n\n\"You left us on a roof once,\" he says, when you raise it. He says it without heat{?qy_dog:. There is a dog at his heel, the great-great-something of the first|, turning the old collar on his wrist}. \"I thought about that a lot. So this is how we do it.\"",
+  text:"{kid} runs a squad of his own now. You go to watch them work. They are good. They are also doing it all wrong: nobody goes in until every last person is out, even when the thing inside is getting stronger by the minute.\n\n{?qy_roof_dog:\"You said you'd come back for the dog,\" he says, when you raise it. \"And you did. I counted every second of it.\" There is a dog at his heel, the great-great-something of the first.|{?qy_dog_lost:\"You said you'd come back for him,\" he says, when you raise it. He says it without heat, turning the old collar on his wrist.|\"You wouldn't leave either of us on that roof,\" he says, when you raise it. There is a dog at his heel, the great-great-something of the first.}} \"I thought about that a lot. So this is how we do it.\"",
   choices:[
     { label:"Tell him it will get his people killed.", hint:"Willpower. You have buried more of them than he has.",
       check: self("willpower", 6),
@@ -389,7 +389,7 @@
   id:"qm_merrow", chapter:"ascended", weight:56, once:true, days:24,
   requires:{ flags:{ any:["qy_widow_truth", "qy_widow_lie", "qy_widow_silent"], none:["under_60"] } },
   title:"Inspector Merrow",
-  text:"The inspector from the licensing board is fifty, exact, and has your whole file under her arm. You know the surname before you know why.\n\n\"Joss Merrow was my father,\" she says. \"He drove a van.\"\n\n{?qy_widow_truth:She opens the file. Your letter is the first page in it, in a plastic sleeve. \"I took this job because of the ambulance,\" she says.|She opens the file. \"My mother wrote to you once,\" says Inspector Merrow. \"I have since read the incident report.\"}",
+  text:"The inspector from the licensing board is grey-haired, exact, and has your whole file under her arm. You know the surname before you know why.\n\n\"Joss Merrow was my father,\" she says. \"He drove a van.\"\n\n{?qy_widow_truth:She opens the file. Your letter is the first page in it, in a plastic sleeve. \"I took this job because of the ambulance,\" she says.|She opens the file. \"My mother wrote to you once,\" says Inspector Merrow. \"I have since read the incident report.\"}",
   choices:[
     { label:"Tell her what you remember about him.", effects:{ stats:{ tether:2, willpower:2 }, flags:{ add:["qy_merrow_ally"] } },
       text:"You remember more than you thought. The way he put the barriers down, all square to the kerb. That he whistled. That the last thing he did was wave the ambulance through.\n\nShe writes none of it down. {?qy_widow_truth:\"Your licence is in order,\" she says at last, in a voice that needs a moment.|\"You could have told her that,\" she says. \"She would have liked the whistling.\"}" },

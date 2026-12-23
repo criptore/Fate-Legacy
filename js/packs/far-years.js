@@ -285,7 +285,7 @@ sc({
       text:"You go up until the towns are three small marks, and the night comes in under you like water. The corn goes back to being as high as corn.\n\nThey can still see you, just. Children are shown where to look. You can't hear what they say any more." },
     { label:"Ask Pim what she'd do.", hint:"Perception. She has obviously thought about it.",
       check: self("perception", 5),
-      success:{ text:"\"A lampshade,\" says Pim.\n\nEverybody laughs, and then nobody does. It takes three towns eleven years. It's made of sails, and it's nine miles across, and it goes round. When it passes over you it tickles. You've been a sun for eight hundred years, and it's the first present anybody has given you.", effects:{ stats:{ perception:3, tether:6, renown:4 }, years:11, flags:{ add:["fy_pim", "fy_lampshade"] } } },
+      success:{ text:"\"A lampshade,\" says Pim.\n\nEverybody laughs, and then nobody does. It takes three towns eleven years. It's made of sails, and it's nine miles across, and it goes round. When it passes over you it tickles. It's the first present that anybody has given you since you were a person.", effects:{ stats:{ perception:3, tether:6, renown:4 }, years:11, flags:{ add:["fy_pim", "fy_lampshade"] } } },
       failure:{ text:"\"I'd stop,\" says Pim. She doesn't say it to be rude.\n\nShe goes home, and she tells them that you were nice. They learn to sew very thick curtains. You think about it for a hundred years.", effects:{ stats:{ willpower:-3, tether:1 } } } },
   ],
 }),
@@ -381,7 +381,7 @@ sc({
   id:"org_gate_party", weight:18, once:true, days:40,
   requires:{ chapter:["ascended", "transcendent", "supreme"], org:{ min:1 } },
   title:"Half Of Them Have Had A Drink",
-  text:"It's the night of your company's own party. There's an accordion. Then the lights dip, and dip again, and Cosmo comes in from the yard and says something in your ear.\n\nThe {{rift}} is two streets away. The others have stopped dancing. Half of them have had a drink, and all of them have reached for their coats.",
+  text:"It's the night of your company's own party. There's an accordion. Then the lights dip, and dip again, and Marguerite comes in from the yard and says something in your ear.\n\nThe {{rift}} is two streets away. The others have stopped dancing. Half of them have had a drink, and all of them have reached for their coats.",
   choices:[
     { label:"Take the sober half.", hint:"Perception. They'll all tell you that they're in it.",
       check:{ stat:"perception", dc:14, dcScale:2, dcEra:2 },
@@ -392,7 +392,7 @@ sc({
         fatalText:"They're still playing when it's over. You can hear it from where you are, two streets away, quite clearly.",
         fatalCause:"Killed two streets from their own party. They'd said they'd be ten minutes." },
       success:{ text:"It's forty. You come back in with your best shirt in ribbons. They've all been standing at the window with their coats on, and as soon as they see you the accordion starts again, very loud, and they all pretend to be dancing.", effects:{ stats:{ renown:4, vitality:-3, tether:1 }, kill:{ rank:2, size:2 } } },
-      failure:{ text:"Ten minutes go by, and then an hour. They come and get you, drunk ones and all, in party hats. You're under a tram.\n\nYou wake up on the kitchen table with somebody's hat on. Cosmo has been sitting with you all night. \"You said ten minutes,\" he says.", effects:{ stats:{ vitality:-6, tether:2 } } } },
+      failure:{ text:"Ten minutes go by, and then an hour. They come and get you, drunk ones and all, in party hats. You're under a tram.\n\nYou wake up on the kitchen table with somebody's hat on. Marguerite has been sitting with you all night. \"You said ten minutes,\" she says.", effects:{ stats:{ vitality:-6, tether:2 } } } },
     { label:"Ring another company, and turn the music up.", effects:{ stats:{ renown:-3, tether:1 } },
       text:"The Lantern Company goes. You owe them for that. They come round at two in the morning to tell you how much, still covered in it, and somebody gives them cake.\n\nThey stay till breakfast. Their captain can really dance." },
   ]

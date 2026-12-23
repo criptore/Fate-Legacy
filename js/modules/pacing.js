@@ -54,7 +54,7 @@
     () => Lexicon.text("The {{rifts}} keep to their schedule and so do you, and one winter you notice you've stopped counting them."),
     () => "You learn to cook one dish properly. It takes longer than your first two ranks did.",
     () => Lexicon.text("A young {{r1}} asks how you've lived so long. You give an honest answer and watch them stop listening halfway."),
-    () => "The people who came up with you're mostly names on a wall now. You know the wall well enough to find each of them in the dark.",
+    () => "The people who came up with you are mostly names on a wall now. You know the wall well enough to find each of them in the dark.",
     () => "There's a chair in the control room that everyone leaves empty for you. You never asked for that.",
   ];
 
