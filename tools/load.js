@@ -11,7 +11,7 @@ function scripts() {
   return [...html.matchAll(/<script src="(js\/[^"?]+)/g)].map(m => m[1]).filter(f => !SKIP.has(f));
 }
 
-const EXPORTS = ["Hooks", "Pack", "Engine", "EVENTS", "NIGHTMARES", "SOLSTICE", "MEMORIES", "ECHOES",
+const EXPORTS = ["Hooks", "Lexicon", "Pack", "Engine", "EVENTS", "NIGHTMARES", "SOLSTICE", "MEMORIES", "ECHOES",
   "ASPECTS", "FLAWS", "RANKS", "LINEAGES", "CLASSES", "ASPECT_RANKS", "ACHIEVEMENTS", "ORIGINS", "STATS"];
 
 function load(extra = {}) {

@@ -129,8 +129,8 @@ for (const e of EVENTS) for (const [i, c] of (e.choices || []).entries())
   for (const fx of [c.effects, c.success?.effects, c.failure?.effects])
     if (fx?.echo && !ctx.ECHOES[fx.echo]) P("ERROR", e.id, `choice ${i} binds unknown echo "${fx.echo}"`);
 for (const [id, m] of Object.entries(MEMORIES)) {
-  if (!m.type) P("WARN", id, "memory has no `type` (canon: Armor/Charm/Utility/Garment/Weapon/Lineage)");
-  if (!m.rank) P("WARN", id, "memory has no `rank` (canon: Memories sit on the Soul Rank ladder)");
+  if (!m.type) P("WARN", id, "memory has no `type` (Armor/Charm/Utility/Garment/Weapon/Lineage)");
+  if (!m.rank) P("WARN", id, "memory has no `rank` (they sit on the same ladder as people)");
 }
 for (const [id, e] of Object.entries(ctx.ECHOES)) {
   if (!e.rank) P("WARN", id, "echo has no `rank`");
@@ -175,6 +175,30 @@ for (const e of EVENTS) {
     else if (v === e.text) P("WARN", e.id, `variant ${i} repeats the main text`);
   });
   if (e.once) P("WARN", e.id, "variants on a once-only event will never be seen");
+}
+
+// The world's names live in js/lexicon.js. Every catalogue has been through
+// it by now, so a "{{" that is left is a misspelled token. And no text may
+// use a name from the novel the game started from (docs/lexicon.md).
+const NOT_OURS = /\b(Nightmare Creatures?|Nightmares?|Nightmare Spell|Dream Realm|waking world|Gateways?|Citadels?|Soul Cores?|Soul Shards?|Aspects?|Flaws?|Great Clans?|Legacy Clans?|Sleepers?|Awakened|Transcendent|Sovereigns?|Saints?|Supreme|Ki Song|Sunny|Nephis|Mordret|Asterion|Godgrave|Weaver|Canon)\b/;
+// Ids that happen to be words, and are never shown (ui.js translates them).
+const ID_KEYS = new Set(["id", "rank", "type", "creature", "entry", "goto", "chapter", "origins", "affinity", "flags", "requires", "weight"]);
+(function read(node, where) {
+  for (const [k, v] of Object.entries(node)) {
+    if (ID_KEYS.has(k)) continue;
+    if (v && typeof v === "object") read(v, v.id ?? where);
+    if (typeof v !== "string") continue;
+    if (v.includes("{{")) P("ERROR", where, `unknown name token in ${k}: ${v.match(/\{\{[^}]*\}?\}?/)[0]}`);
+    const m = v.match(NOT_OURS);
+    if (m) P("ERROR", where, `${k} uses "${m[0]}", which is not a name of this world: write a {{token}}`);
+  }
+})({ EVENTS, NIGHTMARES, SOLSTICE, MEMORIES, ECHOES: ctx.ECHOES, ACHIEVEMENTS: ctx.ACHIEVEMENTS, ORIGINS: ctx.ORIGINS,
+  ASPECTS: ctx.ASPECTS, FLAWS: ctx.FLAWS, LINEAGES: ctx.LINEAGES, RANKS: ctx.RANKS, STATS: ctx.STATS, CLASSES: ctx.CLASSES }, "catalogues");
+
+// Every choice says something back. Numbers alone read as a bug.
+for (const e of EVENTS) for (const [i, c] of (e.choices || []).entries()) {
+  const quiet = [c.effects, c.success?.effects, c.failure?.effects].some(fx => fx?.nightmare || fx?.death);
+  if (!c.check && !c.text && !quiet) P("WARN", e.id, `choice ${i} ("${c.label.slice(0, 40)}") has no result text`);
 }
 
 // A Memory or Echo that no choice ever awards is dead content: it exists in

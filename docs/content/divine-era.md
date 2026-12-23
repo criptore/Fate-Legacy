@@ -1,34 +1,18 @@
-# The Divine era
+# A sun's life
 
-More to do with forever. The Sixth Nightmare pack makes Divine reachable and
-gives it two events and one ending (weaving yourself into the law). This
-pack adds variety and a second ending.
+More to do with forever. The Sixth Ordeal pack makes the last rank reachable and
+gives it two events and one ending. This pack adds variety and a second ending.
+It needs that pack: on its own, nothing can reach the `divine` chapter.
 
-**Needs the Sixth Nightmare pack.** On its own, nothing can reach the Divine
-chapter, so `validate.js` warns that the chapter is never entered. With both
-packs merged the warning disappears.
-
-## Events
-- **A First Nightmare, From Outside** (recurring, three variants). A
-  seventeen-year-old is about to face their First Nightmare. You may stand
-  beside them, unseen, never helping, for the whole of it. That earns
-  *Someone Was Watching*.
-- **A Small Life.** Fold yourself down to the size of a person and live one
-  ordinary eighty-year life in a river town.
-- **A Lesser God Asks.** A Sacred who found the Sixth Seed asks whether she
+- **Somebody's First Night** (recurring, three variants). A seventeen-year-old
+  is about to face their First Ordeal. You can stay beside them, unseen, without
+  helping. That earns *Someone Was Watching*.
+- **A Small Life.** Make yourself small and live one ordinary eighty-year life.
+- **A Visitor.** Imre, a Luminary, has found the Sixth Ordeal and asks if she
   should go in.
-- **The Edge.** The Dream Realm has an edge, and for the first time in an age
-  you do not know what is beyond something. Stepping over is the second way
-  a Divine life can end, and it earns *Beyond The Edge*.
-
-## Canon
-Canon only says that Divine is "a true god ... woven into the universal
-laws" and that no human has reached it. Everything here is ours, kept small
-and human on purpose. The novel's late-story revelations about the Spell and
-what lies past the last Nightmare are deliberately left alone.
+- **The Edge.** The Underday has an edge. Stepping over it is the second way
+  this life can end, and earns *Over the Edge*.
 
 ## Numbers
-With the Sixth Nightmare pack merged locally, 300 Divine lives played at
-random saw every event, and ended 59% by weaving into the law and 41% by
-going beyond the edge. `validate.js` on the combination: 101 events, 0
-errors, 0 warnings.
+300 lives of a Daystar played at random saw every event. 59% ended by letting go
+and 41% over the edge.

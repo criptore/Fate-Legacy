@@ -9,7 +9,7 @@
               vs. the check.stat / hint the choice declares
      outcome  does success.text read as success, failure.text as failure? (noul)
      flaw     does an action that grants a Flaw-affinity flag actually fit
-              that Flaw's theme? (noul)  — canon: "Flaws are never random"
+              that Flaw's theme? (noul)
 
    Advisory only: exits 0 unless --strict. Needs TYPESAFE_API_KEY (env or a
    git-ignored .env at the repo root). Results are cached in .audit-cache.json

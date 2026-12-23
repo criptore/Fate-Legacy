@@ -5,7 +5,7 @@ or batch of events is a **content pack** in `js/packs/`, and each feature is a
 **module** in `js/modules/`. Every pack or module documents itself in a file of
 its own in this folder.
 
-The point is reviewability: one scenario is one file and one pull request, and
+The point is reviewability: one Ordeal is one file and one pull request, and
 two pull requests never edit the same lines, so they can be merged in any
 order.
 
@@ -28,9 +28,10 @@ order.
    ```
 
 2. In `index.html`, replace **your own** `<!-- slot:<id> -->` line with
-   `<script src="js/packs/<id>.js?v=0.5.0"></script>`. Leave the blank lines
+   `<script src="js/packs/<id>.js?v=0.7.0"></script>`. Leave the blank lines
    around it. If there is no slot for you, take a `*-spare-*` one.
-3. Write `docs/content/<id>.md`: what it adds, what is canon, what is ours.
+3. Write `docs/content/<id>.md`: what it adds, and its numbers. Names
+   of the world are tokens, see [lexicon.md](../lexicon.md).
 4. Run `node tools/validate.js` and `node tools/sim.js` (they read
    `index.html`, so your pack is included automatically).
 

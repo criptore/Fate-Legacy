@@ -64,11 +64,20 @@ const Pack = (() => {
     Object.assign(ACHIEVEMENTS, p.achievements ?? {});
     for (const o of p.origins ?? []) ORIGINS.push(o);
     if (p.patch) { if (done) p.patch(); else patches.push(p.patch); }
+    if (done) fill([p.events, p.nightmares, p.solstice, p.memories, p.echoes, p.achievements, p.origins]);
   }
+  /* The world's names, written as {{tokens}} in every text, are filled in
+     here once everything is loaded (js/lexicon.js). */
+  const fill = catalogues => Lexicon.apply(catalogues);
   /* engine.js calls this once, after every content pack has run. A module
      loaded after the engine gets its patch applied straight away. */
   let done = false;
-  function finish() { done = true; while (patches.length) patches.shift()(); }
+  function finish() {
+    done = true;
+    while (patches.length) patches.shift()();
+    fill([EVENTS, NIGHTMARES, SOLSTICE, MEMORIES, ECHOES, ACHIEVEMENTS, ORIGINS, ASPECTS, FLAWS,
+      LINEAGES, RANKS, STATS, CLASSES, ASPECT_RANKS]);
+  }
   const byId = id => EVENTS.find(e => e.id === id);
   return { add, finish, loaded, byId };
 })();

@@ -26,6 +26,14 @@
     guideDots:$("guide-dots"), guideSkip:$("guide-skip"), guideBack:$("guide-back"), guideNext:$("guide-next"),
   };
 
+  /* Names of the world, filled into {{tokens}} (js/lexicon.js). */
+  const T = Lexicon.text;
+  /* Relics, Thralls and Gifts are graded on the same ladder as people; the
+     data keeps the ladder's internal ids. */
+  const gradeName = id => RANKS[ASPECT_RANKS.findIndex(r => r.id === id)]?.name ?? id;
+  const TYPE_NAME = { Utility: "Tool", Armor: "Armour", Lineage: "Heirloom" };
+  const typeName = t => TYPE_NAME[t] ?? t;
+
   const REPO_URL = "https://github.com/criptore/Fate-Legacy";
 
   let S = null;         // current run state
@@ -52,7 +60,7 @@
   const shortName = def => def.short[0] + def.short.slice(1).toLowerCase();
   /* A ring with its short name beside it: the header, the sidebar, the end. */
   function statHTML(def, value, size = "") {
-    return `<span class="stat" title="${escape(def.name)} — ${escape(def.desc)}">${ringHTML(def, value, size)}<span class="stat-k">${escape(shortName(def))}</span></span>`;
+    return `<span class="stat" title="${escape(def.name)}: ${escape(def.desc)}">${ringHTML(def, value, size)}<span class="stat-k">${escape(shortName(def))}</span></span>`;
   }
 
   /* A Flaw's mechanical price, spelled out. Player feedback: the poetic
@@ -71,9 +79,9 @@
      what owning one was for. The fight rules are in engine.js (checkAid). */
   const A = Engine.AID;
   const MEMORY_USE = {
-    Weapon:  `+${A.weaponEach} on dangerous checks (up to +${A.weaponCap})`,
-    Armor:   `takes ${A.soakEach} Vitality off a failed fight's damage`,
-    Garment: `takes ${A.soakEach} Vitality off a failed fight's damage`,
+    Weapon:  `+${A.weaponEach} in a fight (up to +${A.weaponCap})`,
+    Armor:   `you lose ${A.soakEach} less Vitality when a fight goes wrong`,
+    Garment: `you lose ${A.soakEach} less Vitality when a fight goes wrong`,
   };
   function memoryEffect(id) {
     const m = MEMORIES[id];
@@ -82,26 +90,26 @@
   /* The Weaver's Weave devours the lineage you were born with. */
   function lineageBefore(st) {
     const b = st.lineageBefore && LINEAGES.find(l => l.id === st.lineageBefore);
-    return b ? ` (It devoured: ${b.name}.)` : "";
+    return b ? ` (It ate this one: ${b.name}.)` : "";
   }
 
   /* Your organization (issue #10), on the Status page and, with what became
      of it, on the end screen. */
-  const ORG_KIND = { company:"a company of Awakened", order:"an order", refuge:"a landing zone in the Dream Realm" };
+  const ORG_KIND = { company:T("a company of {{r1s}}"), order:"an order", refuge:T("a refuge in the {{farside}}") };
   function orgLine(o) {
     if (!o) return "";
     if (o.gone) return `${o.name}, ${ORG_KIND[o.kind]}. Gone.`;
     return `${o.name}, ${ORG_KIND[o.kind]} · about ${(o.size * 100).toLocaleString()} people` +
-      (o.sworn ? " · sworn to a Great Clan" : " · independent");
+      (o.sworn ? T(" · serves {{a house}}") : " · independent");
   }
   function orgEpilogue(o) {
     if (!o) return "";
-    if (o.gone) return `${o.name} did not outlive you. It was gone before you were.`;
-    if (o.sworn) return `${o.name} was folded into the clan it swore to within a generation. Its banner still hangs in their hall, under theirs.`;
-    if (o.kind === "refuge") return `${o.name} outlived you. People who never learned your name were still landing there centuries later.`;
-    if (o.size >= 6) return `${o.name} outlived you by centuries, and argued about what you would have wanted for every one of them.`;
-    if (o.size >= 3) return `${o.name} held together for about a generation without you, then split three ways.`;
-    return `${o.name} lasted a few years after you, then its last members joined other companies.`;
+    if (o.gone) return `${o.name} was gone before you were.`;
+    if (o.sworn) return T(`Twenty years after you, the {{house}} it served swallowed ${o.name}. The flag still hangs in their hall, underneath theirs.`);
+    if (o.kind === "refuge") return `${o.name} is still there. Children grow up in it who have never heard your name.`;
+    if (o.size >= 6) return `${o.name} lasted for centuries, and spent all of them arguing about what you would have wanted.`;
+    if (o.size >= 3) return `${o.name} held together for about twenty years without you, then split into three.`;
+    return `${o.name} lasted a few more years. Then the last members joined other companies.`;
   }
   function echoEffect(id) {
     const e = ECHOES[id];
@@ -128,16 +136,16 @@
   }
 
   /* ---------- HUD ---------- */
-  /* The rank as the Spell names you. Canon: you are an "Aspirant" until you
-     pass the First Nightmare, a "Sleeper" until you return from the Dream
-     Realm, and only then Awakened. All three are the Dormant soul rank. */
+  /* What people call you. Until the First Ordeal is over you have no rank
+     yet, only the mark. */
   function rankLabel(st = S) {
     const r = Engine.rank(st);
-    if (st.rank === 0 && st.chapter === "aspirant") return "Aspirant";
+    if (st.rank === 0 && st.chapter === "aspirant") return T("{{Novice}}");
     return r.common === r.name ? r.name : `${r.name} · ${r.common}`;
   }
 
-  const TRIAL_TIER_NAME = { first:"First Nightmare", second:"Second Nightmare", third:"Third Nightmare", fourth:"Fourth Nightmare", fifth:"Fifth Nightmare", sixth:"Sixth Nightmare" };
+  const TRIAL_TIER_NAME = { first:T("First {{trial}}"), second:T("Second {{trial}}"), third:T("Third {{trial}}"),
+    fourth:T("Fourth {{trial}}"), fifth:T("Fifth {{trial}}"), sixth:T("Sixth {{trial}}") };
 
   function renderHud() {
     const r = Engine.rank(S);
@@ -148,7 +156,7 @@
     const span = Engine.lifespanYears(S);
     const age = Engine.years(S);
     const life = (Engine.lifeRemaining(S) * 100).toFixed(1) + "%";
-    const ageTitle = span == null ? `Age ${age.toLocaleString()} · unbound`
+    const ageTitle = span == null ? `Age ${age.toLocaleString()} · no limit`
       : `Age ${age.toLocaleString()} of a ${span.toLocaleString()}-year lifespan`;
     for (const [v, a] of [[el.hudVortex, el.hudAge], [el.sbVortex, el.sbAge]]) {
       v.style.setProperty("--life", span == null ? "100%" : life);
@@ -161,7 +169,7 @@
     el.sbStats.innerHTML = hud.map(d => statHTML(d, S.stats[d.id] ?? 0, "ring-lg")).join("");
     el.sbRank.textContent = rankLabel();
     const origin = Engine.ORIGINS().find(o => o.id === S.origin);
-    el.sbSub.textContent = span == null ? `Age ${age.toLocaleString()} · unbound`
+    el.sbSub.textContent = span == null ? `Age ${age.toLocaleString()} · no limit`
       : `Age ${age.toLocaleString()} / ${span.toLocaleString()}`;
     el.sbSub.title = origin ? origin.name : "";
     renderPips(el.sbPips, S.rank);
@@ -177,11 +185,11 @@
     document.body.classList.toggle("in-trial", !!trial);
     el.trialBar.hidden = !trial;
     if (trial) {
-      el.trialTier.textContent = TRIAL_TIER_NAME[trial.tier] ?? "Nightmare";
+      el.trialTier.textContent = TRIAL_TIER_NAME[trial.tier] ?? T("{{Trial}}");
       el.trialName.textContent = trial.name;
     }
     el.kicker.textContent = trial
-      ? `${TRIAL_TIER_NAME[trial.tier] ?? "Nightmare"} · ${trial.name}`
+      ? `${TRIAL_TIER_NAME[trial.tier] ?? T("{{Trial}}")} · ${trial.name}`
       : rankLabel();
   }
 
@@ -204,7 +212,7 @@
   function aidHint(c) {
     if (!showStatHints || !S) return "";
     const a = Engine.checkAid(S, c);
-    const parts = [a.weapon ? `Weapon +${a.weapon}` : "", a.echoDie ? `Echo +d${a.echoDie}` : ""].filter(Boolean);
+    const parts = [a.weapon ? `Weapon +${a.weapon}` : "", a.echoDie ? T(`{{Thrall}} +d${a.echoDie}`) : ""].filter(Boolean);
     return parts.length ? ` (${parts.join(", ")})` : "";
   }
 
@@ -215,7 +223,7 @@
     // A bare stat name on an unchecked choice advertises what it pays out.
     if (!c.check) return STATS.some(d => d.name === c.hint) ? "" : c.hint;
     const name = Engine.statDef(c.check.stat)?.name;
-    const names = [name, name && name.split(" ").pop()].filter(Boolean);   // "Soul Essence" / "Essence"
+    const names = [name, name && name.split(" ").pop()].filter(Boolean);   // "Essence"
     for (const n of names) {
       if (c.hint === n) return "";
       if (c.hint.startsWith(n + ".")) return c.hint.slice(n.length + 1).trim();
@@ -337,7 +345,7 @@
     if (out.rollInfo) {
       const r = out.rollInfo;
       const name = Engine.statDef(r.statId)?.name ?? r.statId;
-      const extra = (r.weapon ? `, Weapon ${r.weapon}` : "") + (r.echoDie ? `, Echo ${r.echoRoll} on a d${r.echoDie}` : "") +
+      const extra = (r.weapon ? `, Weapon ${r.weapon}` : "") + (r.echoDie ? T(`, {{thrall}} ${r.echoRoll} on a d${r.echoDie}`) : "") +
         (r.mods ?? []).map(m => `, ${escape(m.label)} ${m.value < 0 ? "−" : "+"}${Math.abs(m.value)}`).join("");
       parts.push(`<div class="roll${out.ok ? "" : " fail"}">
         <span class="vortex"><span class="vortex-core">${r.die}</span></span>
@@ -346,7 +354,7 @@
           <span class="roll-line">${r.die} on the die, plus ${escape(name)} ${r.stat}${extra}, against ${r.dc}.</span>
         </span>
       </div>`);
-      if (out.soaked) parts.push(`<div class="note">Armor took ${out.soaked} Vitality of it.</div>`);
+      if (out.soaked) parts.push(`<div class="note">Your armour saved you ${out.soaked} Vitality.</div>`);
     }
     if (out.text) parts.push(`<p class="outcome-text">${escape(out.text).replace(/\n/g, "<br>")}</p>`);
     if (out.deltas.length) {
@@ -384,21 +392,19 @@
   function buildAchievements() {
     const items = [];
     for (const t of S.trials ?? [])
-      items.push({ name:`Conquered: ${t.name}`, desc:TRIAL_TIER_NAME[t.tier] ?? "Nightmare" });
-    const AR = { Ascended:"far above the ordinary", Transcendent:"rare enough to be worth a clan's attention",
-      Supreme:"vanishingly rare", Sacred:"a handful in recorded history",
-      Divine:"canon knows of three holders, ever — greater potential, and an essence that drains as fast as it fills" };
-    if (AR[S.aspectRank])
-      items.push({ name:`${S.aspectRank}-Rank Aspect`, desc:`The Spell appraised the First Nightmare and ranked this Aspect ${AR[S.aspectRank]}.` });
+      items.push({ name:`Conquered: ${t.name}`, desc:TRIAL_TIER_NAME[t.tier] ?? T("{{Trial}}") });
+    const grade = ASPECT_RANKS.findIndex(r => r.id === S.aspectRank);
+    if (grade >= 2)
+      items.push({ name:T(`${gradeName(S.aspectRank)}-grade {{Gift}}`), desc:ASPECT_RANKS[grade].note });
     const lin0 = S.lineage && LINEAGES.find(l => l.id === S.lineage);
     if (lin0 && lin0.divine)
-      items.push({ name:`Lineage of ${lin0.name}`, desc:"A divine lineage. Canon is explicit that this says nothing about your Aspect — and it did not." });
+      items.push({ name:lin0.name, desc:"One of the old suns was a distant ancestor of yours." });
     if ((S.soulClass ?? 0) > 0) {
       const c = Engine.soulClass(S);
-      items.push({ name:`${c.name} Class`, desc:`Formed ${c.cores} Soul Cores. Human souls are not meant to carry more than one.` });
+      items.push({ name:T(`${c.name} {{Core}}`), desc:T(`You carried ${c.cores} {{cores}}. People are only meant to have one.`) });
     }
     for (const e of S.echoes ?? [])
-      items.push({ name:`Echo: ${ECHOES[e].name}`, desc:ECHOES[e].desc });
+      items.push({ name:T(`{{Thrall}}: ${ECHOES[e].name}`), desc:ECHOES[e].desc });
     for (const [flag, a] of Object.entries(ACHIEVEMENTS))
       if (S.flags.includes(flag)) items.push(a);
     return items;
@@ -421,15 +427,15 @@
         ? "**What happened?**\n(describe here — what you expected vs what you saw)\n"
         : "**Your thoughts?**\n(what worked, what didn't, what you'd want more of)\n",
       "---",
-      `- Final rank: ${r.name} (${r.common})`,
+      `- Final rank: ${r.name}`,
       `- Cause: ${S.cause ?? "—"}`,
       `- Age at end: ${Engine.years(S)}`,
       `- Origin: ${origin ? origin.name : "—"}`,
-      `- Aspect / Flaw: ${aspect ? aspect.name : "—"}${S.aspectRank ? ` (${S.aspectRank} rank)` : ""} / ${flaw ? flaw.name : "—"}`,
-      `- Lineage: ${lineage ? lineage.name : "—"}`,
-      ...(S.org ? [`- Organization: ${orgLine(S.org)}`] : []),
-      `- Class: ${Engine.soulClass(S).name} (${Engine.soulClass(S).cores} cores), ${Math.round(S.fragments ?? 0)} fragments`,
-      `- Echoes: ${(S.echoes ?? []).map(e => ECHOES[e].name).join(", ") || "none"}`,
+      T(`- {{Gift}} / {{Price}}: ${aspect ? aspect.name : "—"}${S.aspectRank ? ` (${gradeName(S.aspectRank)} grade)` : ""} / ${flaw ? flaw.name : "—"}`),
+      `- ${T("{{Blood}}")}: ${lineage ? lineage.name : "—"}`,
+      ...(S.org ? [`- Company: ${orgLine(S.org)}`] : []),
+      T(`- {{Cores}}: ${Engine.soulClass(S).cores}, ${Math.round(S.fragments ?? 0)} {{cinders}}`),
+      `- ${T("{{Thralls}}")}: ${(S.echoes ?? []).map(e => ECHOES[e].name).join(", ") || "none"}`,
       `- Decisions made: ${S.eventCount ?? S.history.length}`,
       kind === "bug" ? `- Browser: ${navigator.userAgent}` : null,
     ].filter(Boolean).join("\n");
@@ -445,23 +451,23 @@
     show("end");
     const r = Engine.rank(S);
     track(`life-end/${S.rank === 0 && S.chapter === "aspirant" ? "aspirant" : r.id}`, "Life ended");
-    const KIND = { nightmare:"Died in a Nightmare", gate:"Died at a Gate", dream_realm:"Died in the Dream Realm",
-      hollow:"Hollow", lost:"Lost", murdered:"Murdered", war:"Killed in the war of the Domains",
-      chain:"Killed by the Chain of Nightmares", age:"Died of the years", wounds:"Died of wounds",
-      ascension:"Unmade on the Path" };
+    const KIND = { nightmare:T("Died in {{a trial}}"), gate:T("Died at {{a rift}}"), dream_realm:T("Died in the {{farside}}"),
+      hollow:T("{{Husk}}"), lost:T("{{Stranded}}"), murdered:"Murdered", war:T("Killed in the war of the {{houses}}"),
+      chain:T("Killed by the {{disaster}}"), age:"Died of old age", wounds:"Died of their wounds",
+      ascension:"Died on the climb" };
     const finalRankLabel = rankLabel();
     el.endRankName.textContent = finalRankLabel;
     renderPips(el.endRankPips, S.rank);
-    el.endTitle.textContent = Hooks.reduce("endTitle", KIND[S.causeKind] ?? `Died ${r.common}`, S);
+    el.endTitle.textContent = Hooks.reduce("endTitle", KIND[S.causeKind] ?? "Dead", S);
     const born = S.chronicle?.[0]?.y;
     const age = Engine.years(S).toLocaleString();
-    el.endAge.textContent = `${born != null && born !== Engine.years(S) ? `Age ${born} to ${age}` : `Age ${age}`} · ${r.name}, ${ORDINAL[S.rank] ?? S.rank + 1} of ${NUMBER[RANKS.length] ?? RANKS.length} ranks`;
+    el.endAge.textContent = `${born != null && born !== Engine.years(S) ? `Age ${born} to ${age}` : `Age ${age}`} · ${ORDINAL[S.rank] ?? S.rank + 1} of ${NUMBER[RANKS.length] ?? RANKS.length} ranks`;
     el.endCause.textContent = S.cause ?? "The story ends here.";
 
     const figures = [
-      [(S.trials ?? []).length, "Nightmares"],
-      [S.memories.length, "Memories"],
-      [(S.echoes ?? []).length, "Echoes"],
+      [(S.trials ?? []).length, T("{{Trials}}")],
+      [S.memories.length, T("{{Relics}}")],
+      [(S.echoes ?? []).length, T("{{Thralls}}")],
       [S.eventCount ?? S.history.length, "Decisions"],
     ];
     el.endFigures.innerHTML = figures.map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
@@ -471,28 +477,28 @@
     const achievements = buildAchievements();
     el.endAchv.innerHTML = achievements.length
       ? achievements.map(a => `<div class="achv-chip"><b>${escape(a.name)}</b><span>${escape(a.desc)}</span></div>`).join("")
-      : `<p class="achv-empty">No notable feats. A life can be that too, and most of them are.</p>`;
+      : `<p class="achv-empty">Nothing to report. Most lives are like that.</p>`;
 
     const origin = Engine.ORIGINS().find(o => o.id === S.origin);
     const flaw = S.flaw ? FLAWS.find(f => f.id === S.flaw) : null;
     const lineage = S.lineage ? LINEAGES.find(l => l.id === S.lineage) : null;
     const tiles = [
       ["Age at death", Engine.years(S).toLocaleString() + " years"],
-      ["Final rank", S.rank === 0 && S.chapter === "aspirant" ? "Aspirant (never Awakened)" : `${r.name} (${r.common})`],
+      ["Final rank", S.rank === 0 && S.chapter === "aspirant" ? T("{{Novice}}, never got a rank") : r.name],
       ["Born", origin ? origin.name : "—"],
       ["Decisions made", S.eventCount ?? S.history.length],
-      ["Soul fragments", Math.round(S.fragments ?? 0).toLocaleString()],
-      ["Solstice region", S.region ?? "Never reached"],
-      ["Soul Cores", `${Engine.soulClass(S).name} · ${Engine.soulClass(S).cores}`],
-      ["Aspect", aspect ? `${aspect.name}${S.aspectRank ? ` · ${S.aspectRank} rank` : ""} — ${aspect.desc}${aspectGift(aspect)}` : "—", "wide"],
-      ["Flaw", flaw ? `${flaw.name} — ${flaw.desc} ${flawCost(flaw)}.` : "Never paid for", "wide"],
-      ["Lineage", lineage ? `${lineage.name}${lineage.divine ? " · divine" : ""} — ${lineage.desc}${lineageBefore(S)}` : "—", "wide"],
-      ["Memories", S.memories.length
-        ? S.memories.map(m => `${MEMORIES[m].name} (${MEMORIES[m].rank} ${MEMORIES[m].type}: ${memoryEffect(m)})`).join("; ") : "None", "wide"],
-      ["Echoes", (S.echoes ?? []).length
-        ? S.echoes.map(e => `${ECHOES[e].name} (${ECHOES[e].rank}: ${echoEffect(e)})`).join("; ") : "None bound", "wide"],
-      ...(S.echoesLost ? [["Echoes lost", `${S.echoesLost} died in your place`]] : []),
-      ...(S.org ? [["Your organization", orgEpilogue(S.org), "wide"]] : []),
+      [T("{{Cinders}}"), Math.round(S.fragments ?? 0).toLocaleString()],
+      [T("Region of the {{farside}}"), S.region ?? "Never reached"],
+      [T("{{Cores}}"), Engine.soulClass(S).cores],
+      [T("{{Gift}}"), aspect ? `${aspect.name}${S.aspectRank ? ` (${gradeName(S.aspectRank)} grade)` : ""}. ${aspect.desc}${aspectGift(aspect)}` : "—", "wide"],
+      [T("{{Price}}"), flaw ? `${flaw.name}. ${flaw.desc} ${flawCost(flaw)}.` : "Not paid yet", "wide"],
+      [T("{{Blood}}"), lineage ? `${lineage.name}. ${lineage.desc}${lineageBefore(S)}` : "—", "wide"],
+      [T("{{Relics}}"), S.memories.length
+        ? S.memories.map(m => `${MEMORIES[m].name} (${gradeName(MEMORIES[m].rank)} ${typeName(MEMORIES[m].type)}: ${memoryEffect(m)})`).join("; ") : "None", "wide"],
+      [T("{{Thralls}}"), (S.echoes ?? []).length
+        ? S.echoes.map(e => `${ECHOES[e].name} (${gradeName(ECHOES[e].rank)}: ${echoEffect(e)})`).join("; ") : "None", "wide"],
+      ...(S.echoesLost ? [[T("{{Thralls}} lost"), `${S.echoesLost} died in your place`]] : []),
+      ...(S.org ? [["Your company", orgEpilogue(S.org), "wide"]] : []),
       ...Hooks.collect("endTiles", S),
     ];
     el.endStats.innerHTML = tiles.map(([k, v, wide]) =>
@@ -524,8 +530,8 @@
       <div class="fiche-visual" aria-hidden="true"></div>
       <h2 class="fiche-name">${escape(rankLabel())}</h2>
       <span class="fiche-sub">Age ${Engine.years(S).toLocaleString()}${org ? ` · ${escape(org.name)}` : ""}</span>
-      <p class="fiche-note">${span == null ? "No natural lifespan." : `A natural lifespan of ${span.toLocaleString()} years.`}
-        ${escape(cl.name)} Class, ${cl.cores} Soul Core${cl.cores > 1 ? "s" : ""}.</p>
+      <p class="fiche-note">${span == null ? "You won't die of old age." : `You could live to ${span.toLocaleString()}.`}
+        ${cl.cores} ${escape(T(cl.cores > 1 ? "{{Cores}}" : "{{Core}}"))}.</p>
     </section>`;
 
     /* Middle: attributes as rings, then the Aspect and its Flaw. */
@@ -533,42 +539,42 @@
     nature += STATS.map(d => `<div class="nature-row">${ringHTML(d, S.stats[d.id] ?? 0, "ring-xl")}
       <span><span class="nature-k">${escape(d.name)}</span><span class="nature-note">${escape(d.desc)}</span></span></div>`).join("");
     nature += `<div class="fiche-pair">
-      <div class="fiche-box"><span class="kicker">Aspect${S.aspectRank && S.aspectRank !== "Dormant" ? ` · ${escape(S.aspectRank)} rank` : ""}</span>
-        <b>${a ? escape(a.name) : "—"}</b><span>${a ? escape(a.desc + aspectGift(a)) : "Not yet Awakened"}</span></div>
-      <div class="fiche-box price"><span class="kicker">Flaw</span>
-        <b>${f ? escape(f.name) : "—"}</b><span>${f ? escape(`${f.desc} ${flawCost(f)}.`) : "Not yet Awakened"}</span></div>
+      <div class="fiche-box"><span class="kicker">${T("{{Gift}}")}${S.aspectRank && S.aspectRank !== "Dormant" ? ` · ${escape(gradeName(S.aspectRank))} grade` : ""}</span>
+        <b>${a ? escape(a.name) : "—"}</b><span>${a ? escape(a.desc + aspectGift(a)) : T("You find out in your First {{trial}}")}</span></div>
+      <div class="fiche-box price"><span class="kicker">${T("{{Price}}")}</span>
+        <b>${f ? escape(f.name) : "—"}</b><span>${f ? escape(`${f.desc} ${flawCost(f)}.`) : T("You find out after your First {{trial}}")}</span></div>
     </div></section>`;
 
     /* Right: what you carry, then the rest of the page. */
-    let carry = `<section class="fiche-col"><h3 class="section-title">Memories</h3>`;
+    let carry = `<section class="fiche-col"><h3 class="section-title">${T("{{Relics}}")}</h3>`;
     carry += S.memories.length ? S.memories.map(m => {
       const M = MEMORIES[m];
       const c = M.type === "Weapon" || M.type === "Armor" || M.type === "Garment" ? "var(--red)" : "var(--gold)";
-      return `<div class="relic" style="--c:${c}"><i></i><span><b>${escape(M.name)}</b><span>${escape(`${M.rank} ${M.type}. ${M.desc} ${memoryEffect(m)}.`)}</span></span></div>`;
+      return `<div class="relic" style="--c:${c}"><i></i><span><b>${escape(M.name)}</b><span>${escape(`${gradeName(M.rank)} ${typeName(M.type)}. ${M.desc} ${memoryEffect(m)}.`)}</span></span></div>`;
     }).join("") : `<p class="fiche-empty">None yet.</p>`;
-    carry += `<h3 class="section-title">Echoes</h3>`;
+    carry += `<h3 class="section-title">${T("{{Thralls}}")}</h3>`;
     if (S.echoes && S.echoes.length) {
-      carry += `<p class="sheet-note">An Echo fights beside you: +d${A.echoDie} on dangerous checks. If a fight would kill you, your strongest Echo dies in your place instead.</p>`;
-      carry += S.echoes.map(e => `<div class="relic echo"><i></i><span><b>${escape(ECHOES[e].name)} · ${escape(ECHOES[e].rank)}</b><span>${escape(`${ECHOES[e].desc} ${echoEffect(e)}.`)}</span></span></div>`).join("");
-    } else carry += `<p class="fiche-empty">None bound.</p>`;
+      carry += `<p class="sheet-note">${T(`{{A thrall}} fights next to you: +d${A.echoDie} in a fight. If a fight would kill you, your strongest {{thrall}} dies in your place.`)}</p>`;
+      carry += S.echoes.map(e => `<div class="relic echo"><i></i><span><b>${escape(ECHOES[e].name)} · ${escape(gradeName(ECHOES[e].rank))}</b><span>${escape(`${ECHOES[e].desc} ${echoEffect(e)}.`)}</span></span></div>`).join("");
+    } else carry += `<p class="fiche-empty">None yet.</p>`;
 
-    let h = line("Soul Rank", `${r.name} · ${r.common}`);
+    let h = line("Rank", rankLabel());
     h += line("Age", `${Engine.years(S).toLocaleString()}`);
-    h += line("Natural lifespan", r.lifespan == null ? "None" : `${r.lifespan.toLocaleString()} years`);
+    h += line("Lifespan", r.lifespan == null ? "No limit" : `${r.lifespan.toLocaleString()} years`);
     if (org) h += line("Born", org.name);
-    if (S.aspectRank) h += line("Spell's appraisal", `${S.aspectRank}-rank Aspect`);
-    h += line("Class", `${cl.name} · ${cl.cores} Soul Core${cl.cores > 1 ? "s" : ""}`);
-    h += line("Soul fragments", Math.round(S.fragments ?? 0).toLocaleString());
-    if (S.region) h += line("Solstice", S.region);
+    if (S.aspectRank) h += line(T("{{Gift}} grade"), gradeName(S.aspectRank));
+    h += line(T("{{Cores}}"), cl.cores);
+    h += line(T("{{Cinders}}"), Math.round(S.fragments ?? 0).toLocaleString());
+    if (S.region) h += line(T("{{Noon}}"), S.region);
     const l = S.lineage && LINEAGES.find(x => x.id === S.lineage);
-    h += `<div class="sheet-section">Lineage</div>`;
-    h += l ? line(l.name + (l.divine ? " (divine)" : ""), l.desc + lineageBefore(S)) : line("—", "None");
+    h += `<div class="sheet-section">${T("{{Blood}}")}</div>`;
+    h += l ? line(l.name, l.desc + lineageBefore(S)) : line("—", "None");
     if (S.org) {
-      h += `<div class="sheet-section">Your organization</div>`;
+      h += `<div class="sheet-section">Your company</div>`;
       h += line(S.org.name, orgLine(S.org));
     }
     h += Hooks.collect("sheet", S).join("");
-    carry += `<div class="sheet-section">The Spell's record</div>${h}</section>`;
+    carry += `<div class="sheet-section">Record</div>${h}</section>`;
 
     return `<div class="fiche">${id}${nature}${carry}</div>`;
   }
@@ -601,32 +607,29 @@
      generated from STATS/RANKS so the guide cannot drift from the data. */
   const GUIDE_KEY = "fatelegacy.guideSeen";
   const GUIDE = [
-    { title:"The Spell chose you", body:() => `
-      <p>You have been infected by the Nightmare Spell. Until you survive your
-      <b>First Nightmare</b> you are only an <em>Aspirant</em>.</p>
-      <p>Each game is <b>one life</b>. Survive, Awaken, and climb the
-      <b>Soul Ranks</b> for as long as you can — most lives end early, and
-      that is part of the story.</p>
-      <p>Your <b>Origin</b> is the difficulty setting: the Outskirts are hard,
-      a Great Clan is gentle.</p>` },
+    { title:"The {{caller}} chose you", body:() => `
+      <p>Once, the sun went out at midday. It came back nine minutes later, and
+      since then the <b>{{caller}}</b> puts a mark on people: a fingerprint on
+      the wrist. This week it's your turn.</p>
+      <p>People with a mark fall asleep and wake up in {{a trial}}, a strange
+      place with something wrong in it. <b>Find out what, and end it</b>, and you
+      come home stronger. Fail, and you die.</p>
+      <p>Each game is <b>one life</b>. Many are short. Where you're born sets the
+      difficulty: the {{slums}} are hard, {{a house}} is gentle.</p>` },
     { title:"Choices and rolls", body:() => `
-      <p>Every event offers choices. Some are plain decisions; others are
-      <b>checks</b> against one of your attributes. By default the game
-      doesn't tell you which: pick what your character would do, and judge
-      from the situation.</p>
+      <p>Some choices just happen. Others are a <b>roll</b> that uses one of
+      your attributes. The game doesn't tell you which one, so do what your
+      character would do.</p>
       <p class="guide-formula">d10 &nbsp;+&nbsp; attribute &nbsp;≥&nbsp; difficulty</p>
-      <p>The result shows the exact roll, e.g. <span class="guide-code">7 + WIL 6 vs 12 — success</span>.
-      Missing <b>badly</b> on a dangerous check can kill you outright.</p>
-      <p>Prefer to see the attribute and your odds before choosing? Turn on
-      <b>Stat hints</b> from the home screen or the Status page: each card then
-      shows what it rolls and its chance of success.</p>
-      <p>Greyed-out choices need something you don't have yet. Difficulty rises
-      with your rank <i>and</i> with the years you've lived — staying put is
-      never perfectly safe.</p>` },
+      <p>You see the exact roll afterwards. In a dangerous situation, missing
+      <b>by a lot</b> can kill you.</p>
+      <p>Would you rather see your odds first? Turn on <b>Stat hints</b> on the
+      home screen or the Status page.</p>
+      <p>Grey choices need something you don't have yet. Rolls get harder with
+      your rank and with your age, so doing nothing isn't safe either.</p>` },
     { title:"Your attributes", body:() => `
-      <p>Your attributes, as the Spell writes them. Each ring fills as the
-      number grows, measured against what counts as high for your rank.
-      Changes appear in gold or red after each choice.</p>
+      <p>A ring fills up as the number grows. A full ring means that it's high
+      for your rank. After each choice, gains are gold and losses are red.</p>
       <div class="guide-runes">${STATS.map(d => `
         <div class="guide-rune">
           ${ringHTML(d, Engine.BASE_STATS[d.id] ?? 0, "", 0)}
@@ -634,40 +637,38 @@
         </div>`).join("")}
       </div>
       <p class="guide-note">The top of the screen shows ${STATS.filter(d => d.hud).map(d => escape(d.short)).join(", ")}.
-      <b>Status</b> shows all of them, and what each one means.</p>` },
-    { title:"Rank, lifespan, Aspect", body:() => `
-      <p>Your <b>Soul Rank</b> is written above each scene, and its dots sit on
-      the Status page: ${RANKS.map(r => escape(r.common)).join(" → ")}.</p>
-      <p>The red <b>vortex</b> around your age is your lifespan: the part
-      still lit is what you have left. Each rank lives far longer, but years
-      pass faster the higher you climb, and your <b>Tether</b> to the waking
-      world thins.</p>
-      <p>You carry an <b>Aspect</b> (your power) from the start; survive the
-      First Nightmare and the Spell adds a <b>Flaw</b>, its price: a permanent
-      penalty to some attributes, shaped by how you played. Status shows both.
-      Later you may gain Memories, Echoes, and more Soul Cores.</p>
-      <p><b>Memories</b> give permanent bonuses; in a fight a Weapon also helps
-      your roll and Armor softens a failed one. An <b>Echo</b> gives bonuses,
-      fights beside you (+d${Engine.AID.echoDie} in a fight), and dies in your place once if
-      a fight would kill you. Status lists exactly what each one gives.</p>` },
+      <b>Status</b> shows all of them.</p>` },
+    { title:"Rank, {{gift}} and {{price}}", body:() => `
+      <p>There are seven <b>ranks</b>: ${RANKS.map(r => escape(r.common)).join(" → ")}.
+      You climb by surviving bigger {{trials}}.</p>
+      <p>The red <b>rings</b> around your age show how much life you have left.
+      Each rank lives much longer than the one before. The years also go by
+      faster, and your <b>Tether</b> to the {{homeside}} gets thinner.</p>
+      <p>Your <b>{{gift}}</b> is your power. After your First {{trial}} you also
+      get a <b>{{price}}</b>, a weakness that stays with you for life. It
+      depends on how you behaved in there.</p>
+      <p><b>{{Relics}}</b> are objects you bring back. They raise your
+      attributes, and weapons and armour help you in fights.
+      <b>{{Thralls}}</b> are copies of things you killed. They fight next to you
+      (+d${Engine.AID.echoDie}), and one can die in your place.</p>` },
     { title:"Status, saves, the end", body:() => `
-      <p><b>Status</b> (bottom of the screen, or left on a computer) opens your full Spell status page:
-      Aspect, Flaw, Lineage, Memories, Echoes.</p>
-      <p>The game <b>saves automatically</b> after every choice — close the tab
-      and <i>Continue</i> from the home screen.</p>
-      <p>When the life ends you'll see how far you got, what you achieved, and
-      links to report a bug or leave feedback. Then begin again: every life
-      draws a different Nightmare, Aspect and fate.</p>
-      <p class="guide-note">This guide is always available from <b>Guide</b> in the
-      toolbar or <b>How to play</b> on the home screen.</p>` },
+      <p><b>Status</b> (bottom of the screen, or on the left on a computer) shows
+      who you are and everything you carry.</p>
+      <p>The game <b>saves by itself</b> after every choice. Close the tab, and
+      press <i>Continue</i> on the home screen when you come back.</p>
+      <p>When a life ends you'll see its whole story, and you can report a bug or
+      leave feedback. Then start again: the next {{trial}} will be a different
+      one, and somebody might remember you.</p>
+      <p class="guide-note">You can read this again any time: <b>Guide</b> in the
+      game, or <b>How to play</b> on the home screen.</p>` },
   ];
   let guidePage = 0;
 
   function renderGuide() {
     const p = GUIDE[guidePage], last = guidePage === GUIDE.length - 1;
     el.guideStep.textContent = `How to play · ${guidePage + 1} / ${GUIDE.length}`;
-    el.guideTitle.textContent = p.title;
-    el.guideBody.innerHTML = p.body();
+    el.guideTitle.textContent = T(p.title);
+    el.guideBody.innerHTML = T(p.body());
     el.guideDots.innerHTML = GUIDE.map((_, i) => `<i class="${i === guidePage ? "on" : ""}"></i>`).join("");
     el.guideBack.hidden = guidePage === 0;
     el.guideSkip.hidden = last;
@@ -831,7 +832,7 @@
       el.btnContinue.hidden = false;
       el.btnContinue.onclick = () => resume(box.state);
       const r = RANKS[box.state.rank];
-      el.saveInfo.textContent = `A life in progress — ${r.common}, age ${Math.floor(box.state.ageDays / Engine.DAYS_PER_YEAR).toLocaleString()}.`;
+      el.saveInfo.textContent = `A life in progress: ${box.state.rank === 0 && box.state.chapter === "aspirant" ? T("{{Novice}}") : r.common}, age ${Math.floor(box.state.ageDays / Engine.DAYS_PER_YEAR).toLocaleString()}.`;
     } else {
       el.btnContinue.hidden = true;
       el.saveInfo.textContent = "";
