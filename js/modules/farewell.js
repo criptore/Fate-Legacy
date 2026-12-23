@@ -33,7 +33,7 @@
   Pack.add({ id: "farewell",
     events: [
 {
-  id: "fw_enough", scripted: true, ambient: true, once: true, days: 100,
+  id: "fw_enough", scripted: true, ambient: true, always: true, once: true, days: 100,
   requires: { chapter: FAR },
   title: "Enough",
   text: "You're on a hill, mending a farm gate. The farmer, Mrs Odell, has no idea who you are. It takes you all afternoon. When you hang the gate it swings shut by itself, with a click, and you open it and let it close a few more times.\n\nThe village at the bottom of the hill needs someone to look after its clocks. Mrs Odell says the job comes with a room.\n\nYou could go back to your own life, and live for as long as there's a world. Or you could stop here, and take the job.",

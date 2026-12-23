@@ -27,27 +27,27 @@ policies, because they answer three different questions:
 
 ```
 random, 4000 lives
-   furthest: Sleeper 29.7%  Awakened 52.5%  Master 13.9%  Saint 3.2%  Sovereign 0.5%
-   cause:    nightmare 48.7%  age 28.5%  gate 10.4%  dream_realm 4.7%
+   furthest: Sleeper 29.4%  Awakened 50.8%  Master 14.3%  Saint 4.5%  Sovereign 0.7%  Spirit 0.0%
+   cause:    nightmare 53.0%  age 25.4%  gate 8.8%  dream_realm 4.9%
 
 random, outskirts, 4000 lives
-   furthest: Sleeper 28.4%  Awakened 57.7%  Master 11.5%  Saint 1.8%  Sovereign 0.4%
-   cause:    nightmare 39.7%  age 22.4%  gate 14.9%  wounds 13.6%
+   furthest: Sleeper 26.6%  Awakened 56.1%  Master 13.2%  Saint 3.5%  Sovereign 0.3%  Spirit 0.0%
+   cause:    nightmare 43.0%  age 21.0%  gate 13.7%  wounds 12.9%
 
 skilled, 2000 lives
-   furthest: Sleeper 3.8%  Awakened 28.3%  Master 45.0%  Saint 15.1%  Sovereign 6.0%  Spirit 1.2%  Divine 0.4%
-   cause:    nightmare 70.0%  gate 8.6%  wounds 7.7%  age 5.0%
+   furthest: Sleeper 3.4%  Awakened 28.3%  Master 43.3%  Saint 15.2%  Sovereign 7.8%  Spirit 1.6%  Divine 0.3%
+   cause:    nightmare 72.9%  gate 8.5%  age 5.3%  lost 3.8%
 
 climber, 2000 lives
-   furthest: Sleeper 3.8%  Awakened 29.1%  Master 43.7%  Saint 15.0%  Sovereign 6.9%  Spirit 0.8%  Divine 0.5%
-   cause:    nightmare 71.3%  wounds 8.2%  gate 8.1%  age 4.2%
+   furthest: Sleeper 3.3%  Awakened 27.0%  Master 46.1%  Saint 13.6%  Sovereign 7.7%  Spirit 1.3%  Divine 0.9%
+   cause:    nightmare 70.1%  gate 10.3%  age 5.3%  wounds 4.4%
 
 climber, using tools, 1200 lives
-   furthest: Sleeper 2.3%  Awakened 18.0%  Master 37.5%  Saint 16.7%  Sovereign 13.7%  Spirit 5.0%  Divine 6.5%
-   cause:    nightmare 73.9%  wounds 8.7%  age 4.3%
+   furthest: Sleeper 3.5%  Awakened 16.0%  Master 38.2%  Saint 16.8%  Sovereign 12.3%  Spirit 7.0%  Divine 6.0%
+   cause:    nightmare 77.5%  gate 5.0%  age 4.1%
 ```
 
-(v0.7.0, Citadel origin unless said.) `climber+tools` also arms Abilities,
+(v0.7.0, Citadel origin unless said, each life a player's first.) `climber+tools` also arms Abilities,
 Memories, Echoes and signs whenever that improves its odds, which it knows
 exactly: it is the ceiling for a player who never makes a mistake. Lives still
 going after 4,000 decisions are not listed under a cause.
@@ -67,7 +67,7 @@ What moved since v0.6, and why:
 - **No last roll is a formality.** The die itself has to show 4 to 6 from the
   Second Nightmare on, whatever you bring (`LEAST`), and the two strongest tools
   work once in each. A player who uses everything reached Divine in 12% of lives
-  before that, and in 6.5% now.
+  before that, and in 6 to 7% now.
 - **Saint is still rare**, and playing well with what you carry is what gets
   you there.
 

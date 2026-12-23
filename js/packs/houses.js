@@ -29,9 +29,9 @@
       s.house = { name: surname(s), virtue: h.found, strength: 2, heir: null, vault: null, founded: Engine.years(s) };
       (s.chronicle ??= []).push({ y: Engine.years(s), t: `Founded House ${s.house.name}.` });
     }
-    if (h.take && s.bornTo) s.house = { ...s.bornTo, strength: 3, vault: null, fallen: false, founded: Engine.years(s) };
+    if (h.take && s.bornTo) s.house = { ...s.bornTo, strength: 3 + (h.take === "well" ? 1 : 0), vault: null, fallen: false, founded: Engine.years(s) };
     if (!standing(s)) return;
-    if (h.heir != null) s.house.heir = HEIRS[h.heir];
+    if (h.heir != null) s.house.heir = typeof h.heir === "string" ? h.heir : HEIRS[h.heir];
     if (h.vault) {
       const id = best(s);
       if (id) {
@@ -74,6 +74,14 @@
       .replace(/\{founderFacts\}/g, `${f?.byname ? `People called them ${f.byname}. ` : ""}They got as far as ${rank}, and they were ${f?.age ?? "very"} years old at the end. ${LEFT_BY[f?.kind] ?? "Nobody at the table will tell you how it ended until you are older"}.`)
       .replace(/\{founderRule\}/g, RULE[s.bornTo.virtue]);
   });
+  Hooks.on("text", (str, s) => {
+    const h = s?.bornTo;
+    if (!str || !h) return str;
+    return str.replace(/\{headsSince\}/g, h.last ? `The smaller picture beside it is ${h.last}, who had the chair after that. ` : "")
+      .replace(/\{heirBefore\}/g, h.before ?? "Perpetua")
+      .replace(/\{shelfWas\}/g, h.vault && MEMORIES[h.vault] ? `${MEMORIES[h.vault].name} was on it when you were born, and you have carried it ever since`
+        : "It was empty when you were born, and there has been a lot of talk about that");
+  });
   const RULE = {
     blade: "Nobody eats until everybody can stand up again.",
     book: "If you do not know, say so, and then go and find out.",
@@ -102,9 +110,11 @@
     if (!e) { if (i >= 0) ORIGINS.splice(i, 1); return; }
     const h = e.house, v = VIRTUE[h.virtue];
     const o = { id: "heir", name: `House ${h.name}`,
-      desc: `The house ${e.name ?? "somebody you were"} founded. ${v.says}${h.vault && MEMORIES[h.vault] ? ` ${MEMORIES[h.vault].name} is waiting for you in the vault.` : ""}`,
+      desc: `The house ${h.founder?.name ?? e.name ?? "somebody you were"} founded. ${v.says}${h.vault && MEMORIES[h.vault] ? ` ${MEMORIES[h.vault].name} is waiting for you in the vault.` : ""}`,
       stats: v.stats, flags: ["heir"], deviation: 0, house: h,
-      founder: { name: e.name ?? null, byname: e.byname ?? null, rank: e.rank, age: e.age, kind: e.kind } };
+      /* The founder stays the founder, however many heads the house has had. */
+      founder: h.founder ?? { name: e.name ?? null, byname: e.byname ?? null, rank: e.rank, age: e.age, kind: e.kind },
+      last: h.founder ? e.name ?? null : null };
     if (i >= 0) ORIGINS[i] = o; else ORIGINS.push(o);
   }
   Hooks.on("death", register);   // legacy.js, loaded earlier, has written the entry
@@ -112,7 +122,7 @@
   Hooks.on("newRun", s => {
     const o = s.origin === "heir" && ORIGINS.find(x => x.id === "heir");
     if (!o) return;
-    s.bornTo = { ...o.house, founder: o.founder };
+    s.bornTo = { ...o.house, founder: o.founder, last: o.last, gen: (o.house.gen ?? 0) + 1, before: o.house.heir ?? null, heir: null };
     s.pending = "he_first";
     if (o.house.vault && MEMORIES[o.house.vault]) Engine.applyEffects(s, { memory: o.house.vault });
   });
@@ -129,7 +139,7 @@
     events: [
 {
   id: "ho_found", once: true, weight: 15, days: 60,
-  requires: { chapter: ["ascended", "transcendent"], stats: { renown: { min: 24 } }, house: false },
+  requires: { chapter: ["ascended", "transcendent"], stats: { renown: { min: 24 } }, house: false, flags: { none: ["heir"] } },
   title: "A Name Over A Door",
   text: "The building is for sale because its last owners have died out. There are eleven rooms, a well, and a stone over the door where a name has been chiselled off.\n\nThe agent, Mr. Dunstan Frith, has a feeling about you. \"People of your sort live a long time,\" he says, \"and then all at once they don't. It is a pity to have nowhere to put it all.\"\n\nHe runs his thumb along the blank stone. It is about the right length for {house}.",
   choices: [
@@ -163,7 +173,7 @@ beat({
   choices: [
     { label: "Meet them at the door with everyone in the house behind me.", hint: "Willpower. They have done this to forty houses.",
       check: { stat: "willpower", dc: 18, dcScale: 2 },
-      success: { text: "Thirty-one people, a dog, and Bryony on the roof with a bucket. Their advocate reads out the claim to all of you. He gets as far as the word courtesy. The claim is mislaid that same week.", effects: { stats: { renown: 6 }, house: { strength: 2 }, flags: { add: ["house_held"] }, later: { id: "ho_vault", in: 3 } } },
+      success: { text: "Thirty-one people, a dog, and {heir} on the roof with a bucket. Their advocate reads out the claim to all of you. He gets as far as the word courtesy. The claim is mislaid that same week.", effects: { stats: { renown: 6 }, house: { strength: 2 }, flags: { add: ["house_held"] }, later: { id: "ho_vault", in: 3 } } },
       failure: { text: "They are very sorry about it. They take the east wing, the well, and the four who were frightened. You are left with seven rooms and a name with a crack in it.", effects: { stats: { renown: -4 }, house: { strength: -2 }, later: { id: "ho_vault", in: 3 } } } },
     { label: "Find the clerk who wrote the claim.", hint: "Cunning. Nobody ever asks the clerk.",
       check: { stat: "cunning", dc: 15, dcScale: 2 },
@@ -174,7 +184,7 @@ beat({
   ],
 }),
 beat({
-  id: "ho_vault",
+  id: "ho_vault", requires: { flags: { none: ["heir"] } },
   title: "What To Leave",
   text: "There is a room under the well with one shelf in it. You had it dug yourself, and you have never told {heir} what it is for. Tonight you do.\n\nA Memory goes when its owner dies. Everybody knows that. But House {house} has been reading, and there is a way: you let go of it first, while you are alive, and you put it down in a place that carries your name. It has to be something you will miss.",
   choices: [
@@ -189,7 +199,7 @@ beat({
 {
   id: "he_first", scripted: true, ambient: true, once: true, days: 0, fixedTime: true,
   title: "The House You Were Born In",
-  text: "On your sixth birthday they stand you on a chair in front of the big painting and tell you who it is.\n\nIt is {founder}, who founded House {house}. {founderFacts}\n\nUnder the frame there is one line, cut into the wood, because {founderFirst} did not trust paper. \"{founderRule}\"\n\nYou are allowed one question. Every child of the house gets one, and it is written down in a book, with the date.",
+  text: "On your sixth birthday they stand you on a chair in front of the big painting and tell you who it is.\n\nIt is {founder}, who founded House {house}. {founderFacts}\n\nUnder the frame there is one line, cut into the wood, because {founderFirst} did not trust paper. \"{founderRule}\"\n\n{headsSince}You are allowed one question. Every child of the house gets one, and it is written down in a book, with the date.",
   choices: [
     { label: "\"Were they frightened?\"", effects: { stats: { willpower: 1 } },
       text: "The hall goes quiet. \"All the time,\" says your great-aunt Perpetua, who is far too young to know. She writes it down. Later you look in the book, and somebody asked the same thing forty years ago, and got the same answer." },
@@ -205,7 +215,7 @@ beat({
   title: "The Portrait On The Stairs",
   text: "You grew up under it. The founder of House {house}, in oils, one hand on the back of a chair, looking at something just behind you.\n\nToday you came home Awakened. The whole house has found a reason to be in the hall. Your great-aunt Perpetua, who runs everything, is holding a key and pretending that she is not.\n\n\"There is a seat,\" she says. \"It has been empty for some time. We dust it.\"",
   choices: [
-    { label: "Take the seat.", effects: { house: { take: true }, stats: { renown: 4 }, flags: { add: ["took_the_seat"] }, later: { id: "ho_letter", in: 7 } },
+    { label: "Take the seat.", effects: { house: { take: true }, stats: { renown: 4 }, flags: { add: ["took_the_seat"] }, later: [{ id: "he_heirs", in: 9 }, { id: "ho_letter", in: 14 }, { id: "he_shelf", in: 19 }] },
       text: "It is too big for you. Everybody sees that and nobody says it. From the seat, you find, you can see what the portrait has been looking at all this time. It is the front door." },
     { label: "Ask Aunt Perpetua to go on as she is.", effects: { stats: { tether: 2, cunning: 2 } },
       text: "\"Oh, thank goodness,\" says Perpetua, and puts the key back in her cardigan. She teaches you to play cards, properly, for money, and you learn more about the house in a month of it than in all your life before." },
@@ -213,6 +223,48 @@ beat({
       text: "They pack you eleven sandwiches. Nobody asks you to stay, which is what tells you that they had hoped. You look back from the road. The portrait is not looking at you. It never was." },
   ],
 },
+{
+  id: "he_table", once: true, weight: 40, days: 30,
+  requires: { chapter: ["ascended", "transcendent"], flags: { all: ["heir"] }, house: false },
+  title: "The Head Of The Table",
+  text: "Great-aunt Perpetua has sent for you. She is in bed in the daytime, which nobody in House {house} has ever seen, with the accounts open on her knees.\n\n\"I am going to be dead by the weekend,\" she says, \"and I will not leave it to a committee.\" She gives you the key. It is warm.\n\n\"Whoever sits there gets rid of one rule,\" she says. \"That is the tradition. {founderFirst} only ever made the one. The rest of us have been adding to it since.\" She turns a page. There are four hundred and six.",
+  choices: [
+    { label: "Get rid of the first one. The founder's.", effects: { house: { take: true }, stats: { willpower: 3, renown: 2 }, flags: { add: ["took_the_seat"] }, later: [{ id: "he_heirs", in: 3 }, { id: "ho_letter", in: 6 }, { id: "he_shelf", in: 9 }] },
+      text: "You cut it out of the frame yourself. The wood behind it is paler. For a year nobody knows how to behave at meals. In the second year a small girl does something that {founderFirst}'s rule would have stopped, and it is the best thing to happen in that hall in a century." },
+    { label: "Get rid of the one about strangers at the door.", effects: { house: { take: "well" }, stats: { tether: 3 }, flags: { add: ["took_the_seat"] }, later: [{ id: "he_heirs", in: 3 }, { id: "ho_letter", in: 6 }, { id: "he_shelf", in: 9 }] },
+      text: "The first stranger comes that same evening, about a gas leak. The second stays for thirty years. Perpetua lives until the Sunday, to see who it would be, and says that he has a thief's hands and ought to do the accounts. She is right about both." },
+    { label: "Get rid of all of them except the first.", effects: { house: { take: true }, stats: { cunning: 2, perception: 2 }, flags: { add: ["took_the_seat"] }, later: [{ id: "he_heirs", in: 3 }, { id: "ho_letter", in: 6 }, { id: "he_shelf", in: 9 }] },
+      text: "It makes a very good fire. The older cousins stand round it with the faces that people have at a hospital. In the morning somebody has written a new rule on the kitchen wall, in pencil, quite low down. It is about the biscuits." },
+    { label: "Give her back the key.", effects: { stats: { willpower: 3, tether: 1 } },
+      text: "Perpetua looks at you for some time. \"Good,\" she says. \"That is how you find out who means it.\" She puts the key under her pillow, and lives for another six years, out of interest." },
+  ],
+},
+beat({
+  id: "he_heirs", requires: { flags: { all: ["heir"] } },
+  title: "Three On The Stairs",
+  text: "They are sitting on the stairs, under {founder}, and they have drawn lots for who has to talk. {heirBefore} sat on the same step once, for the same reason.\n\nMarit is twelve and has read the whole book of questions. Lucan is twenty-six. He left for the service and came back with one arm and better manners. Tobias is sixty-one, and has been waiting politely since before you were born.\n\nTobias has lost the draw. \"It is about afterwards,\" he says. \"After you, I mean. No hurry at all.\"",
+  choices: [
+    { label: "Marit.", effects: { house: { heir: "Marit" }, stats: { perception: 2, tether: 1 } },
+      text: "\"There is one that nobody ever answered,\" says Marit. She has the page marked. It is from a boy who died at nine, two hundred years ago, and it says: who is it when it is nobody? She has some ideas. You sit down on the step, and it gets dark." },
+    { label: "Lucan.", effects: { house: { heir: "Lucan", strength: 1 }, stats: { vitality: 2 } },
+      text: "He looks behind him, to see who you mean. Then he goes and stands in the garden for an hour. When he comes back in he has decided to be good at it, and the first thing he does is have the banister moved to the other side." },
+    { label: "Tobias.", effects: { house: { heir: "Tobias", strength: 1 }, stats: { cunning: 2 } },
+      text: "\"Oh,\" says Tobias. He has to be given a chair. He has a list, it turns out. He has been keeping it for forty years: the gutters, the pension for the cook, what to say to the clans. There are a hundred and nine things on it, and he does all of them, and he outlives everybody's guess." },
+  ],
+}),
+beat({
+  id: "he_shelf", requires: { flags: { all: ["heir"] } },
+  title: "The Shelf Under The Well",
+  text: "Every child in the house knows about the room under the well, and which shelf it is, and that nobody uses it for jam. {shelfWas}.\n\nYou have been meaning to come down here for some time. {heir} holds the lamp and does not ask. There is still a ring in the dust, the size of whatever stood there first.",
+  choices: [
+    { label: "Leave the best thing I own.", effects: { house: { vault: true, strength: 1 }, stats: { willpower: 2 } },
+      text: "It looks smaller, on the shelf. You had thought that you would say something. {heir} puts the lamp down beside it, and the two of you go up in the dark, counting the steps out loud, and you both get a different number." },
+    { label: "Leave the page with my own question on it.", effects: { house: { strength: 1 }, stats: { tether: 3 } },
+      text: "You cut it out of the book, with the date. You were six. Under it you write what you would say now, to somebody that size. It takes four lines, and then you cross out three." },
+    { label: "Leave the lamp.", effects: { stats: { perception: 2, essence: 1 } },
+      text: "\"It will only burn till Thursday,\" says {heir}. But somebody goes down on Thursday. Somebody always does, after that. There is a list in the kitchen, and you find out, much later, that people swap to get on it." },
+  ],
+}),
   ] });
   register();
 })();

@@ -75,10 +75,14 @@
 
   Pack.add({ id: "bynames", events: [
 {
-  id: "bn_named", scripted: true, ambient: true, once: true, days: 10,
+  id: "bn_named", scripted: true, ambient: true, always: true, once: true, days: 10,
   requires: { chapter: ["ascended", "transcendent"] },
   title: "What They Call You",
   text: "It happens to every Master. You walk into a room and the room is already using a name that you did not give it.\n\nThe registrar at the citadel, a patient woman called Jocasta Hume, has a form for this. \"There are usually three or four going round,\" she says. \"If you pick one, I can kill the others. Or you can leave the line empty. People do. They never say why.\"\n\nShe turns the list so that you can read it.",
+  variants: [
+    "Jocasta Hume, the registrar at the citadel, has sent for you. She has the green ink out already.\n\n\"It has started,\" she says. \"Four people came to this desk today to complain about you, or to thank you, and no two of them used the same name. I have written them all down.\" She needs it settled before Friday, because of the sign on the door.\n\nYou can pick one. You can leave the line empty. She turns the list so that you can read it.",
+    "You find out at the baker's. The woman in front of you is telling the whole shop a story, with her hands, and it takes you until you are served to understand who it is about. She has a name for you. It is not yours.\n\nIn the afternoon you go to see Jocasta Hume, who is the registrar and keeps a list of these things. \"Pick one, and I can kill the others,\" she says. \"Or leave the line empty, and they will breed.\"",
+  ],
   choices: [
     { label: "“{byname1}.”", effects: { byname: { pick: 0 }, stats: { renown: 4 } },
       text: "Jocasta Hume writes it down in green ink. By the end of the month you hear a stranger use it about you, admiringly, with one detail wrong." },

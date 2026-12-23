@@ -46,7 +46,7 @@
     }
     if (b.region && b.region !== a.region) write(s, `Woke in the Dream Realm, in ${b.region}.`);
     if (b.trial && b.trial !== a.trial) write(s, `Entered a Nightmare: ${s.currentTrial.name}.`);
-    if (b.trials > a.trials) for (const t of s.trials.slice(a.trials)) write(s, `Conquered ${t.name}.`);
+    if (b.trials > a.trials) for (const t of s.trials.slice(a.trials)) write(s, `${Outlived.verb(t)} ${t.name}.`);
     if (b.rank > a.rank) for (let r = a.rank + 1; r <= b.rank; r++) write(s, `Became ${rankLabel(r)}.`);
     if (b.lineage !== a.lineage && b.lineage && b.lineage !== "none") write(s, a.lineage
       ? `The blood changed. Lineage rewritten: ${lineageName(b.lineage)}.`

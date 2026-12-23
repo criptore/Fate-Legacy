@@ -37,7 +37,7 @@
     E("master_bed", "Three Hundred Winters", "You were in your own bed. You had to be told whose century it was.", "Die of old age, as a Master.", s => s.causeKind === "age" && s.rank === 2),
     E("awakened_bed", "An Ordinary Miracle", "You were Awakened, and you got old. People came from other cities to ask you how.", "Die of old age, as an Awakened.", s => s.causeKind === "age"),
     E("saint_fall", "The Fall Of A Saint", "It was seen from four hundred miles away. Children were told that it was weather.", "Die a Saint, on your feet.", s => s.rank === 3),
-    E("first", "Never Woke", "You fell asleep in the middle of a sentence. Nobody has finished it.", "Do not survive the first night.", s => s.rank === 0 && s.chapter === "aspirant"),
+    E("first", "Never Woke", "On the far side, something killed you. On this side you only look as if you are asleep.", "Do not survive the first night.", s => s.rank === 0 && s.chapter === "aspirant"),
     E("winter", "The Longest Night", "You came back from the first dream. It was the second one.", "Do not survive the winter.", s => s.rank === 0),
     E("second", "One Door Too Many", "You had walked out of one of those before. You had thought that it would help.", "Die in a later Nightmare.", s => s.causeKind === "nightmare"),
     E("gate", "On Duty", "It rang, and you went. That is all that the plaque says.", "Die at a Gate.", s => s.causeKind === "gate"),

@@ -1,5 +1,9 @@
 // Loads every script index.html loads (packs and modules included).
-const {Engine,RANKS,Arsenal}=require("./load").load();
+// Every life is a player's first: the game keeps what a player has read between
+// lives (js/modules/pacing.js), and would deal the later ones fewer scenes.
+let box={};
+const localStorage={getItem:k=>box[k]??null,setItem:(k,v)=>{box[k]=String(v);},removeItem:k=>{delete box[k];}};
+const {Engine,RANKS,Arsenal}=require("./load").load({localStorage});
 
 // A competent player: estimates the odds, avoids obvious suicide, but still
 // takes the doors, because refusing every door is its own kind of death.
@@ -31,6 +35,7 @@ const TOOLS=/\+tools$/.test(process.argv[2]||"");
 const POL=(process.argv[2]||"skilled").replace("+tools",""), ORIGIN=process.argv[3]||"citadel", N=+(process.argv[4]||6000);
 const ranks={},died={},kinds={},ages=[],ev=[];let weaver=0;
 for(let i=0;i<N;i++){
+  box={};
   const s=Engine.newRun(ORIGIN);let g=0;
   while(!s.dead&&g++<4000){
     const e=Engine.draw(s);if(!e||s.dead)break;

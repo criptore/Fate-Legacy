@@ -26,6 +26,13 @@
      bar(dc, s, choice, have) -> dc what a roll must reach; `have` is the
                                     attribute and weapon it starts from
      freshEvents(list, s) -> list   the new scenes that may be drawn now
+     stale(s, ev) -> bool           read too recently to be dealt at all
+     bledOut(text, s, ev, c)        what is told when a miss was survived and its
+                                    wounds were not
+     least(n, s, c) -> n            the least the die itself has to show
+     lifespan(years, s) -> years    how long this rank lives
+     echoGoodbye(text, s, id, sent) how an Echo goes
+     echoLost(s, id)                it is gone
      skipStep(s, ev) -> string      a one-button step this player knows: told
                                     in this line instead of dealt
      freshTexts(list, s, ev) -> list   which texts of an event may be shown

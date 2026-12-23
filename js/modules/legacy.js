@@ -86,6 +86,8 @@
     wounds: "died of their wounds", woven: "wove themselves into the law of the world",
     beyond: "stepped over the edge of the Dream Realm", laid_down: "put it all down one day, and walked away" };
 
+  /* Nothing killed these. */
+  const UNKILLED = ["age", "laid_down", "woven", "beyond"];
   const article = w => /^[AEIOU]/.test(w) ? "an" : "a";
   const pastName = e => e.name ? `${e.name}, ${e.byname ? `called ${e.byname}` : `the ${rankCommon(e.rank)} remembered as ${e.epithet ?? "nobody in particular"}`}` : e.epithet ? `the ${rankCommon(e.rank)} remembered as ${e.epithet}` : `${article(rankCommon(e.rank))} ${rankCommon(e.rank)}`;
 
@@ -114,6 +116,11 @@
   Hooks.on("text", str => firsts(str));
 
   Hooks.on("text", (str, s) => !str || !s?.legacy ? str : str
+    .replace(/\{pastHeard\}/g, s.bornTo?.founder?.name && s.bornTo.founder.name === s.legacy.name
+      ? "You heard it before you could read, because you were born in their house" : "You heard it first when you were nine")
+    .replace(/\{pastLesson\}/g, UNKILLED.includes(s.legacy.kind)
+      ? "You do not need the glory. You need the {pastAge} years, and you think that you can see how it was done: they checked the straps every morning, and they went home when it was time to go home. Nobody has ever put that in the story. You write it on the back of a beer mat."
+      : "You do not need the glory. You need the mistake, and you think you can see it: the moment {pastRank} decided to go on when they should have gone back. You will not make that one. You will make your own.")
     .replace(/\{past\}/g, pastName(s.legacy))
     .replace(/\{pastRank\}/g, rankCommon(s.legacy.rank))
     .replace(/\{pastAge\}/g, String(s.legacy.age))
@@ -209,15 +216,15 @@
   id: "hall_legend", weight: 30, once: true, days: 10,
   requires: { chapter: ["awakened", "ascended"], flags: { all: ["legacy_legend"] } },
   title: "A Story You Grew Up On",
-  text: "Every Awakened in this city knows the story. You heard it first when you were nine: {past}, raised in {pastOrigin}, Aspect of {pastAspect}, who lived {pastAge} years and then {pastCause}.\n\nTonight an old Master at the next table is telling it to a pair of Sleepers, and getting it wrong.",
+  text: "Every Awakened in this city knows the story. {pastHeard}: {past}, raised in {pastOrigin}, Aspect of {pastAspect}, who lived {pastAge} years and then {pastCause}.\n\nTonight an old Master at the next table is telling it to a pair of Sleepers, and getting it wrong.",
   choices: [
     { label: "Correct him. You know how it really went.", hint: "Perception. A story you have heard so many times you can see the gaps in it.",
       check: { stat: "perception", dc: 10, dcScale: 2 },
       success: { text: "You tell it properly, with the parts nobody likes. The Sleepers listen as if their lives depend on it, which, in a few years, they might.", effects: { stats: { perception: 1, renown: 2 } } },
       failure: { text: "You get halfway and realise your version is no truer than his. The story has been told too many times to belong to anyone.", effects: { stats: { willpower: 1 } } } },
-    { label: "Learn from how it ended.", hint: "Cunning. Not the glory: the mistake.",
+    { label: "Learn from how it ended.", hint: "Cunning. Not the glory: the rest of it.",
       effects: { stats: { cunning: 1, vitality: 1 } },
-      text: "You do not need the glory. You need the mistake, and you think you can see it: the moment {pastRank} decided to go on when they should have gone back. You will not make that one. You will make your own." },
+      text: "{pastLesson}" },
     { label: "It is just a story.", effects: { stats: { willpower: 1 } },
       text: "You finish your drink and leave them to it. Your life is not going to be a sequel to anyone's." },
   ],

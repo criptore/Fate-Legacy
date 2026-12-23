@@ -108,7 +108,8 @@
 
   /* The three ways a last roll can go, said before it is rolled. */
   function stakes(s, c) {
-    const { from } = Engine.forecast(s, c);
+    const { from, bleeds } = Engine.forecast(s, c);
+    if (bleeds) return "Last roll: win, or bleed to death on the way out";
     if (from === 1) return "Last roll: win, or die here";
     const price = `${Engine.statDef(c.check.stat).name} −${SCAR[s.currentTrial.tier]} for good`;
     return from == null ? `Last roll. Miss: ${price}` : `Last roll. Miss by ${from === 2 ? "1" : from === 3 ? "1 or 2" : `1 to ${from - 1}`}: ${price}. By ${from} or more: death`;
@@ -119,19 +120,22 @@
     if (!s.currentTrial || !isLast(ev)) return null;
     const p = document.createElement("p");
     p.className = "anchor-line";
-    p.textContent = ev.choices.some(c => c.failure?.effects?.death) ? "This is the last roll in here. Nobody has ever come out of this one on a miss."
-      : "This is the last roll in here. Win it and you are out. A near miss gets you out too, at a price you keep for good. A wide one kills you.";
+    const least = Math.max(...ev.choices.filter(c => c.check).map(c => Hooks.reduce("least", 0, s, c)));
+    const open = ev.choices.filter(c => c.check && Engine.choiceAvailable(s, c));
+    p.textContent = (open.length && open.every(c => Engine.forecast(s, c).bleeds) ? "This is the last roll in here, and you are too badly hurt to walk away from a miss."
+      : ev.choices.some(c => c.failure?.effects?.death) ? "This is the last roll in here. Nobody has ever come out of this one on a miss."
+      : "This is the last roll in here. Win it and you are out. A near miss gets you out too, at a price you keep for good. A wide one kills you.")
+      + (least ? ` However strong you are, and whatever you spend, the die itself has to show ${least} or more.` : "");
     return p;
   });
 
-  const least = (s, c) => Engine.forecast(s, c).floored;
   const signed = v => `${v < 0 ? "−" : "+"}${Math.abs(v)}`;
   Hooks.on("cardNote", (s, c) => {
     if (!c.check) return null;
     const g = ground(s, c);
     return [...(isLast(Engine.eventById(s.current)) && s.currentTrial ? [stakes(s, c)] : []), ...boons(s, c).map(b => `${b.label}: ${signed(b.value)}`),
             ...(g ? [`${groundLine(g)}: ${signed(g)}`] : []),
-            ...(least(s, c) ? [`However strong you are, the die has to show ${least(s, c)}`] : [])];
+           ];
   });
 
   Hooks.on("effects", (s, fx) => {
@@ -157,6 +161,9 @@
     out.notes.push(`You got out, and not cleanly: it kept something. ${name} −${n}, for good.`);
     return { ...fx, stats: { ...fx?.stats, [id]: (fx?.stats?.[id] ?? 0) - n } };
   });
+
+  Hooks.on("bledOut", (text, s, ev) => !s.currentTrial || !isLast(ev) ? text
+    : "It is over, and you were still standing when it was. You see the way out. You even see who is waiting in it.\n\nYou sit down for a moment first, because of the blood. Behind you other people get up, and find that they can leave, and walk past you very quietly so as not to wake you.");
 
   Object.assign(ACHIEVEMENTS, { clean_trial: { name: "Won Before The End", desc: "Reached the last hour of a Nightmare with every roll behind you a success." } });
   globalThis.Groundwork = { isLast };

@@ -248,10 +248,16 @@ const Engine = (() => {
   const dealt = (s, ev) => s.dealt?.chapter === s.chapter && !!s.dealt.ids[ev.id];
   const inChapter = s => s.eventCount - (s.chapterFrom ?? 0);
 
+  /* Read too recently to be dealt again, in another life of this player
+     (js/modules/pacing.js). `always` marks the few scenes that are a step
+     rather than a story. */
+  const stale = (s, ev) => !ev.always && !isOffer(ev) && Hooks.collect("stale", s, ev).some(Boolean);
+
   function answerDue(s) {
     for (const q of s.queue ?? []) {
       if (q.at > s.eventCount) continue;
       const ev = EVENTS.find(e => e.id === q.id);
+      if (ev && stale(s, ev)) { s.queue = s.queue.filter(x => x !== q); continue; }
       if (ev && meets(s, ev.requires) && !(ev.once && s.seen[ev.id])) {
         s.queue = s.queue.filter(x => x !== q);
         return ev;
@@ -270,8 +276,9 @@ const Engine = (() => {
     const answer = answerDue(s);
     if (answer) return answer;
 
-    let pool = EVENTS.filter(e => eligible(s, e));
-    if (!pool.length) return null;
+    const wornOut = () => EVENTS.find(e => e.id === Hooks.collect("wornOut", s)[0]) ?? null;
+    let pool = EVENTS.filter(e => eligible(s, e) && !stale(s, e));
+    if (!pool.length) return wornOut();
     /* Never the same event twice running while there is anything else. */
     const previous = s.history[s.history.length - 1];
     if (pool.length > 1) pool = pool.filter(e => e.id !== previous);
@@ -279,9 +286,9 @@ const Engine = (() => {
     const fresh = pool.filter(e => !isOffer(e) && !dealt(s, e) && timesSeen(s, e) < texts(e));
     const offers = !fresh.length || inChapter(s) >= OFFER_AFTER ? pool.filter(isOffer) : [];
     if (!fresh.length && !offers.length) {
-      const pass = Hooks.collect("wornOut", s)[0];
+      const pass = wornOut();
       const others = pool.some(e => !dealt(s, e));
-      if (pass && (pass !== previous || !others)) return EVENTS.find(e => e.id === pass);
+      if (pass && (pass.id !== previous || !others)) return pass;
       if (others) pool = pool.filter(e => !dealt(s, e));
     }
     /* A scene this player has not met in recent lives goes before one they
@@ -385,6 +392,9 @@ const Engine = (() => {
         if (after !== before) deltas.push({ id, d: after - before });
       }
     }
+    /* Emptied by this wound: nothing given in the same breath, nor the years
+       that follow it, brings you back. The odds on the card count on that. */
+    const emptied = !spared && fx.stats?.vitality < 0 && s.stats.vitality < 1;
     if (fx.flags) {
       for (const f of fx.flags.add ?? []) if (!s.flags.includes(f)) s.flags.push(f);
       for (const f of fx.flags.remove ?? []) s.flags = s.flags.filter(x => x !== f);
@@ -461,7 +471,8 @@ const Engine = (() => {
     /* A roll you won never takes the last of you: "it worked, and you died of
        it" read as the game cheating. */
     if (s.stats.vitality < 1 && spared) s.stats.vitality = 1;
-    if (s.stats.vitality < 1 && !s.dead) {
+    if ((emptied || s.stats.vitality < 1) && !s.dead) {
+      s.stats.vitality = 0;
       kill(s, `Your body gave out at ${years(s)}. The Core outlived it by a few seconds.`, "wounds");
     }
     return deltas;
@@ -873,6 +884,9 @@ const Engine = (() => {
   function forecast(s, c) {
     if (!c.check) return null;
     const r = setup(s, c, rulesFor(s, c, true));
+    /* Wounds count too: when a miss would cost more Vitality than is left,
+       every miss kills, and nothing that stops the blow stops that. */
+    const bleeds = wouldBleedOut(s, c);
     const guarded = r.proxy || r.survive || (isCombat(c) && (s.echoes?.length ?? 0) > 0);
     const faces = r.aid.echoDie || 1;
     let win = 0, die = 0;
@@ -884,11 +898,11 @@ const Engine = (() => {
         else if (r.fatal != null && m + r.slack <= -r.fatal && !guarded) die += p / faces;
       }
     }
-    if (r.noWayOut) die = 1 - win;
+    if (r.noWayOut || bleeds) die = 1 - win;
     if (r.reroll) { die *= 1 - win; win += (1 - win) * win; }
     /* From how many points short a miss kills; null if it cannot. */
-    const from = r.noWayOut ? 1 : r.fatal == null || guarded ? null : Math.max(1, r.fatal + r.slack);
-    return { win, die, from, floored: r.least > 0 && r.base + faces > -r.least ? r.least : 0 };
+    const from = r.noWayOut || bleeds ? 1 : r.fatal == null || guarded ? null : Math.max(1, r.fatal + r.slack);
+    return { win, die, from, bleeds, floored: r.least > 0 && r.base + faces > -r.least ? r.least : 0 };
   }
   const odds = (s, c) => forecast(s, c)?.win ?? null;
 
@@ -899,7 +913,8 @@ const Engine = (() => {
     const r = c.check ? setup(s, c, rulesFor(s, c, true)) : null;
     if (r?.proxy) return false;
     let fx = c.check ? c.failure?.effects : c.effects;
-    if (!fx) return false;
+    /* The most any rule adds to a wound is well under 10: skip the copy. */
+    if (!fx || s.stats.vitality + (fx.stats?.vitality ?? 0) > 10) return false;
     fx = Hooks.reduce("branchFx", fx, JSON.parse(JSON.stringify(s)), { ok: c.check ? false : null, c, ev: eventOf(s), out: { notes: [], deltas: [] } });
     if (r) fx = soaked(s, fx, r.soak, !isCombat(c)).fx;
     return s.stats.vitality + (fx?.stats?.vitality ?? 0) < 1;
@@ -919,7 +934,7 @@ const Engine = (() => {
       const total = marginFor(r, t.die, echoRoll);
       return s.thrown = { index, at: s.eventCount, ...t, echoRoll, margin: total,
         ok: t.die > 1 && (total >= 0 || t.die >= r.natWin), rerolls: !!r.reroll,
-        kills: r.noWayOut || r.fatal != null && total + r.slack <= -r.fatal && !(t.die > 1 && t.die >= r.natWin) };
+        kills: r.noWayOut || wouldBleedOut(s, c) || r.fatal != null && total + r.slack <= -r.fatal && !(t.die > 1 && t.die >= r.natWin) };
     });
   }
 
@@ -968,7 +983,7 @@ const Engine = (() => {
       const margin = marginOf(t.die);
       out.ok = passes(t.die);
       out.rollInfo = { die: t.die, dice: t.dice, stat: r.stat, dc, statId: c.check.stat, margin,
-                       weapon: r.aid.weapon, echoDie: r.aid.echoDie, echoRoll, mods: r.mods,
+                       least: r.least, weapon: r.aid.weapon, echoDie: r.aid.echoDie, echoRoll, mods: r.mods,
                        proxy: r.proxy?.name ?? null };
       if (r.least && !out.ok && t.die + r.base + echoRoll >= 0 && t.die > 1) out.notes.push(`Strength was not the question. In here the die itself has to show ${r.least}.`);
       if (!out.ok && margin >= 0) out.notes.push("A 1 always fails.");
@@ -1000,6 +1015,10 @@ const Engine = (() => {
         out.text = branch.text ?? null;
         if (out.echoLost) out.text = goodbye(s, out.echoLost) + (out.text ? `\n\n${out.text}` : "");
         apply(fx, out.ok);
+        if (s.dead && s.causeKind === "wounds") {
+          out.fatal = out.bled = true;
+          out.text = Hooks.reduce("bledOut", "It is not the worst wound you ever had. It is only the last one there was room for. You sit down against something, to get your breath, and you are still sitting there when they find you.", s, ev, c);
+        }
       } else if (out.echoLost) {
         out.text = goodbye(s, out.echoLost);
       }
