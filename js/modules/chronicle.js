@@ -30,10 +30,10 @@
   function write(s, t) {
     s.chronicle ??= [];
     if (s.chronicle.length >= CAP) s.chronicle.splice(1, 1);   // keep the birth line
-    s.chronicle.push({ y: Engine.years(s), t });
+    s.chronicle.push({ y: Engine.years(s), t: Lexicon.text(t) });
   }
 
-  const rankLabel = i => { const r = RANKS[i]; return r.common === r.name ? r.name : `${r.name} (${r.common})`; };
+  const rankLabel = i => `{{a r${i}}}`;
   const lineageName = id => LINEAGES.find(l => l.id === id)?.name ?? id;
 
   function diff(s, out, ev) {
@@ -42,40 +42,40 @@
        the First Nightmare, so that is when the chronicle names it. */
     if (b.flaw && !a.flaw) {
       const asp = ASPECTS.find(x => x.id === s.aspect);
-      write(s, `The Spell named the Aspect: ${asp?.name ?? "unknown"}. Its price, the Flaw: ${FLAWS.find(f => f.id === b.flaw)?.name ?? b.flaw}.`);
+      write(s, `Given a {{gift}}, ${asp?.name ?? "unknown"}, and a {{price}}, ${FLAWS.find(f => f.id === b.flaw)?.name ?? b.flaw}.`);
     }
-    if (b.region && b.region !== a.region) write(s, `Woke in the Dream Realm, in ${b.region}.`);
-    if (b.trial && b.trial !== a.trial) write(s, `Entered a Nightmare: ${s.currentTrial.name}.`);
-    if (b.trials > a.trials) for (const t of s.trials.slice(a.trials)) write(s, `Conquered ${t.name}.`);
+    if (b.region && b.region !== a.region) write(s, `Taken to the {{farside}}: ${b.region}.`);
+    if (b.trial && b.trial !== a.trial) write(s, `Entered {{a trial}}: ${s.currentTrial.name}.`);
+    if (b.trials > a.trials) for (const t of s.trials.slice(a.trials)) write(s, `Won ${t.name}.`);
     if (b.rank > a.rank) for (let r = a.rank + 1; r <= b.rank; r++) write(s, `Became ${rankLabel(r)}.`);
     if (b.lineage !== a.lineage && b.lineage && b.lineage !== "none") write(s, a.lineage
-      ? `The blood changed. Lineage rewritten: ${lineageName(b.lineage)}.`
-      : `Lineage: ${lineageName(b.lineage)}.`);
-    for (const m of b.memories) if (!a.memories.includes(m) && MEMORIES[m]) write(s, `Received a Memory: ${MEMORIES[m].name}.`);
-    for (const e of b.echoes) if (!a.echoes.includes(e) && ECHOES[e]) write(s, `Bound an Echo: ${ECHOES[e].name}.`);
+      ? `Something ate the old {{blood}}. In its place: ${lineageName(b.lineage)}.`
+      : `{{Blood}}: ${lineageName(b.lineage)}.`);
+    for (const m of b.memories) if (!a.memories.includes(m) && MEMORIES[m]) write(s, `Found {{a relic}}: ${MEMORIES[m].name}.`);
+    for (const e of b.echoes) if (!a.echoes.includes(e) && ECHOES[e]) write(s, `Bound {{a thrall}}: ${ECHOES[e].name}.`);
     if (out?.echoLost) write(s, `${ECHOES[out.echoLost].name} died in your place.`);
-    if (b.cls > a.cls) write(s, `Formed a new Soul Core: ${Engine.soulClass(s).name} Class.`);
+    if (b.cls > a.cls) write(s, `Grew another {{core}}. That makes ${Engine.soulClass(s).cores}.`);
     if (b.org && !a.org && s.org) write(s, `Founded ${s.org.name}.`);
     for (const f of b.flags) if (!a.flags.includes(f) && ACHIEVEMENTS[f]) write(s, `${ACHIEVEMENTS[f].name}. ${ACHIEVEMENTS[f].desc}`);
     /* A deadly roll passed by one or two points is the kind of day people
        remember. */
     const ri = out?.rollInfo;
     if (ri && out.ok && ri.margin <= 1 && ev && ev.choices.some(c => c.check?.fatal != null))
-      write(s, `Lived through "${ev.title}" by ${ri.margin === 0 ? "nothing at all" : "a single breath"}.`);
+      write(s, `Lived through "${ev.title}" by ${ri.margin === 0 ? "nothing at all" : "a hair"}.`);
     s._chron = b;
   }
 
   Hooks.on("newRun", s => {
     s.chronicle = [];
     const o = ORIGINS.find(x => x.id === s.origin);
-    write(s, `Born${o ? `: ${o.name}` : ""}.${s.lineage && s.lineage !== "none" ? ` Lineage: ${lineageName(s.lineage)}.` : ""}`);
+    write(s, `Born${o ? `: ${o.name}` : ""}.${s.lineage && s.lineage !== "none" ? ` ${lineageName(s.lineage)}.` : ""}`);
     s._chron = snap(s);
   });
 
   Hooks.on("choose", (s, ev, c, out) => {
     if (!s.chronicle) {   // a life saved before this module existed
       s.chronicle = [];
-      write(s, "The chronicle begins late. What came before was not written down.");
+      write(s, "Nobody wrote anything down before this.");
     }
     if (!s.dead) diff(s, out, ev);
   });
@@ -88,23 +88,23 @@
 
   /* ---------- the epithet ---------- */
   const BY_STAT = { vitality: "the Unbroken", willpower: "the Unbending", cunning: "the Quiet Knife",
-    perception: "Who Saw It Coming", essence: "the Deep-Souled", renown: "the Well-Known" };
-  const BY_KIND = { age: "Who Outlived Everyone", hollow: "the Hollowed", lost: "Who Never Came Back",
-    murdered: "the Betrayed", woven: "Author of a Law", beyond: "Who Stepped Over The Edge" };
+    perception: "Who Saw It Coming", essence: "the Bottomless", renown: "the Well-Known" };
+  const BY_KIND = { age: "Who Outlived Everyone", hollow: "the Empty House", lost: "Who Never Came Back",
+    murdered: "the Betrayed", woven: "Who Became Light", beyond: "Who Stepped Over The Edge" };
 
   function epithet(s) {
     if (BY_KIND[s.causeKind] && s.rank >= 1) return BY_KIND[s.causeKind];
     if ((s.echoesLost ?? 0) >= 2) return "the Many-Times Spared";
-    if ((s.trials ?? []).length >= 4) return "Breaker of Nightmares";
+    if ((s.trials ?? []).length >= 4) return Lexicon.text("Breaker of {{Trials}}");
     if (s.org && s.org.size >= 4) return "Founder";
-    if (s.rank === 0) return s.chapter === "aspirant" ? "Who Never Woke" : "the Sleeper";
+    if (s.rank === 0) return s.chapter === "aspirant" ? "Who Never Woke" : "Who Never Got Home";
     const top = STATS.filter(d => BY_STAT[d.id]).sort((x, y) => (s.stats[y.id] ?? 0) - (s.stats[x.id] ?? 0))[0];
     return BY_STAT[top?.id] ?? "the Remembered";
   }
 
   function asText(s) {
     const r = RANKS[s.rank];
-    const head = [`FATE LEGACY — A CHRONICLE`, `${r.name}, ${epithet(s)}`, ""];
+    const head = [`FATE LEGACY — A CHRONICLE`, `${r.name}. Remembered as: ${epithet(s)}`, ""];
     const lines = (s.chronicle ?? []).map(e => `Age ${String(e.y).padStart(5)}  ${e.t}`);
     return head.concat(lines).join("\n") + "\n";
   }
@@ -113,7 +113,7 @@
   Hooks.on("sheet", S => {
     const list = (S.chronicle ?? []).slice(-5);
     if (!list.length) return null;
-    return `<div class="sheet-section">Chronicle, lately</div>` + list.map(e =>
+    return `<div class="sheet-section">Lately</div>` + list.map(e =>
       `<div class="sheet-line"><span>Age ${e.y}</span><span>${esc(e.t)}</span></div>`).join("");
   });
 
@@ -125,7 +125,7 @@
     box.className = "chron";
     box.innerHTML = `<h3 class="section-title">The Chronicle</h3>
       <ol class="chron-list">${S.chronicle.map(e =>
-        `<li${/^(Conquered|Became|Founded|Bound|The Spell named)/.test(e.t) ? ' class="mark"' : ""}><b>${e.y}</b><span>${esc(e.t)}</span></li>`).join("")}</ol>
+        `<li${/^(Won|Conquered|Became|Founded|Bound|Given|The Spell named)/.test(e.t) ? ' class="mark"' : ""}><b>${e.y}</b><span>${esc(e.t)}</span></li>`).join("")}</ol>
       <div class="chron-actions">
         <button class="btn" type="button" data-act="copy">Copy as text</button>
         <button class="btn" type="button" data-act="save">Download .txt</button>

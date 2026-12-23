@@ -1,29 +1,23 @@
 /* =============================================================
-   MODULE — ASPECT ABILITIES
-   Canon gives an Aspect a ladder of Abilities: a Dormant Ability
-   from the First Nightmare, an Awakened one, an Ascended one from
-   the Second Nightmare ("Ascension grants a third Aspect Ability"),
-   and a Transformation at Transcendence (wiki: Aspect Ability,
-   Category:Master). Advanced abilities cost Soul Essence; canon
-   gives no per-ability numbers.
+   MODULE — ASPECT ABILITIES (shown as "Powers")
+   A Gift has up to four Powers: one per rank, from the First Ordeal to
+   the second body of a Paragon.
 
-   Here, each unlocked Ability is a button above the choices. Arming
-   one costs Essence when the next roll in that event is made, and
-   adds to that roll: its full bonus if the roll uses one of the
-   Aspect's own attributes, +1 otherwise. Personal trials (`dcSelf`)
-   measure you, Aspect included, so they only take +1. One Ability
-   per event. Names, bonuses and costs are ours; none copies a canon
-   character's Ability. See docs/content/aspect-abilities.md.
+   Each unlocked Power is a button above the choices. Arming one costs
+   Essence when the next roll in that event is made, and adds to that roll:
+   its full bonus if the roll uses one of the Gift's own attributes, +1
+   otherwise. Personal trials (`dcSelf`) measure you, Gift included, so they
+   only take +1. One Power per event. See docs/content/aspect-abilities.md.
    ============================================================= */
 (() => {
   const TIERS = [
-    { id:"dormant",   rank:0, label:"Dormant",        bonus:2, cost:1 },
-    { id:"awakened",  rank:1, label:"Awakened",       bonus:3, cost:1 },
-    { id:"ascended",  rank:2, label:"Ascended",       bonus:4, cost:2 },
-    { id:"transform", rank:3, label:"Transformation", bonus:6, cost:4 },
+    { id:"dormant",   rank:0, label:"{{R0}}",        bonus:2, cost:1 },
+    { id:"awakened",  rank:1, label:"{{R1}}",       bonus:3, cost:1 },
+    { id:"ascended",  rank:2, label:"{{R2}}",       bonus:4, cost:2 },
+    { id:"transform", rank:3, label:"Second body", bonus:6, cost:4 },
   ];
 
-  /* Four names per Aspect, one per tier. */
+  /* Four names per Gift, one per tier. */
   const NAMES = {
     shadow:  ["Out of the Light", "Second Silhouette", "Where The Light Isn't", "The Long Dusk"],
     ember:   ["Banked Coal", "Kindling Hand", "Wildfire Pulse", "Pyre-Shape"],
@@ -43,11 +37,10 @@
 
   const aspectOf = s => ASPECTS.find(a => a.id === s.aspect);
 
-  /* Canon: no Ability before the Flaw. Aspirants carry an Aspect "without the
-     Flaw or Aspect Ability". */
+  /* No Power before the Price. */
   function unlocked(s) {
     if (!s.aspect || !s.flaw) return [];
-    return TIERS.filter(t => s.rank >= t.rank).map((t, i) => ({ ...t, name: NAMES[s.aspect]?.[i] ?? `${t.label} Ability` }));
+    return TIERS.filter(t => s.rank >= t.rank).map((t, i) => ({ ...t, name: NAMES[s.aspect]?.[i] ?? Lexicon.text(`${t.label} {{power}}`) }));
   }
 
   function bonusFor(s, tier, c) {
@@ -87,7 +80,7 @@
     const own = Object.keys(aspectOf(S)?.stats ?? {}).map(id => Engine.statDef(id)?.short ?? id).join("/");
     const head = document.createElement("div");
     head.className = "ability-head";
-    head.textContent = `Aspect Abilities · full bonus on ${own} rolls`;
+    head.textContent = Lexicon.text(`{{Powers}} · full bonus on ${own} rolls`);
     bar.appendChild(head);
     for (const t of list) {
       const b = document.createElement("button");
@@ -95,7 +88,7 @@
       b.className = "ability" + (S.armed === t.id ? " armed" : "");
       const afford = (S.stats.essence ?? 0) >= t.cost;
       b.disabled = !afford;
-      b.innerHTML = `<span class="ability-name">${t.name}</span><span class="ability-meta">${t.label} · +${t.bonus} · ${t.cost} ESS</span>`;
+      b.innerHTML = `<span class="ability-name">${t.name}</span><span class="ability-meta">${Lexicon.text(t.label)} · +${t.bonus} · ${t.cost} ESS</span>`;
       b.onclick = () => {
         S.armed = S.armed === t.id ? null : t.id;
         for (const x of bar.querySelectorAll(".ability")) x.classList.remove("armed");
@@ -109,11 +102,11 @@
   Hooks.on("sheet", S => {
     const list = unlocked(S);
     if (!list.length) return null;
-    return `<div class="sheet-section">Aspect Abilities</div>` + list.map(t =>
-      `<div class="sheet-line"><span>${t.name}</span><span>${t.label} · +${t.bonus} on your Aspect's rolls (+1 otherwise) · ${t.cost} ESS</span></div>`).join("");
+    return Lexicon.text(`<div class="sheet-section">{{Powers}}</div>`) + list.map(t =>
+      Lexicon.text(`<div class="sheet-line"><span>${t.name}</span><span>${t.label} · +${t.bonus} on your {{gift}}'s attributes (+1 on others) · ${t.cost} ESS</span></div>`)).join("");
   });
 
-  Hooks.on("endTiles", S => S.abilityUses ? [["Aspect Abilities used", S.abilityUses]] : null);
+  Hooks.on("endTiles", S => S.abilityUses ? [[Lexicon.text("{{Powers}} used"), S.abilityUses]] : null);
 
   /* Styles live with the module; injected once the page exists. */
   Hooks.on("home", () => {

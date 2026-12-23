@@ -138,13 +138,13 @@ const Engine = (() => {
   function checkLifespan(s) {
     const span = lifespanYears(s);
     if (span != null && years(s) >= span) {
-      kill(s, `Your Soul Core could carry you no further. You died at ${years(s)}, ${rank(s).common} to the end — which almost nobody manages.`, "age");
+      kill(s, `Died of old age at ${years(s)}. Rank: ${rank(s).common}. Almost nobody manages that.`, "age");
     }
   }
 
   function kill(s, cause, kind) {
     if (s.dead) return;
-    s.dead = true; s.cause = cause; s.causeKind = kind || "unknown";
+    s.dead = true; s.cause = Lexicon.text(cause); s.causeKind = kind || "unknown";
     s.diedIn = s.chapter;
     Hooks.emit("death", s);
   }
@@ -228,7 +228,7 @@ const Engine = (() => {
       ev = nextEvent(s);
     }
     if (!ev) {
-      kill(s, `Nothing came for you. You lived to ${years(s)} in a world that had run out of use for you.`, "age");
+      kill(s, `Lived quietly to the age of ${years(s)}, and died in bed.`, "age");
       return null;
     }
     advance(s, ev.days ?? 0, ev.fixedTime);
@@ -355,7 +355,7 @@ const Engine = (() => {
                        typeof fx.death === "string" ? "killed" : fx.death.kind);
 
     if (s.stats.vitality < 1 && !s.dead) {
-      kill(s, `Your body gave out at ${years(s)}. The Core outlived it by a few seconds.`, "wounds");
+      kill(s, `Died of their wounds at ${years(s)}.`, "wounds");
     }
     return deltas;
   }
@@ -374,6 +374,7 @@ const Engine = (() => {
      mapped onto the nearest lineage that still exists. */
   const LINEAGE_RENAMED = { flame:"sun", salt_queen:"thin", long_sleeper:"thin", cartographer:"thin", unmade_smith:"thin" };
   function migrate(s) {
+    Lexicon.migrateRun(s);   // names from before the game had its own universe
     const to = LINEAGE_RENAMED[s.lineage];
     if (!to) return s;
     s.lineage = to;
@@ -397,7 +398,7 @@ const Engine = (() => {
   const ORG_KINDS = ["company", "order", "refuge"];
   const ORG_NAMES = [
     "the Lantern Company", "the Second Watch", "the Salt Road Company", "the Long Night Watch",
-    "the Hollow Bell", "the Grey Banner", "the Ninth Gate Company", "the Quiet Hand",
+    "the Cracked Bell", "the Grey Banner", "the Ninth Street Company", "the Quiet Hand",
     "the Ash Road", "the Unslept",
   ];
   function orgSize(s) { return s.org && !s.org.gone ? s.org.size : 0; }
@@ -728,7 +729,7 @@ const Engine = (() => {
         const shield = isCombat(c) ? strongestEcho(s) : null;
         if (!shield) {
           out.fatal = true;
-          out.text = c.check.fatalText ?? "It goes as badly as it can go.";
+          out.text = c.check.fatalText ?? "It goes as badly as it could.";
           kill(s, c.check.fatalCause ?? out.text, c.check.fatalKind ?? "killed");
           return out;
         }
@@ -739,10 +740,10 @@ const Engine = (() => {
         let fx = branch.effects;
         if (!out.ok && isCombat(c)) { const a = soaked(s, fx); fx = a.fx; out.soaked = a.soak; }
         out.text = branch.text ?? null;
-        if (out.echoLost) out.text = `${ECHOES[out.echoLost].name} steps into what was meant for you, and is unmade.` + (out.text ? `\n\n${out.text}` : "");
+        if (out.echoLost) out.text = `This should have killed you. ${ECHOES[out.echoLost].name} jumps in front of you and takes it instead. It doesn't get up.` + (out.text ? `\n\n${out.text}` : "");
         out.deltas.push(...applyEffects(s, fx));
       } else if (out.echoLost) {
-        out.text = `${ECHOES[out.echoLost].name} steps into what was meant for you, and is unmade.`;
+        out.text = `This should have killed you. ${ECHOES[out.echoLost].name} jumps in front of you and takes it instead. It doesn't get up.`;
       }
       /* The Echo goes after the ordinary failure has landed, so its own
          stat bonus is never what kills you (loseEcho keeps Vitality >= 1). */
