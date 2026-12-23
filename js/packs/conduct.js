@@ -41,6 +41,17 @@
   const HAND = { force: "went through the door before trying the handle", trick: "had a story ready for everybody", watch: "always saw it first, and said so quietly", iron: "wouldn't be moved, not even when it would have been sensible", none: "did it a different way every time" };
   Hooks.on("endTiles", s => s?.conduct && s.rank >= 1 ? [["What people said about you", `You ${HEART[heart(s.conduct) ?? "none"]}. You ${HAND[manner(s.conduct) ?? "none"]}.`, "wide"]] : null);
 
+  /* For the last page (js/modules/afterwards.js). */
+  const LAST = {
+    cold: "On the Wednesday there were a lot of folding chairs out, behind the baths. Nobody had much to say. Somebody had brought a photograph of you, and they passed it along the row, and it came back.",
+    warm: "The queue still went round the corner the next morning. Nobody had told them. They stood there until about noon, and then a man with a goat went to the front, and turned round, and said, \"Right. Who's got what?\"",
+    force: "They found that there wasn't a door in your house that shut properly. The carpenter did them all. He said that he'd never seen hinges so surprised.",
+    trick: "Four different towns said that you'd been born there. They'd all been told so by you.",
+    watch: "Somebody went round after you'd gone, and found chalk marks on half of the steps in the city. They'd wondered why nobody ever tripped.",
+    iron: "It took six of them to carry you. \"We did ask,\" said one of them, on the hill, and they had to put you down for a minute because they were laughing.",
+  };
+  Hooks.on("afterwards", s => s.rank >= 1 && s.conduct ? LAST[heart(s.conduct) ?? manner(s.conduct)] ?? null : null);
+
   const self = (stat, need, more) => ({ stat, dc: need, dcSelf: true, ...more });
   const seen = (id, flag, e) => ({ id, once: true, weight: 160, days: 14, ...e, requires: { chapter: ["awakened", "ascended", "transcendent"], flags: { all: [flag] } } });
 

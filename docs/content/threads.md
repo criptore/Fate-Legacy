@@ -16,7 +16,7 @@ daily life draws its own from the seed).
   from Champion to Luminary, so its text never says which rank you are.
 - `%since%` is the time since the last scene of the story, `%whole%` since the
   first one, in words. `%hatch%` introduces whoever keeps the binder now.
-- A last choice has an `end`: one line, shown on the Status page and on the end
-  screen.
+- A last choice has an `end`: one line, shown on the Status page and on the last
+  page (`afterwards.js`).
 - Adding a story: a list of scenes made with `scene(...)`, an entry in `ORDER`,
   `FIRST`, `TITLE` and `OPEN`.

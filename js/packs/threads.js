@@ -86,7 +86,8 @@
     second: "She came up out of the Well twenty minutes after you.",
   };
   Hooks.on("sheet", s => s?.thread?.step ? `<div class="sheet-section">Unfinished</div><div class="sheet-line"><span>${TITLE[s.thread.id]}</span><span>${Lexicon.text(s.thread.end ?? OPEN[s.thread.id])}</span></div>` : null);
-  Hooks.on("endTiles", s => s?.thread?.step ? [[TITLE[s.thread.id], Lexicon.text(s.thread.end ?? `${OPEN[s.thread.id]} You never found out how it ends.`), "wide"]] : null);
+  /* A finished story is told on the last page (js/modules/afterwards.js reads s.thread.end). */
+  Hooks.on("endTiles", s => s?.thread?.step && !s.thread.end ? [[TITLE[s.thread.id], Lexicon.text(`${OPEN[s.thread.id]} You never found out how it ends.`), "wide"]] : null);
 
   /* A personal check: need 4 is 70%, 5 is 60%, 6 is 50%. */
   const self = (stat, need, more) => ({ stat, dc: need, dcSelf: true, ...more });

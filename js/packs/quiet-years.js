@@ -80,6 +80,26 @@
   Hooks.on("text", (str, s) => fill(str, s));
   Hooks.on("death", s => { s.cause = fill(s.cause, s); });
 
+  /* What became of the people of this life (js/modules/afterwards.js): the
+     first line that is true. Past a hundred and fifty years they are long
+     dead, and it is what they left behind that is told. */
+  const AFTER = [
+    ["qy_kid_lead", "{kid} read out your name, at the depot, to the new ones. He told them about a bus, and a roof. He was sixty, and he did the voice that you'd done.", "At the depot they still give the youngest one the seat at the front of the bus. Nobody remembers why. There was a boy called {kid}, once, on a roof."],
+    ["qy_mate_saved", "{mate} came with her own chair, and sat outside your door until it was over. She wouldn't have it that you'd gone. \"Late,\" she said. \"They'll be late.\"", "There's a woman in the hills with {mate}'s nose, who can't pass a staircase without counting the steps. She thinks that it's just her."],
+    ["qy_mate_dead", "They put you next to {mate}. It took somebody a whole day in the basement to find out where she was.", "They put you next to {mate}. The stone was so worn that they had to do it by feel."],
+    ["qy_list", "{clerk} had kept the list. He wrote one more line on it, and the time, and he put the phone down very gently, as if you might still be on the other end.", "There's a list on the wall of the control room, behind glass. The last line's a different colour. New clerks are told to read all of it, on their first night, before they touch the phone."],
+    ["qy_merrow_ally", "Inspector Merrow stamped your licence. She stamped it *returned*. It ought to have been *lapsed*, and she looked at that for some time, and left it.", "The licensing board has got one file that it won't throw away. There's a letter in the front of it, in a plastic sleeve, about a man who whistled."],
+    ["qy_cook", "Bettany Rusk had known since the Tuesday. She'd made too much of everything, and she'd set the table for all of them.", "They still teach it at Bettany Rusk's school, in a kitchen, with the lights off: how to listen for a kettle before it knows that it's a kettle. There's an empty hook by the door, for your coat."],
+    ["qy_home_sink", "{home} washed your cup, and dried it, and put it at the back of the cupboard, where nobody would use it by mistake.", "There's a cup in a museum, in a case with a lot of better things. The card says *domestic, use unknown*. It was {home}'s."],
+    ["qy_home_truth", "{home} let the phone ring for a week. She'd told you to ring her after, every time, whatever hour it was. She wanted to be sure.", null],
+  ];
+  Hooks.on("afterwards", s => {
+    if (s.rank < 1) return null;
+    const late = s.ageDays / 365 > 150;
+    const row = AFTER.find(r => s.flags.includes(r[0]) && r[late ? 2 : 1]);
+    return row ? row[late ? 2 : 1] : null;
+  });
+
   /* A personal check: the odds depend on the moment, not on how large the
      attribute has grown. need 4 is 70%, 5 is 60%, 6 is 50%. */
   const self = (stat, need) => ({ stat, dc: need, dcSelf: true });
