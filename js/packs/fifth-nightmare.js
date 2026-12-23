@@ -79,15 +79,6 @@ Pack.add({
   ],
 
   patch() {
-    /* The offer stays where it is, in sv_fifth. Only its first choice is
-       rewired from a single roll to the real Ordeal. */
-    const offer = Pack.byId("sv_fifth");
-    if (offer) offer.choices[0] = {
-      label: "Go down into the {{well}}.",
-      hint: "Two tests, one alone and one together. Nobody has ever survived.",
-      effects: { nightmare: "fifth" },
-      text: "{{Archon3}} comes to watch you go. Neither of you says anything. There's nothing anyone could tell you.",
-    };
     /* Came out of both trials whole: the rarest thing in the game. */
     Hooks.on("choose", (s, ev) => {
       if (ev.id === "fv_resolve" && !s.flags.includes("fifth_changed") && !s.flags.includes("still_yourself"))

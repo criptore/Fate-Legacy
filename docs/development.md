@@ -20,6 +20,7 @@ css/tokens.css      fonts, colour tokens, per-rank colours, day mode
 fonts/              self-hosted woff2 fonts and their OFL licences
 css/main.css        everything else
 js/hooks.js         Hooks (feature hook points) and Pack (content registry); loaded first
+js/lexicon.js       every name of the world, as tokens (see lexicon.md)
 js/data.js          core content: ranks, origins, aspects, flaws, catalogues, events
 js/packs/*.js       content packs: one scenario / region / event batch per file
 js/modules/*.js     features built on Hooks: one per file
@@ -34,8 +35,8 @@ tools/sim.js        balance harness (see balance.md)
 ```
 
 `data.js` is the only file a writer needs to touch. Before writing anything
-that touches Rank, Class, Aspect or Lineage, check it against
-[canon.md](canon.md).
+new, read [universe.md](universe.md), and use the tokens of
+[lexicon.md](lexicon.md) for every name of the world.
 
 **Asset versions:** `index.html`'s `?v=` strings must match `sw.js`'s
 `CACHE` version. Bump both whenever a CSS or JS file changes, or returning
@@ -63,7 +64,7 @@ Every colour is a token in `css/tokens.css`; small red text on black uses
 Motifs, all pure CSS: the starry sky (body background), the ring vortex
 (`.vortex`, around the age: its lit part is the lifespan left, `--life`),
 the eclipse (`.scene-visual`, `.eclipse-disc`), the fingerprint swirl
-(inside a Nightmare and on the end screen), arched frames and the thick
+(inside an Ordeal and on the end screen), arched frames and the thick
 double border (`.framed`). `.scene-visual` is a placeholder for the
 scene's own picture: keep it free of generated art.
 
@@ -79,8 +80,8 @@ Phones get a header (age vortex + VIT/WIL/PER/ESS rings) and a tab bar
 (Story, Status, Guide, Abandon). From 1180px wide the same entries move to
 a sidebar with the last two chronicle lines, the scene and the cards sit
 side by side, and Status opens as a full page (`.fiche`) beside the
-sidebar. Inside a Nightmare (`body.in-trial`, from `s.currentTrial`) the
-page gets a red frame and the Nightmare's name in a bar.
+sidebar. Inside an Ordeal (`body.in-trial`, from `s.currentTrial`) the
+page gets a red frame and the Ordeal's name in a bar.
 
 Day mode is an opt-in toggle (`#theme-toggle` outside a life, a button on
 the Status page during one), persisted to `localStorage["fatelegacy.theme"]`
@@ -93,9 +94,9 @@ Display preferences live outside the save: `fatelegacy.theme`,
 (choice hints, off by default).
 
 End-screen achievements are read from `S.trials`, populated only by
-`conquered:true` on a Nightmare's resolution node (`fn_resolve`, `sn_resolve`,
+`conquered:true` on an Ordeal's resolution node (`fn_resolve`, `sn_resolve`,
 `tn_resolve`, and the Fourth's success branch), never at entry. A run that
-dies inside a Nightmare must not be credited with conquering it;
+dies inside an Ordeal must not be credited with conquering it;
 `s.currentTrial` holds the attempt until (if) it resolves.
 
 ## Adding content
@@ -109,7 +110,7 @@ registered with `Pack.add` or `Hooks.on`, and loaded through its own slot in
 {
   id:"unique_id",
   chapter:"awakened",          // which act; scripted nodes omit this
-  weight:20, once:true, cooldown:60,   // cooldown in Sleeper-scale days
+  weight:20, once:true, cooldown:60,   // cooldown in days, at the scale of the lowest rank
   days:30, fixedTime:true,     // time cost; fixedTime ignores rank scaling
   scripted:true,               // reachable only via another event's goto
   requires:{ stats:{ willpower:{min:12} }, flags:{ none:["shirked"] },
@@ -149,19 +150,18 @@ registered with `Pack.add` or `Hooks.on`, and loaded through its own slot in
 
 **Dangerous checks.** A check with `fatal` whose `fatalKind` is `gate`,
 `nightmare`, `dream_realm`, `war`, `chain` or `murdered`, and which is not `dcSelf`, is a
-fight: Weapon Memories add +1 each (cap 2), a bound Echo adds a d4, Armor and
-Garment Memories take 2 Vitality each (cap 4) off the failure branch, and a
-fatal miss destroys the strongest Echo instead of the player (never leaving
+fight: Weapon Relics add +1 each (cap 2), a bound Thrall adds a d4, Armor and
+Garment Relics take 2 Vitality each (cap 4) off the failure branch, and a
+fatal miss destroys the strongest Thrall instead of the player (never leaving
 you below 1 Vitality). The numbers live in `Engine.AID`, which the UI reads. See
 `checkAid` in `engine.js`; `tools/sim.js` prices all of it.
 
-**A Nightmare ends in conquest or death.** No choice inside a Second+
-Nightmare may send the player back out un-ascended. A failed decisive check
+**An Ordeal ends in victory or death.** No choice inside a Second or later
+Ordeal may send the player back out un-ascended. A failed decisive check
 is a `death`, or a `goto` to a last attempt (see `qn1_2`).
 
 `kill.rank` is an index into the same 0-6 ladder the player is on, which for
-a Nightmare Creature reads Dormant 0, Awakened 1, Fallen 2, Corrupted 3,
-Great 4, Cursed 5, Unholy 6.
+a monster means the First Dark (0) to the Seventh Dark (6).
 
 Choice hints that start with a stat name ("Willpower. Years of it.") have the
 name stripped in-game unless the player turns Stat hints on, so keep the
@@ -169,9 +169,9 @@ flavour after the full stop meaningful on its own.
 
 **Say how long it took, and make it take that long.** `days` is multiplied
 by the rank's `timeScale`, so "Two hundred and ten years, alone" on a 300-day
-Master event used to age the character 28 years. If an outcome names a span
+Champion event used to age the character 28 years. If an outcome names a span
 the character lives through, give it a matching `years:` (issue #46). Time
-inside a Nightmare and figures of speech ("you will be doing the arithmetic
+inside an Ordeal and figures of speech ("you will be doing the arithmetic
 on that for a century") are exempt.
 
 **`once` on an offer is a trap.** If an event offers a "not yet" choice, it
@@ -213,7 +213,7 @@ in-game. Most were added after the thing they check actually happened:
    the Soul Rank ladder, and anything in a catalogue that no choice ever
    awards is reported as dead content.
 
-Adding a new Nightmare or solstice region: write the nodes as `scripted:true`
+Adding a new Ordeal or region of the Underday: write the nodes as `scripted:true`
 events, then register the entry point in `NIGHTMARES` or `SOLSTICE`.
 
 ## Semantic audit (optional, authoring only)
@@ -221,7 +221,7 @@ events, then register the entry point in `NIGHTMARES` or `SOLSTICE`.
 `tools/audit.js` asks a small judgment model ([TypeSafe](https://docs.typesafe.ai)
 Jev) whether a choice's *text* agrees with its *mechanics*: does the action
 really lean on the stat its check declares, do the success/failure texts read
-the right way round, and does a choice that grants a Flaw-affinity flag fit
-that Flaw's theme. It is advisory (exit 0 unless `--strict`) and reads a key
+the right way round, and does a choice that grants a Price-affinity flag fit
+that Price's theme. It is advisory (exit 0 unless `--strict`) and reads a key
 from `TYPESAFE_API_KEY` or a git-ignored `.env`. The game itself never calls
 it: the site stays static and needs no key.

@@ -1632,11 +1632,7 @@ const EVENTS = [
   text:"Nobody has ever come back from a Fifth {{trial}}.\n\nWhat little you know comes from the ruins of older worlds, ones that had their own marked people before ours did. There are two parts. The first is about you, and you face it alone. In the second you're together with everybody else who got that far. If you fail either one, you die.\n\nIf you win both, you become a kind of sun. The ruins have a warning about that, too. One of those worlds was burned to the ground by its own suns, because they forgot they used to be people.",
   choices:[
     { label:"Go down into the {{well}}.", hint:"Two tests, one alone and one together. Nobody has ever survived.",
-      check:{ stat:"willpower", dc:10, dcSelf:true, fatal:2, fatalKind:"nightmare",
-        fatalText:"The personal trial goes first. It always does.",
-        fatalCause:"Unmade in the Fifth Nightmare. Nobody of this cycle had tried it before you." },
-      success:{ text:"You conquer both trials and the Spell facilitates Apotheosis in record-breaking time, and the transformation is not something you get to steer.\n\nSomething comes out of it. It has your history and your Aspect and the shape of your intentions.\n\nWhether it is you is a question the Spell was never designed to answer, and there is nobody left alive who knew you well enough to check.", effects:{ rank:1, chapter:"sacred", stats:{ essence:20, renown:30, tether:-8 }, flags:{ add:["apotheosis"] } } },
-      failure:{ effects:{ death:{ kind:"nightmare", text:"You survived the personal trial of the Fifth Nightmare and failed the collective one. A Nightmare ends in conquest or death." } } },
+      effects:{ nightmare:"fifth" },
       text:"{{Archon3}} comes to watch you go. Neither of you says anything. There's nothing anyone could tell you." },
     { label:"Don't go. People need you here.",
       effects:{ stats:{ willpower:6, renown:10 }, flags:{ add:["declined_fifth"] } },
@@ -1646,7 +1642,7 @@ const EVENTS = [
 {
   id:"sc_after", chapter:"sacred", weight:30, cooldown:20, days:400,
   title:"Bigger Than You Were",
-  text:"Becoming {{a r5}} isn't like the other ranks. Before, you were a very strong person. Now, when you walk into a room, the plants turn towards you.\n\nYou could live for forty thousand years. Two {{trials}} are left, the Sixth and the Seventh, and nobody knows anything about either of them.",
+  text:"Becoming {{a r5}} isn't like the other ranks. Before, you were a very strong person. Now, when you walk into a room, the plants turn towards you.\n\nYou could live for forty thousand years. There's one {{trial}} left, the Sixth, and nobody knows anything about it.",
   choices:[
     { label:"Start looking for the Sixth.", effects:{ stats:{ essence:20, willpower:10 }, flags:{ add:["seeking_sixth"] } },
       text:"You ask everyone who might know. Then you ask the things that aren't people." },

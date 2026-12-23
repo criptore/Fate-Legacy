@@ -1,8 +1,8 @@
 /* =============================================================
    MODULE — THE CHRONICLE
    Every life writes its own history as it goes: the day you were
-   born, the Nightmares you entered and the ones you conquered, the
-   Memories and Echoes that came to you, the times you lived by a
+   born, the Ordeals you entered and the ones you won, the
+   Relics and Thralls that came to you, the times you lived by a
    hair, and how it ended. The end screen shows it as a timeline and
    lets you copy or download it as plain text, to keep or to share.
 
@@ -38,8 +38,8 @@
 
   function diff(s, out, ev) {
     const a = s._chron ?? snap(s), b = snap(s);
-    /* The Aspect is rolled at birth but only revealed with the Flaw, after
-       the First Nightmare, so that is when the chronicle names it. */
+    /* The Gift is rolled at birth but only revealed with the Price, after
+       the First Ordeal, so that is when the chronicle names it. */
     if (b.flaw && !a.flaw) {
       const asp = ASPECTS.find(x => x.id === s.aspect);
       write(s, `Given a {{gift}}, ${asp?.name ?? "unknown"}, and a {{price}}, ${FLAWS.find(f => f.id === b.flaw)?.name ?? b.flaw}.`);

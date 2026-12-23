@@ -3,10 +3,9 @@
 Notes for anyone reading or contributing to the code. The player-facing
 overview is the [main README](../README.md).
 
-- **[canon.md](canon.md)**: every design choice that claims to come from the
-  novel, with its source and whether it has been verified, plus everything
-  that is invented. Check it before writing content that touches Rank, Class,
-  Aspect or Lineage.
+- **[universe.md](universe.md)**: the world, its rules, and how scenes are
+  written. Read it before writing anything.
+- **[lexicon.md](lexicon.md)**: how names work, and how to rename something.
 - **[balance.md](balance.md)**: the two design rules, simulation results,
   and how to read them.
 - **[development.md](development.md)**: running locally, file layout, the HUD,
