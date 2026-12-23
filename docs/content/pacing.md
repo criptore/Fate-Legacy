@@ -18,8 +18,8 @@ What comes next, in order:
 
 Between lives (`localStorage["fatelegacy.recent"]`): the Ordeals and
 Black Noon regions of recent lives wait until the others have been dealt, scenes
-of the last two lives weigh a tenth (unless they follow a flag). Up to Warden,
-a scene this player has never read goes before one they have. From Champion on,
+of the last two lives weigh a tenth (unless they follow a flag). While Kindled,
+a scene this player has never read goes before one they have. From Warden on,
 a scene read in the last three lives is not dealt at all, and neither is an
 answer that was queued (the `stale` hook). A rank with nothing left goes to its
 Well, so a second long life is shorter instead of being the first one again.

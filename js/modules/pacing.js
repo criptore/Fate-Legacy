@@ -10,9 +10,9 @@
    asks for, at the price of the years that takes.
 
    WHAT YOU SAW LAST TIME. The Ordeals and Black Noon regions of
-   recent lives are not dealt again until the others have been. Up to
-   Warden, a scene you have not read goes before one you have. From
-   Champion on, a scene read in the last three lives is not dealt at all,
+   recent lives are not dealt again until the others have been. While
+   Kindled, a scene you have not read goes before one you have. From
+   Warden on, a scene read in the last three lives is not dealt at all,
    nor what follows from it: a second long life is shorter instead of
    being the first one again. Kept
    in localStorage "fatelegacy.recent", outside any save. Seeded
@@ -141,7 +141,7 @@
     }
     keep();
   });
-  const LIVES = 3, FROM_RANK = 2;
+  const LIVES = 3, FROM_RANK = 1;
   Hooks.on("stale", (s, ev) => {
     if (s.seed != null || s.rank < FROM_RANK) return false;
     const ago = memory.life - (memory.events[ev.id] ?? -99);
