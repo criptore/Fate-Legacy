@@ -2,23 +2,26 @@
    MODULE — LOCKS
    A greyed-out choice says what would have opened it. Nothing is
    written by hand: the module looks for the choices that leave the
-   flag it asks for, and quotes the first one. A new pack's locked
+   flag it asks for, and quotes the plainest one. A new pack's locked
    choices explain themselves without any extra work.
    ============================================================= */
 (() => {
-  let keys = null;    // flag -> { label, won }
+  let keys = null;    // flag -> { label, how }
+  const HOW = ["had chosen to", "had managed to", "had tried, and failed, to"];
   function findKeys() {
     keys = {};
-    const put = (fx, c, won) => { for (const f of fx?.flags?.add ?? []) keys[f] ??= { label: c.label, won }; };
+    /* A flag can be reached from several places. One you simply choose is the
+       plainest way to say it; a failed roll is the last resort, and says so. */
+    const put = (fx, c, how) => { for (const f of fx?.flags?.add ?? []) if (!keys[f] || HOW.indexOf(how) < HOW.indexOf(keys[f].how)) keys[f] = { label: c.label, how }; };
     for (const ev of EVENTS) for (const c of ev.choices ?? []) {
-      put(c.effects, c, false); put(c.success?.effects, c, true); put(c.failure?.effects, c, false);
+      put(c.effects, c, HOW[0]); put(c.success?.effects, c, HOW[1]); put(c.failure?.effects, c, HOW[2]);
     }
   }
   const bare = t => t.replace(/[.…]+$/, "");
   function flagNote(flag) {
     if (flag === "clan" || flag === "sworn_house") return "Only for someone a clan raised";
     const k = keys[flag];
-    return k ? `Only if you ${k.won ? "had managed to" : "had chosen to"}: “${bare(k.label)}”` : null;
+    return k ? `Only if you ${k.how}: “${bare(k.label)}”` : null;
   }
   Hooks.on("lockNote", (s, c) => {
     if (!keys) findKeys();

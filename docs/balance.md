@@ -26,25 +26,25 @@ policies, because they answer three different questions:
   rank ceiling; `skilled` is not, because optimal survival means not climbing.
 
 ```
-random, 5000 lives
-   furthest: Sleeper 30.5%  Awakened 52.2%  Master 13.2%  Saint 3.5%  Sovereign 0.3%  Spirit 0.0%
-   cause:    nightmare 48.5%  age 28.6%  gate 10.1%  dream_realm 5.1%
+random, 4000 lives
+   furthest: Sleeper 29.7%  Awakened 52.5%  Master 13.9%  Saint 3.2%  Sovereign 0.5%
+   cause:    nightmare 48.7%  age 28.5%  gate 10.4%  dream_realm 4.7%
 
 random, outskirts, 4000 lives
-   furthest: Sleeper 28.4%  Awakened 56.8%  Master 11.9%  Saint 2.4%  Sovereign 0.3%  Spirit 0.0%
-   cause:    nightmare 38.9%  age 23.7%  gate 14.5%  wounds 12.9%
+   furthest: Sleeper 28.4%  Awakened 57.7%  Master 11.5%  Saint 1.8%  Sovereign 0.4%
+   cause:    nightmare 39.7%  age 22.4%  gate 14.9%  wounds 13.6%
 
-skilled, 3000 lives
-   furthest: Sleeper 4.2%  Awakened 27.1%  Master 44.2%  Saint 14.8%  Sovereign 7.2%  Spirit 1.4%  Divine 0.8%
-   cause:    nightmare 70.0%  wounds 8.7%  gate 7.9%  age 4.7%
+skilled, 2000 lives
+   furthest: Sleeper 3.8%  Awakened 28.3%  Master 45.0%  Saint 15.1%  Sovereign 6.0%  Spirit 1.2%  Divine 0.4%
+   cause:    nightmare 70.0%  gate 8.6%  wounds 7.7%  age 5.0%
 
-climber, 3000 lives
-   furthest: Sleeper 4.2%  Awakened 27.9%  Master 44.0%  Saint 14.9%  Sovereign 7.3%  Spirit 1.1%  Divine 0.3%
-   cause:    nightmare 70.0%  gate 8.2%  wounds 8.2%  age 4.9%
+climber, 2000 lives
+   furthest: Sleeper 3.8%  Awakened 29.1%  Master 43.7%  Saint 15.0%  Sovereign 6.9%  Spirit 0.8%  Divine 0.5%
+   cause:    nightmare 71.3%  wounds 8.2%  gate 8.1%  age 4.2%
 
 climber, using tools, 1200 lives
-   furthest: Sleeper 3.5%  Awakened 11.5%  Master 34.5%  Saint 16.3%  Sovereign 15.0%  Spirit 7.0%  Divine 11.9%
-   cause:    nightmare 68.0%  wounds 8.2%  gate 4.4%
+   furthest: Sleeper 2.3%  Awakened 18.0%  Master 37.5%  Saint 16.7%  Sovereign 13.7%  Spirit 5.0%  Divine 6.5%
+   cause:    nightmare 73.9%  wounds 8.7%  age 4.3%
 ```
 
 (v0.7.0, Citadel origin unless said.) `climber+tools` also arms Abilities,
@@ -64,6 +64,10 @@ What moved since v0.6, and why:
   best on average, whatever you had done. It is about 30% on average now, and around
   40% for whoever won the rolls before it and found something out (`RANGE` in
   `js/modules/groundwork.js`).
+- **No last roll is a formality.** The die itself has to show 4 to 6 from the
+  Second Nightmare on, whatever you bring (`LEAST`), and the two strongest tools
+  work once in each. A player who uses everything reached Divine in 12% of lives
+  before that, and in 6.5% now.
 - **Saint is still rare**, and playing well with what you carry is what gets
   you there.
 

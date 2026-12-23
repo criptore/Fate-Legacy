@@ -71,7 +71,7 @@
       meta(ev) {
         const g = ev.choices.filter(c => c.check && Engine.choiceAvailable(s, c)).map(c => gain(s, t, c));
         const lo = Math.min(...g), hi = Math.max(...g);
-        return `${t.label} · ${lo === hi ? `+${lo}` : `+${lo} to +${hi}`} here · ${t.cost} ESS`;
+        return `${t.label} · ${lo === hi ? `+${lo}` : `+${lo} to +${hi}`} here · ${t.cost} Essence`;
       },
       fits: () => true,
       rule(c) {
@@ -90,7 +90,7 @@
     const list = unlocked(S);
     if (!list.length) return null;
     return `<div class="sheet-section">Aspect Abilities</div>` + list.map(t =>
-      `<div class="sheet-line"><span>${t.name}</span><span>${t.label} · +${t.bonus} on your Aspect's rolls, +${t.trial} in a personal trial, +1 on anything else · ${t.cost} ESS</span></div>`).join("");
+      `<div class="sheet-line"><span>${t.name}</span><span>${t.label} · +${t.bonus} on your Aspect's rolls, +${t.trial} in a personal trial, +1 on anything else · ${t.cost} Essence</span></div>`).join("");
   });
 
   Hooks.on("endTiles", S => S.abilityUses ? [["Aspect Abilities used", S.abilityUses]] : null);

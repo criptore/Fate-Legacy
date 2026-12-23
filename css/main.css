@@ -510,6 +510,12 @@ textarea.field{resize:vertical}
   .fiche-col{gap:18px}
   #sheet .sheet-actions{max-width:620px}
 }
+@media (min-width:1180px) and (max-width:1440px){
+  /* A narrow desktop: the cards need the width more than the scene does. */
+  .play-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px}
+  .cards{gap:10px}
+  .cards .tarot{padding-left:10px;padding-right:10px}
+}
 @media (min-width:1180px) and (max-width:1320px){
   .fiche{grid-template-columns:260px minmax(0,1fr) minmax(0,1fr)}
   .fiche-visual{height:320px}

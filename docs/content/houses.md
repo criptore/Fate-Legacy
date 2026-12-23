@@ -6,5 +6,7 @@ known for its blades (Vitality), its books (Cunning) or its table (Willpower):
 
 If it is still standing when you die, the new-life screen has one more Origin:
 that house. You are born with its name, with the Memory the last founder left
-in the vault, and you can take its seat. The Origin is rebuilt from the latest
+in the vault, and you can take its seat. That life opens in front of the
+founder's portrait (`he_first`), with what is really on record about them: name,
+Byname, rank, age and how it ended. The Origin is rebuilt from the latest
 entry with a house in the Hall of Past Lives. The life of the day never uses it.

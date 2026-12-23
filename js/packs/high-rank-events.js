@@ -156,7 +156,11 @@ Pack.add({
     /* "Within their Domains, they are practically invincible": +1 per
        Citadel on a dangerous check, from Supreme up. */
     Hooks.on("checkMods", (s, c) =>
-      s.rank >= 4 && s.domain > 0 && Engine.isCombat(c) ? { label:"Domain", value:s.domain } : null);
+      s.rank >= 4 && s.domain > 0 && Engine.isCombat(c) ? { label:"You are standing in your own Domain", value:s.domain } : null);
+    /* What you have built is not offered again, and a choice marked `only` is
+       hidden, not greyed out, until its flag is there. */
+    Hooks.on("hideChoice", (s, c) => (!!c.effects?.flags?.add?.includes("built_refuge") && s.flags.includes("built_refuge"))
+      || (!!c.only && !s.flags.includes(c.only)));
     Hooks.on("sheet", S => S.domain ? `<div class="sheet-section">Domain</div><div class="sheet-line"><span>Citadels</span><span>${S.domain} · +${S.domain} on dangerous checks</span></div>` : null);
     Hooks.on("endTiles", S => S.domain ? [["Domain", `${S.domain} Citadel${S.domain > 1 ? "s" : ""}`]] : null);
   },

@@ -68,7 +68,7 @@
     const b = s.byname;
     if (!b || c.check.stat !== b.stat) return null;
     if (b.secret) return c.check.dcSelf ? { label: "The name you keep", value: 2 } : null;
-    return { label: b.name, value: 1 };
+    return { label: b.name, say: `They know you here as ${b.name}`, value: 1 };
   });
   Hooks.on("sheet", s => s.byname ? `<div class="sheet-line"><span>Byname</span><span>${s.byname.name}${s.byname.secret ? ", which nobody else knows" : ""}</span></div>` : null);
   Hooks.on("endTiles", s => s.byname ? [["Byname", s.byname.name + (s.byname.secret ? " (never told)" : "")]] : null);

@@ -100,8 +100,8 @@ const Engine = (() => {
 
   /* ---------- lifespan ---------- */
   function lifespanYears(s) {
-    const r = rank(s);
-    return r.lifespan;                 // null = no natural limit
+    const span = rank(s).lifespan;     // null = no natural limit
+    return span == null ? null : Math.round(Hooks.reduce("lifespan", span, s));
   }
 
   function lifeRemaining(s) {
@@ -737,6 +737,7 @@ const Engine = (() => {
     return [...(s.echoes ?? [])].sort((a, b) => (ECHOES[b].bound ?? 0) - (ECHOES[a].bound ?? 0))[0];
   }
 
+  const goodbye = (s, id) => Hooks.reduce("echoGoodbye", `${ECHOES[id].name} steps into what was meant for you, and is unmade.`, s, id);
   function loseEcho(s, id, deltas) {
     s.echoes = s.echoes.filter(e => e !== id);
     const neg = Object.fromEntries(Object.entries(ECHOES[id].stats ?? {}).map(([k, v]) => [k, -v]));
@@ -745,6 +746,7 @@ const Engine = (() => {
        not be what kills you a moment later. */
     if (s.stats.vitality < 1) s.stats.vitality = 1;
     s.echoesLost = (s.echoesLost ?? 0) + 1;
+    Hooks.emit("echoLost", s, id);
   }
 
   /* A branch's Vitality loss, after armor and whatever else absorbs it.
@@ -814,7 +816,12 @@ const Engine = (() => {
 
        label      shown on the roll line with its value
        value      added to the roll
-       show       true, or a text: listed on the choice card beforehand
+       say        the same as a sentence the player can act on ("You rolled
+                  Cunning last time too"): used instead of the label on the
+                  cards and under the die
+       show       true, or a text: listed on the choice card beforehand.
+                  On a roll that can kill, everything with a value is listed
+       noted      the card already says it another way (cardNote)
        adv, dis   roll two dice, keep the best / the worst
        natWin     a die at or above this always succeeds
        reroll     one failed roll is thrown again
@@ -837,9 +844,12 @@ const Engine = (() => {
     const aid = proxy ? { weapon: 0, echoDie: 0 } : checkAid(s, c);
     if (rules.some(r => r.noEcho)) aid.echoDie = 0;
     const stat = proxy ? proxy.power : statOf(s, c);
-    const mods = own.filter(r => r.value).map(r => ({ label: r.label, value: r.value }));
+    const mods = own.filter(r => r.value).map(r => ({ label: r.say ?? r.label, value: r.value }));
     const adv = own.some(r => r.adv), dis = own.some(r => r.dis);
-    return { proxy, own, aid, stat, mods,
+    /* The least the die itself must show, whatever is added to it: the last
+       roll of a deep Nightmare (js/modules/groundwork.js). 0 = no such floor. */
+    const least = Hooks.reduce("least", 0, s, c);
+    return { proxy, own, aid, stat, mods, least,
       two: adv !== dis, best: adv && !dis,
       natWin: Math.min(11, ...own.filter(r => r.natWin).map(r => r.natWin)),
       reroll: own.find(r => r.reroll) ?? null,
@@ -855,6 +865,9 @@ const Engine = (() => {
       noWayOut: !!c.check && !!c.failure?.effects?.death };
   }
 
+  /* By how much a die passes (0 or more) or misses. */
+  const marginFor = (r, d, echoRoll) => Math.min(d + r.base + echoRoll, r.least ? d - r.least : Infinity);
+
   /* The chance, 0 to 1, that a check succeeds (win) or kills (die), before
      anything is rolled. Exact: it counts every face. */
   function forecast(s, c) {
@@ -866,7 +879,7 @@ const Engine = (() => {
     for (let d = 1; d <= 10; d++) {
       const p = !r.two ? 0.1 : r.best ? (2 * d - 1) / 100 : (21 - 2 * d) / 100;
       for (let e = 1; e <= faces; e++) {
-        const m = d + r.base + (r.aid.echoDie ? e : 0);
+        const m = marginFor(r, d, r.aid.echoDie ? e : 0);
         if (d > 1 && (m >= 0 || d >= r.natWin)) win += p / faces;
         else if (r.fatal != null && m + r.slack <= -r.fatal && !guarded) die += p / faces;
       }
@@ -875,7 +888,7 @@ const Engine = (() => {
     if (r.reroll) { die *= 1 - win; win += (1 - win) * win; }
     /* From how many points short a miss kills; null if it cannot. */
     const from = r.noWayOut ? 1 : r.fatal == null || guarded ? null : Math.max(1, r.fatal + r.slack);
-    return { win, die, from };
+    return { win, die, from, floored: r.least > 0 && r.base + faces > -r.least ? r.least : 0 };
   }
   const odds = (s, c) => forecast(s, c)?.win ?? null;
 
@@ -903,7 +916,7 @@ const Engine = (() => {
     return Rng.using(seedAt(s, "throw"), () => {
       const r = setup(s, c, rulesFor(s, c, true));
       const t = throwDie(r), echoRoll = r.aid.echoDie ? roll(r.aid.echoDie) : 0;
-      const total = t.die + r.base + echoRoll;
+      const total = marginFor(r, t.die, echoRoll);
       return s.thrown = { index, at: s.eventCount, ...t, echoRoll, margin: total,
         ok: t.die > 1 && (total >= 0 || t.die >= r.natWin), rerolls: !!r.reroll,
         kills: r.noWayOut || r.fatal != null && total + r.slack <= -r.fatal && !(t.die > 1 && t.die >= r.natWin) };
@@ -946,7 +959,7 @@ const Engine = (() => {
          challenger, so being strong is not the same thing as being safe. */
       const dc = r.proxy ? dutyOf(s, c) : dcOf(s, c);
       let t = { dice: first.dice, die: first.die };
-      const marginOf = d => d + r.base + echoRoll;
+      const marginOf = d => marginFor(r, d, echoRoll);
       const passes = d => d > 1 && (marginOf(d) >= 0 || d >= r.natWin);   // a 1 always fails
       if (!passes(t.die) && r.reroll) {
         out.notes.push(`${r.reroll.label}: a ${t.die}, taken back and thrown again.`);
@@ -957,6 +970,7 @@ const Engine = (() => {
       out.rollInfo = { die: t.die, dice: t.dice, stat: r.stat, dc, statId: c.check.stat, margin,
                        weapon: r.aid.weapon, echoDie: r.aid.echoDie, echoRoll, mods: r.mods,
                        proxy: r.proxy?.name ?? null };
+      if (r.least && !out.ok && t.die + r.base + echoRoll >= 0 && t.die > 1) out.notes.push(`Strength was not the question. In here the die itself has to show ${r.least}.`);
       if (!out.ok && margin >= 0) out.notes.push("A 1 always fails.");
       if (out.ok && margin < 0) out.notes.push(`${rules.find(x => x.natWin === r.natWin).label}: a ${t.die} is enough.`);
       out.rules = rules;
@@ -984,10 +998,10 @@ const Engine = (() => {
         else if (!out.ok && isCombat(c)) { const a = soaked(s, fx, r.soak); fx = a.fx; out.soaked = a.soak; }
         else if (r.soak) fx = soaked(s, fx, r.soak, true).fx;
         out.text = branch.text ?? null;
-        if (out.echoLost) out.text = `${ECHOES[out.echoLost].name} steps into what was meant for you, and is unmade.` + (out.text ? `\n\n${out.text}` : "");
+        if (out.echoLost) out.text = goodbye(s, out.echoLost) + (out.text ? `\n\n${out.text}` : "");
         apply(fx, out.ok);
       } else if (out.echoLost) {
-        out.text = `${ECHOES[out.echoLost].name} steps into what was meant for you, and is unmade.`;
+        out.text = goodbye(s, out.echoLost);
       }
       for (const x of rules) x.spent?.(s, out);
       /* The Echo goes after the ordinary failure has landed, so its own

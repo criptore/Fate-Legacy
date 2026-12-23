@@ -62,7 +62,7 @@
      can read like a skill rather than a curse. */
   function statBlock(stats) {
     return Object.entries(stats ?? {}).map(([id, v]) =>
-      `${v > 0 ? "+" : "−"}${Math.abs(v)} ${Engine.statDef(id)?.short ?? id}`).join(", ");
+      `${v > 0 ? "+" : "−"}${Math.abs(v)} ${Engine.statDef(id)?.name ?? id}`).join(", ");
   }
   function flawCost(f) { const b = statBlock(f.stats); return b ? `Cost: ${b}` : ""; }
   /* Shown only once the Flaw exists: that is when the Aspect's stats apply. */
@@ -108,7 +108,7 @@
   }
   function echoEffect(id) {
     const e = ECHOES[id];
-    return [statBlock(e.stats), e.bound ? `binds ${e.bound} ESS` : "", `strength ${Arsenal.powerOf(id)} when sent in your place`].filter(Boolean).join(" · ");
+    return [statBlock(e.stats), e.bound ? `binds ${e.bound} Essence` : "", `strength ${Arsenal.powerOf(id)} when sent in your place`].filter(Boolean).join(" · ");
   }
 
   function renderPips(container, rankIndex) {
@@ -246,18 +246,20 @@
      hints toggle says, because it is the answer to "is this worth it?". */
   function armedOf(c) {
     if (!c.check || !S) return "";
-    return Engine.rulesFor(S, c, true).filter(r => r.show)
-      .map(r => typeof r.show === "string" ? r.show : `${r.label} ${signed(r.value)}`).join(", ");
+    const deadly = Engine.forecast(S, c).die > 0;
+    return Engine.rulesFor(S, c, true).filter(r => r.show || deadly && r.value && !r.noted)
+      .map(r => typeof r.show === "string" ? r.show : `${r.say ?? r.label}: ${signed(r.value)}`).join(". ");
   }
-  /* A choice that can end your life says so, always. How likely is for
-     those who can read the odds. */
+  /* A choice that can end your life says so, always, and how likely that is
+     in words. The number is for those who can read the odds. */
+  const likely = p => p < 0.15 ? "it is not likely" : p < 0.35 ? "the risk is real" : p <= 0.5 ? "about as likely as not" : p < 0.8 ? "more likely than not" : "almost certainly";
   function dangerOf(c) {
     if (!S) return "";
     const { win, die } = c.check ? Engine.forecast(S, c) : { win: 1, die: 0 };
     const lines = [];
     if (c.check && win < 0.05) lines.push("Hopeless as you are now");
     else if (c.check && win <= 0.3) lines.push("A long shot");
-    if (die) lines.push(seesOdds() ? `Can kill you: ${Math.max(1, Math.round(die * 100))}%` : "Can kill you");
+    if (die) lines.push(seesOdds() ? `Can kill you: ${Math.max(1, Math.round(die * 100))}%` : `Can kill you: ${likely(die)}`);
     if (Engine.wouldBleedOut(S, c)) lines.push(c.check ? "Failing would finish you: your wounds are too deep" : "This would finish you: your wounds are too deep");
     return lines.map(t => `<span class="tarot-danger">${t}</span>`).join("");
   }
@@ -393,13 +395,15 @@
       const r = out.rollInfo;
       const name = Engine.statDef(r.statId)?.name ?? r.statId;
       const extra = (r.weapon ? `, Weapon ${r.weapon}` : "") + (r.echoDie ? `, Echo ${r.echoRoll} on a d${r.echoDie}` : "") +
-        (r.mods ?? []).filter(m => m.value).map(m => `, ${escape(m.label)} ${signed(m.value)}`).join("");
+        ".";
+      const helped = (r.mods ?? []).filter(m => m.value).map(m => `${escape(m.label)}: ${signed(m.value)}`).join(". ");
       const source = r.proxy ?? name;
       parts.push(`<div class="roll${out.ok ? "" : " fail"}">
         <span class="vortex"><span class="vortex-core">${r.die}</span></span>
         <span class="roll-txt">
           <span class="roll-head">${escape(name)} check · ${out.ok ? "success" : r.margin < 0 ? `missed by ${-r.margin}` : "failure"}${out.fatal ? ", and that kills" : ""}</span>
-          <span class="roll-line">${r.dice?.length > 1 ? `${r.dice.join(" and ")} on the dice, ${r.die} kept` : `${r.die} on the die`}, ${needed(r)}. ${escape(source)} ${r.stat}${extra}.</span>
+          <span class="roll-line">${r.dice?.length > 1 ? `${r.dice.join(" and ")} on the dice, ${r.die} kept` : `${r.die} on the die`}, ${needed(r)}. ${escape(source)} ${r.stat}${extra}</span>
+          ${helped ? `<span class="roll-line">${helped}.</span>` : ""}
         </span>
       </div>`);
       if (out.soaked) parts.push(`<div class="note">Armor took ${out.soaked} Vitality of it.</div>`);
@@ -414,7 +418,7 @@
       parts.push(`<div class="deltas">` + deltas.map(d => {
         const def = Engine.statDef(d.id);
         const v = d.d;
-        return `<span class="delta ${d.d > 0 ? "up" : "down"}">${def?.short ?? d.id} ${d.d > 0 ? "+" : ""}${v}</span>`;
+        return `<span class="delta ${d.d > 0 ? "up" : "down"}">${escape(def?.name ?? d.id)} ${d.d > 0 ? "+" : ""}${v}</span>`;
       }).join("") + `</div>`);
     }
 

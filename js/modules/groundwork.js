@@ -2,10 +2,13 @@
    MODULE — GROUNDWORK
    The last roll of a Nightmare used to be the same coin flip
    whatever you had done before it. Now it is built on the days
-   that led there, in two ways:
+   that led there:
 
    - Ground. Every roll you win inside the Nightmare gives +1 to
      the last one, every roll you lose gives −1 (from −2 to +3).
+   - A floor. From the Second Nightmare on, the die itself has to show a
+     number (LEAST), whatever you bring: a last roll that needs a 2 is
+     not a last roll.
    - What it keeps. Getting out on a failed last roll costs a stat for
      good (SCAR).
    - What you know. Some endings are easier for someone who did a
@@ -58,6 +61,14 @@
     return have + Math.max(range[0], Math.min(range[1], dc - have));
   });
 
+  /* No bonus takes the last roll below this. Two dice, a second throw and
+     an Aspect that wins on a 9 still help: they change the die, not the sum. */
+  const LEAST = { second: 4, third: 5, fourth: 5, fifth: 6, sixth: 6 };
+  Hooks.on("least", (n, s, c) => {
+    const ev = s.currentTrial && LEAST[s.currentTrial.tier] && Engine.eventById(s.current);
+    return ev && ev.choices.includes(c) && isLast(ev) ? Math.max(n, LEAST[s.currentTrial.tier]) : n;
+  });
+
   const ends = fx => !!fx && (/_resolve$/.test(fx.goto ?? "") || !!fx.conquered);
   /* The last scene of a Nightmare: one of its rolls ends it. */
   const isLast = ev => ev.scripted && ev.choices.some(c => c.check && (ends(c.effects) || ends(c.success?.effects)));
@@ -89,9 +100,10 @@
     return s.currentTrial && ev && c.check && isLast(ev) && !isolated.has(ev.id) ? s.ground ?? 0 : 0;
   }
 
+  const groundLine = g => g > 0 ? "You won more than you lost in here" : "You lost more than you won in here";
   Hooks.on("checkMods", (s, c) => {
     const g = ground(s, c);
-    return [...(g ? [{ label: g > 0 ? "Ground gained" : "Ground lost", value: g }] : []), ...boons(s, c)];
+    return [...(g ? [{ label: groundLine(g), value: g }] : []), ...boons(s, c)].map(r => ({ ...r, noted: true }));
   });
 
   /* The three ways a last roll can go, said before it is rolled. */
@@ -112,12 +124,14 @@
     return p;
   });
 
+  const least = (s, c) => Engine.forecast(s, c).floored;
   const signed = v => `${v < 0 ? "−" : "+"}${Math.abs(v)}`;
   Hooks.on("cardNote", (s, c) => {
     if (!c.check) return null;
     const g = ground(s, c);
     return [...(isLast(Engine.eventById(s.current)) && s.currentTrial ? [stakes(s, c)] : []), ...boons(s, c).map(b => `${b.label}: ${signed(b.value)}`),
-            ...(g ? [`${g > 0 ? "Ground gained" : "Ground lost"}: ${signed(g)}`] : [])];
+            ...(g ? [`${groundLine(g)}: ${signed(g)}`] : []),
+            ...(least(s, c) ? [`However strong you are, the die has to show ${least(s, c)}`] : [])];
   });
 
   Hooks.on("effects", (s, fx) => {

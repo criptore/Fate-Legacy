@@ -35,6 +35,17 @@
     return rule && { label: t.name, show: true, ...rule };
   });
 
+  /* Paying for nothing: said before, not found out after. */
+  Hooks.on("cardNote", (s, c) => {
+    const t = c.check && armedTool(s);
+    if (!t || !t.fits(c) || !t.rule(c, true)?.value) return null;
+    const armed = s.armed, win = Engine.odds(s, c);
+    s.armed = null;
+    const without = Engine.odds(s, c);
+    s.armed = armed;
+    return win > without ? null : `${t.name} would change nothing here`;
+  });
+
   /* Something that throws a failed roll again need not be readied in advance:
      nobody did. After a miss, whatever of the kind you still hold is offered
      (js/ui.js), and used only if you say so. */
@@ -91,7 +102,7 @@
           s2.echoFights = (s2.echoFights ?? 0) + 1;
           if (out.wouldKill) {
             Engine.loseEcho(s2, id, out.deltas);
-            out.notes.push(`${ECHOES[id].name} did not come back.`);
+            out.notes.push(Hooks.reduce("echoGoodbye", `${ECHOES[id].name} did not come back.`, s2, id, true));
           } else rest(s2, id, out.ok ? 3 : 8);
         } }) };
   }));
@@ -105,7 +116,10 @@
   Hooks.on("choiceBar", (S, ev) => {
     const rolls = ev.choices.filter(c => c.check && Engine.choiceAvailable(S, c));
     if (S.dead || !rolls.length) return null;
-    const list = tools(S).filter(t => rolls.some(t.fits));
+    /* All of it, always: what rests or has no use here is greyed out and goes
+       last. Something that vanished from the list looked lost. */
+    const all = tools(S).map(t => rolls.some(t.fits) ? t : { ...t, why: t.why ?? "No use here" });
+    const list = [...all.filter(t => !t.why), ...all.filter(t => t.why)];
     if (!list.length) return null;
     const groups = [...new Set(list.map(t => t.group))];
     const bar = document.createElement("div");

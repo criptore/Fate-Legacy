@@ -502,7 +502,7 @@ const ACHIEVEMENTS = {
   faced_it:           { name:"Faced It",           desc:"Looked the First Nightmare's fear in the eye without flinching." },
   outsmarted_it:      { name:"Outwitted the Nightmare", desc:"Beat the First Nightmare on wit rather than force." },
   walked_toward:      { name:"Walked Toward It",   desc:"Walked toward the thing in the dark, on purpose, in your First Nightmare." },
-  blooded:            { name:"Bloodied",           desc:"Helped bring down a Fallen-ranked Nightmare Creature as an Awakened." },
+  blooded:            { name:"Bloodied",           desc:"Helped bring down something far above your own rank." },
   went_first:         { name:"First Across",       desc:"Crossed the Saltglass Flats first, alone, with everyone else watching." },
   led:                { name:"Led Them",           desc:"Talked eight Awakened out of a fight that would have killed most of them." },
   declined_fifth:     { name:"Chose Humanity",     desc:"Declined the Fifth Nightmare. Anvil and Ki Song never dared it either." },
@@ -1767,7 +1767,10 @@ const EVENTS = [
   choices:[
     { label:"Hold a Gate no one else can hold.", effects:{ stats:{ renown:12, essence:6, vitality:-2 }, kill:{ rank:5, size:1 } } },
     { label:"Go looking for what makes the Nightmares.", effects:{ stats:{ essence:10, perception:8 } } },
+    /* Offered until it is built; then the last choice takes its place. */
     { label:"Build a landing zone. The waking world will not last forever.", effects:{ stats:{ renown:10, cunning:6 }, flags:{ add:["built_refuge"] }, org:{ found:"refuge", kind:"refuge", grow:3 } } },
+    { label:"Spend a century in the refuge you built, as nobody.", only:"built_refuge", effects:{ stats:{ tether:3, willpower:4 } },
+      text:"You take a room over a bakery. Nobody knows you. In the third winter the boiler fails, and you are out in the snow with eleven neighbours and one spanner, and a girl hands you the torch and tells you to hold it still.\n\nWhen you leave they give you a mug with the wrong name on it." },
   ]
 },
 {

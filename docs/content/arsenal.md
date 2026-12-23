@@ -16,6 +16,9 @@ thing, the cards show what it changes, and it is paid for when you roll.
 you hold one, the game stops on the die and asks (`Arsenal.late`, `askAgain` in
 `js/ui.js`). The throw is already saved, so reloading does not change it.
 
+The bar lists everything you own, always. What is resting or has no use here is
+greyed out and says which.
+
 The bar opens by itself when a card can kill you, even if you keep it closed.
 
 An **Echo** can be sent to fight in your place. It rolls with its own strength
