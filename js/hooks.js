@@ -22,6 +22,10 @@
                                     true, answer without spending anything.
      branchFx(fx, s, {ok, c, ev}) -> fx   the effects about to be applied
      weight(w, s, ev) -> w          an ambient event's chance of being drawn
+     heal(days, s) -> days          how much a stretch of time heals
+     restTime(n, s, id) -> n        how long a Memory or Echo rests
+     abilityBonus(n, s, choice) -> n, abilityLocked(s) -> why,
+     abilityUsed(s, tier)           Aspect Abilities (aspect-abilities.js)
      death(s)                       once, when the life ends
      text(str, s) -> str            every event and outcome text
    UI hooks (browser only):

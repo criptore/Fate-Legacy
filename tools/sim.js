@@ -1,26 +1,13 @@
 // Loads every script index.html loads (packs and modules included).
-const {Engine,RANKS}=require("./load").load();
+const {Engine,RANKS,Arsenal}=require("./load").load();
 
 // A competent player: estimates the odds, avoids obvious suicide, but still
 // takes the doors, because refusing every door is its own kind of death.
 function score(s,c){
   let v=0;
   if(c.check){
-    const stat=s.stats[c.check.stat]||0;
-    const era=Engine.era(s);
-    // dcSelf: the bar is the challenger's own stat, so a high stat does not
-    // make a personal trial safer. Without this the oracle over-rates the
-    // Fourth and Fifth Nightmares badly.
-    const dc=c.check.dcSelf?stat+c.check.dc
-      :c.check.dc+(c.check.dcScale||0)*s.rank+(c.check.dcEra||0)*era;
-    // Memories and Echoes in a fight (issue #9): a Weapon's flat bonus, the
-    // Echo's d4, and an Echo that dies in your place on a fatal miss.
-    const aid=Engine.checkAid(s,c), dice=aid.echoDie?aid.echoDie:1;
-    const shield=Engine.isCombat(c)&&(s.echoes||[]).length>0;
-    let pf=0,ps=0;
-    for(let e=1;e<=dice;e++)for(let r=1;r<=10;r++){
-      const w=0.1/dice, m=r+stat+aid.weapon+(aid.echoDie?e:0)-dc;
-      if(m>=0)ps+=w; else if(c.check.fatal!=null&&m<=-c.check.fatal&&!shield)pf+=w;}
+    // The same odds the cards show: every rule, bonus and shield included.
+    const {win:ps,die:pf}=Engine.forecast(s,c);
     v += -260*pf + 30*ps;
   } else v += 12;
   // A choice's rewards do not all live in c.effects. Every Nightmare puts its
@@ -38,8 +25,9 @@ function score(s,c){
     for(const[k,d]of Object.entries(src.stats||{}))v+=(k==="vitality"?2.5:2)*d;
   return v;
 }
-// policy: random | skilled | climber  (see score() for the difference)
-const POL=process.argv[2]||"skilled", ORIGIN=process.argv[3]||"citadel", N=+(process.argv[4]||6000);
+// policy: random | skilled | climber, the last two with an optional +tools  (see score() for the difference)
+const TOOLS=/\+tools$/.test(process.argv[2]||"");
+const POL=(process.argv[2]||"skilled").replace("+tools",""), ORIGIN=process.argv[3]||"citadel", N=+(process.argv[4]||6000);
 const ranks={},died={},kinds={},ages=[],ev=[];let weaver=0;
 for(let i=0;i<N;i++){
   const s=Engine.newRun(ORIGIN);let g=0;
@@ -48,7 +36,20 @@ for(let i=0;i<N;i++){
     const av=e.choices.map((c,j)=>[c,j]).filter(([c])=>Engine.choiceAvailable(s,c));
     if(!av.length)break;
     let pick;
-    if(POL==="random")pick=av[Math.floor(Math.random()*av.length)][1];
+    // `+tools` also arms whatever is at hand when it helps the choice taken.
+    if(TOOLS&&POL!=="random"){
+      let best=null;
+      for(const t of [null,...Arsenal.tools(s).filter(t=>!t.why)]){
+        s.armed=t&&t.id;
+        for(const [c,j] of av){
+          if(t&&(!c.check||!t.fits(c)))continue;
+          const v=score(s,c)-(t?4:0);
+          if(!best||v>best.v)best={v,j,armed:s.armed};
+        }
+      }
+      s.armed=best.armed;pick=best.j;
+    }
+    else if(POL==="random")pick=av[Math.floor(Math.random()*av.length)][1];
     else pick=av.reduce((a,b)=>score(s,b[0])>score(s,a[0])?b:a)[1];
     Engine.choose(s,e,pick);
   }

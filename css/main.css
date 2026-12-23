@@ -208,6 +208,21 @@ body.in-game .theme-toggle{display:none}
 .cards[data-n="1"]{--n:1}.cards[data-n="2"]{--n:2}.cards[data-n="4"]{--n:2}
 .cards[data-n="1"] .tarot{min-height:120px;padding-top:26px}
 
+/* What you have at hand (js/modules/arsenal.js). */
+.ability-bar{display:flex;flex-direction:column;gap:8px}
+.hand-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.hand-k{font-family:var(--f-sc);font-size:14px;color:var(--ink-dim)}
+.hand-tab{appearance:none;background:none;border:0;border-bottom:1px solid transparent;padding:8px 0;cursor:pointer;font:400 16px/1 var(--f-sc);color:var(--gold)}
+.hand-tab[aria-expanded="true"]{color:var(--ink);border-color:var(--bone)}
+.hand-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hand-list:empty{display:none}
+.ability{appearance:none;text-align:left;padding:9px 12px;border:1px solid var(--line-2);border-radius:0;background:var(--bg-2);color:var(--ink);cursor:pointer;min-width:0}
+.ability:only-child{grid-column:1 / -1}
+.ability:disabled{opacity:.45;cursor:not-allowed}
+.ability.armed{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.ability-name{display:block;font:400 16px/1.2 var(--f-sc)}
+.ability-meta{display:block;font-size:14px;line-height:1.25;color:var(--ink-dim);margin-top:2px}
+
 .outcome{display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.45;color:var(--ink-body);animation:fade .3s ease}
 .roll{display:flex;align-items:center;gap:14px;padding:12px 0 0;border-top:1px solid var(--line)}
 .roll .vortex{width:56px;height:56px;-webkit-mask:none;mask:none;background:repeating-radial-gradient(circle, var(--bg-2) 0 2px, var(--gold) 2px 3px)}
@@ -313,6 +328,7 @@ body.in-game .theme-toggle{display:none}
 .fiche-box.price .kicker{color:var(--red-text)}
 .fiche-box b{font:400 19px/1.15 var(--f-sc)}
 .fiche-box span{font-size:16px;line-height:1.3;color:var(--ink-body)}
+.fiche-box .fiche-rule{border-top:1px solid var(--line);padding-top:8px;color:var(--ink)}
 .relic{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid var(--track);padding-bottom:10px}
 .relic i{width:14px;height:14px;margin-top:5px;flex:none;border-radius:50%;border:2px solid var(--c,var(--red));display:block}
 .relic.echo i{background:var(--gold);border-color:var(--gold)}

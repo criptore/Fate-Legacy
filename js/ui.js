@@ -79,7 +79,8 @@
   };
   function memoryEffect(id) {
     const m = MEMORIES[id];
-    return [statBlock(m.stats), MEMORY_USE[m.type]].filter(Boolean).join(" · ");
+    const use = Arsenal.memoryUse(id);
+    return [statBlock(m.stats), MEMORY_USE[m.type], use && `use it: ${use[0].toLowerCase()}${use.slice(1)}`].filter(Boolean).join(" · ");
   }
   /* The Weaver's Weave devours the lineage you were born with. */
   function lineageBefore(st) {
@@ -107,7 +108,7 @@
   }
   function echoEffect(id) {
     const e = ECHOES[id];
-    return [statBlock(e.stats), e.bound ? `binds ${e.bound} ESS` : ""].filter(Boolean).join(" · ");
+    return [statBlock(e.stats), e.bound ? `binds ${e.bound} ESS` : "", `strength ${Arsenal.powerOf(id)} when sent in your place`].filter(Boolean).join(" · ");
   }
 
   function renderPips(container, rankIndex) {
@@ -568,9 +569,9 @@
       <span><span class="nature-k">${escape(d.name)}</span><span class="nature-note">${escape(d.desc)}</span></span></div>`).join("");
     nature += `<div class="fiche-pair">
       <div class="fiche-box"><span class="kicker">Aspect${S.aspectRank && S.aspectRank !== "Dormant" ? ` · ${escape(S.aspectRank)} rank` : ""}</span>
-        <b>${a ? escape(a.name) : "—"}</b><span>${a ? escape(a.desc + aspectGift(a)) : "Not yet Awakened"}</span></div>
+        <b>${a ? escape(a.name) : "—"}</b><span>${a ? escape(a.desc + aspectGift(a)) : "Not yet Awakened"}</span>${a && f ? `<span class="fiche-rule">${escape(Natures.aspect(a.id))}</span>` : ""}</div>
       <div class="fiche-box price"><span class="kicker">Flaw</span>
-        <b>${f ? escape(f.name) : "—"}</b><span>${f ? escape(`${f.desc} ${flawCost(f)}.`) : "Not yet Awakened"}</span></div>
+        <b>${f ? escape(f.name) : "—"}</b><span>${f ? escape(`${f.desc} ${flawCost(f)}.`) : "Not yet Awakened"}</span>${f ? `<span class="fiche-rule">${escape(Natures.flaw(f.id))}</span>` : ""}</div>
     </div></section>`;
 
     /* Right: what you carry, then the rest of the page. */
@@ -582,7 +583,7 @@
     }).join("") : `<p class="fiche-empty">None yet.</p>`;
     carry += `<h3 class="section-title">Echoes</h3>`;
     if (S.echoes && S.echoes.length) {
-      carry += `<p class="sheet-note">An Echo fights beside you: +d${A.echoDie} on dangerous checks. If a fight would kill you, your strongest Echo dies in your place instead.</p>`;
+      carry += `<p class="sheet-note">An Echo fights beside you: +d${A.echoDie} on dangerous checks. If a fight would kill you, your strongest Echo dies in your place instead. You can also send one to fight instead of you.</p>`;
       carry += S.echoes.map(e => `<div class="relic echo"><i></i><span><b>${escape(ECHOES[e].name)} · ${escape(ECHOES[e].rank)}</b><span>${escape(`${ECHOES[e].desc} ${echoEffect(e)}.`)}</span></span></div>`).join("");
     } else carry += `<p class="fiche-empty">None bound.</p>`;
 

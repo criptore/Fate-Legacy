@@ -144,7 +144,7 @@ const Engine = (() => {
     s.vitCap = Math.max(s.vitCap ?? 0, s.stats.vitality);
     const room = s.vitCap - s.stats.vitality;
     if (room <= 0) return;
-    s.stats.vitality = clampStat("vitality", s.stats.vitality + Math.min(room, days / 50), s);
+    s.stats.vitality = clampStat("vitality", s.stats.vitality + Math.min(room, Hooks.reduce("heal", days / 50, s)), s);
   }
 
   function checkLifespan(s) {
@@ -191,6 +191,8 @@ const Engine = (() => {
       if (req.org.min != null && n < req.org.min) return false;
       if (req.org.max != null && n > req.org.max) return false;
     }
+    if (req.fragments?.min != null && (s.fragments ?? 0) < req.fragments.min) return false;
+    if (req.house != null && !!(s.house && !s.house.fallen) !== req.house) return false;
     if (req.soulClass) {
       const c = s.soulClass ?? 0;
       if (req.soulClass.min != null && c < req.soulClass.min) return false;
@@ -672,11 +674,12 @@ const Engine = (() => {
     return { fx: { ...fx, stats: { ...fx.stats, vitality: nv } }, soak: nv - v };
   }
 
-  /* What reaches you when an Echo went instead: the result, not the wounds. */
-  function withoutHarm(fx) {
-    if (!(fx?.stats?.vitality < 0)) return fx;
-    const { vitality, ...stats } = fx.stats;
-    return { ...fx, stats };
+  /* What reaches you when an Echo went instead: the result and the credit,
+     not the wounds and not the lessons. */
+  function byProxy(fx) {
+    if (!fx?.stats) return fx;
+    const { renown, essence, tether } = fx.stats;
+    return { ...fx, stats: Object.fromEntries(Object.entries({ renown, essence, tether }).filter(([, v]) => v)) };
   }
 
   /* ---------- resolving a choice ---------- */
@@ -824,7 +827,7 @@ const Engine = (() => {
       const branch = out.ok ? c.success : c.failure;
       if (branch) {
         let fx = branch.effects;
-        if (r.proxy) fx = withoutHarm(fx);
+        if (r.proxy) fx = byProxy(fx);
         else if (!out.ok && isCombat(c)) { const a = soaked(s, fx, r.soak); fx = a.fx; out.soaked = a.soak; }
         else if (r.soak) fx = soaked(s, fx, r.soak, true).fx;
         out.text = branch.text ?? null;
