@@ -253,7 +253,7 @@
 {
   id:"sh_tooth", chapter:"awakened", weight:38, once:true, days:10,
   title:"Open Wide",
-  text:"The dentist has stopped humming. He has been looking into your mouth for some time with a little mirror.\n\n\"How many of these did you have pulled?\" he says. You had two out, years ago, after the business on the bridge.\n\n\"They're back,\" says the dentist. \"They're very good.\" He taps one. It rings. \"There's another row behind them.\"",
+  text:"The dentist has stopped humming. He has been looking into your mouth for some time with a little mirror.\n\n\"How many of these did you have pulled?\" he says. You had two out, years ago. {?cl_teeth:That was the canal bridge, and somebody's car door.|You can't even remember what hit you.}\n\n\"They're back,\" says the dentist. \"They're very good.\" He taps one. It rings. \"There's another row behind them.\"",
   choices:[
     { label:"Ask him to take them out.", hint:"Vitality. He will need to stand on the chair.",
       check: self("vitality", 5),
@@ -267,9 +267,9 @@
 },
 {
   id:"sh_auction", chapter:"awakened", weight:38, once:true, days:12,
-  requires:{ stats:{ renown:{ min:5 } } },
+  requires:{ flags:{ all:["cl_bread_knife"] } },
   title:"Lot Thirty-One",
-  text:"The catalogue says it is the blade you broke on the canal bridge, with a letter of authenticity. It is a bread knife. You broke a bread knife on the canal bridge, because it was what you had. It does not say that.\n\nThe bidding has reached four thousand. The seller is in the back row. He was in the third car. You remember him because he had held your coat.",
+  text:"The catalogue says it is the blade you broke on the canal bridge, with a letter of authenticity. It is a bread knife. You broke a bread knife on the canal bridge, because it was what you had. It does not say that.\n\nThe bidding has reached four thousand. The seller is in the back row. He was in the third car. You remember him because he held your coat.",
   choices:[
     { label:"Bid.", effects:{ stats:{ renown:2, tether:1 } },
       text:"You go up against a man in a fur collar and lose at nine thousand. The seller buys you a drink with his hands shaking. It is for his daughter's leg.\n\nThe man in the collar comes over to ask, shyly, if you would mind signing the handle. He keeps it over his fireplace. He never does find out about the bread." },

@@ -465,6 +465,7 @@
 },
 {
   id:"qm_doorframe", chapter:"ascended", weight:44, once:true, days:16,
+  requires:{ flags:{ none:["clan", "sworn_house", "evacuee"] } },
   title:"They Are Pulling Down The Street",
   text:"A foreman has rung you, which was good of him. They are clearing the street where you grew up. It is all coming down by Friday.\n\nThe kitchen has no roof. The door frame is still standing. The pencil marks are there, up one side: your name, a line, a date. The last line is about level with your ribs. After that you were marked and nobody measured you again.\n\nThe foreman has found a pencil. He is holding it out, looking at the sky.",
   choices:[
@@ -474,6 +475,34 @@
       text:"It goes up in your own hall, attached to nothing, with a door's worth of air in it. Visitors walk round it. You always go through.\n\nYears later you catch one of your recruits marking her little brother's height on the other side. You sharpen the pencil and leave it where they can find it." },
     { label:"Thank him, and let it come down.", effects:{ stats:{ willpower:3, tether:-1 } },
       text:"You watch from across the road. It takes the machine about as long as it takes to say so.\n\nThe foreman takes his helmet off. When you have gone he goes back in with a saw, and there is a pub on the ring road, now, with a piece of door frame behind the bar that nobody is allowed to touch." },
+  ]
+},
+{
+  id:"qm_tentpole", chapter:"ascended", weight:44, once:true, days:16,
+  requires:{ flags:{ any:["evacuee"] } },
+  title:"Row Eleven",
+  text:"They are finally closing the camp where you grew up. A quartermaster has rung you, which was good of him. It is all coming down by Friday.\n\nThere are pale squares on the ground where the tents were. Row eleven still has one pole standing. The notches are there, all the way up it, eleven children's worth, each with its own mark. Yours stops at about the height of your ribs. After that you were {{chosen}} and nobody measured you again.\n\nThe quartermaster has found a knife. He is holding it out, looking at the sky.",
+  choices:[
+    { label:"Stand against it.", effects:{ stats:{ tether:3 } },
+      text:"He cuts the notch. He has to stand on a crate. He asks what your mark was, and you show him, and he puts it in very carefully, with his tongue between his teeth.\n\n\"You've shot up,\" he says." },
+    { label:"Take the pole with you.", effects:{ stats:{ tether:2, renown:1 }, flags:{ add:["qy_doorframe"] } },
+      text:"It stands in your own hall and holds nothing up. Visitors hang their hats on it, once.\n\nYou find eight of the other ten, over the years. When they come to see you they go to the pole first, and run a thumb down it, before they say hello." },
+    { label:"Thank him, and let it come down.", effects:{ stats:{ willpower:3, tether:-1 } },
+      text:"It takes two men, and about as long as it takes to say so. One of them was born in row nine. He stops with the pole on his shoulder.\n\nThere is a wheat field there now. In a dry summer, from the hill, you can see the rows." },
+  ]
+},
+{
+  id:"qm_nursery", chapter:"ascended", weight:44, once:true, days:16,
+  requires:{ flags:{ any:["clan", "sworn_house"] } },
+  title:"The Back Stairs",
+  text:"The house is having the back stairs taken out. Nobody important uses them. A carpenter has rung you, which was good of him, because he found something.\n\nOn the wall behind the nursery door there are pencil lines, very low down, going up in steps. {home} did them. There were portraits of you at the front of the house, and those were for visitors. The last line is about level with your ribs.\n\nThe carpenter has taken the pencil from behind his ear. He is holding it out, looking at the ceiling.",
+  choices:[
+    { label:"Stand against it.", effects:{ stats:{ tether:3 } },
+      text:"He draws the line. He has to stand on his toolbox. He asks for your name, and you see him notice which one it is, and he writes down only the first half.\n\n\"You've shot up,\" he says." },
+    { label:"Have the wall cut out, and keep it.", effects:{ stats:{ tether:2, renown:1 }, flags:{ add:["qy_doorframe"] } },
+      text:"It hangs in your own hall, a square of yellow plaster in a very good frame, between a general and a bishop. Visitors ask who painted it.\n\n\"{home},\" you say." },
+    { label:"Thank him, and let them take the stairs out.", effects:{ stats:{ willpower:3, tether:-1 } },
+      text:"You walk down them once more. Fourteen, and the ninth one creaks. You used to jump it, so that nobody would hear.\n\nThe carpenter saws round the ninth one and takes it home. His children fight about who gets to stand on it." },
   ]
 },
 {

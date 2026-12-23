@@ -971,16 +971,16 @@ const EVENTS = [
   id:"aw_flaw", chapter:"awakened", weight:16, cooldown:150, days:60,
   requires:{ flags:{ none:["flaw_worked"] } },
   title:"Your {{price}} Catches Up",
-  text:"You can't get rid of your {{price}}. You can only learn to live with it.\n\nToday it hits you at the worst possible time, in a room full of people whose opinion matters.",
+  text:"It's the winter dinner for the {{r1s}} of this city. There are speeches, and a cake in the shape of {{a rift}}, and they've put you next to the mayor.\n\n{price moment}\n\nNobody has noticed yet. The mayor is turning round to ask you something.",
   choices:[
     { label:"Hide it. Nobody needs to know.", hint:"Cunning",
       check:{ stat:"cunning", dc:11, dcScale:2, dcEra:2 },
-      success:{ text:"You make a joke, you leave early, and nobody guesses. It was very close.", effects:{ stats:{ cunning:2, willpower:1 } } },
-      failure:{ text:"They notice. By the end of the month everyone knows, and some of them will use it.", effects:{ stats:{ renown:-4 }, flags:{ add:["flaw_known"] } } } },
+      success:{ text:"You knock your wine into the mayor's lap. In the confusion that follows nobody looks at your face. You even get an apology from the waiter.\n\nYou stand in the car park afterwards with your hands on your knees, laughing, until you can breathe.", effects:{ stats:{ cunning:2, willpower:1 } } },
+      failure:{ text:"The mayor notices. She's very kind about it, and very loud. By the time the cake comes round the whole table knows, and two of them are writing it down.", effects:{ stats:{ renown:-4 }, flags:{ add:["flaw_known"] } } } },
     { label:"Spend years building your life around it.", hint:"Willpower",
       check:{ stat:"willpower", dc:14, dcScale:2, dcEra:2 },
-      success:{ text:"It takes ten years. It's still there, as big as ever, but now you know where it is, and you walk around it.", effects:{ stats:{ willpower:4, essence:2 }, flags:{ add:["flaw_worked"] }, days:60 } },
-      failure:{ text:"The harder you look at it, the bigger it gets.", effects:{ stats:{ willpower:-1, vitality:-2 } } } },
+      success:{ text:"You tell the mayor, because she asked, and you find that it can be said out loud. So you start to arrange things around it: where you sit, when you sleep, who has your key.\n\nIt's still as big as ever. But you know where it is now, like a table in a dark room.", effects:{ stats:{ willpower:4, essence:2 }, flags:{ add:["flaw_worked"] }, days:60 } },
+      failure:{ text:"You make lists. You make rules. By the summer you've got forty rules, and it has found its way round thirty-nine of them.", effects:{ stats:{ willpower:-1, vitality:-2 } } } },
     /* One choice per Flaw, shown only to its holder (issue #3): the Flaw
        becomes something you can work with, not only a penalty. */
     { label:"Take the night watches that nobody wants.", requires:{ flaw:["sleepless"] },
@@ -1051,6 +1051,11 @@ const EVENTS = [
   requires:{ stats:{ willpower:{ min:14 }, essence:{ min:10 } }, flags:{ none:["declined_second"] } },
   title:"A Second {{trial}}",
   text:"Everyone's talking about it: {{a well}} has opened in the {{farside}}. At the bottom of it is a Second {{trial}}, and any {{r1}} can go down.\n\nIt won't be like your first. It's bigger and it lasts longer, and there will be other people in there with you. Whoever ends it becomes {{a r2}}: three hundred years of life, a new power, a different kind of person. Whoever fails dies in there.\n\nYou only get one of these. Do you go?",
+  variants:[
+    "Another {{well}} has opened in the {{farside}}. There's already a queue, and somebody's selling soup.\n\nThe woman in front of you has made up her mind and changed it four times since you got here. She has let nine people go past her. \"What do you think?\" she says. At the bottom of that hole there's a Second {{trial}}. You win it, or you don't come out.",
+    "They ring you this time. It's a small {{well}}, says the voice, only room for six, and they've got five.\n\nYou can hear the five of them behind him, laughing too loudly. {{R2s}} live for three hundred years. You think about who'd still be there. There's a Second {{trial}} at the bottom, and only one way out of it.",
+    "You find this one yourself. It's in the middle of an empty plain in the {{farside}}, with no guards and no queue, only an old rope. The edge is worn smooth, as if a lot of people had sat there.\n\nYou sit down, and let your legs hang over. It's warm. Far down, something's giving off a bit of light. It's a Second {{trial}}, and nobody would ever know if you'd been here.",
+  ],
   choices:[
     { label:"Climb down into the {{well}}.", hint:"This is dangerous. There's no way out except winning.", effects:{ nightmare:"second" },
       text:"The rope burns your hands. At the bottom there's a light, and you let go." },
@@ -1440,20 +1445,20 @@ const EVENTS = [
   id:"org_recruit", weight:16, cooldown:60, days:40,
   requires:{ chapter:["ascended", "transcendent", "supreme"], org:{ min:1 } },
   title:"People Want To Join",
-  text:"People have heard that you take others in. This morning there are forty of them outside your door: {{r1s}} from the poor districts, somebody's third son from {{a lesser}}, and two {{r0s}} who shouldn't be out at all.",
+  text:"There's a girl on your doorstep with a cage in her arms. Her name's Birdie Malone, she's {{a r1}} since Tuesday, and she has walked from the coast. In the cage there's a goose. The goose bites.\n\n\"You're the one who takes people,\" she says. Behind her there are eleven more, sitting along the wall with their bags on their knees. She has brought everyone she met on the way.",
   variants:[
-    "A team of {{r1s}} has just lost its whole company at {{a rift}}. They want to join yours. They say it's all of them or none.",
-    "Your people have been letting others in without telling you. At dinner there are more new faces than old ones.",
+    "Four {{r1s}} come to see you together. There were nine of them. They've still got the van, with nine names painted on the door, and they've parked it so that you can't read it.\n\n\"All of us, or none,\" says the oldest, a man called Isidor Kemp. He's holding his cap in front of him. \"We don't split up. We've done that.\"",
+    "There's a new face at breakfast. There's another one doing the dishes. Your quartermaster, Bruna Oke, finds something very interesting to look at in her tea.\n\n\"They only needed somewhere for the night,\" she says. You count. There are fourteen of them. One has already got his own mug.",
   ],
   choices:[
     { label:"Take anyone who's ready to answer a call.", effects:{ stats:{ renown:2 }, org:{ grow:2 } },
-      text:"Your company grows overnight. They won't all be good, and from now on they all use your name." },
+      text:"You have to buy more plates. In the first week one of them sets fire to the shed, and another one, who hasn't said a word since she came, puts it out with her bare hands and goes back to bed.\n\nThey all use your name now." },
     { label:"Test them yourself, and only keep the best.", hint:"Perception",
       check:{ stat:"perception", dc:14, dcScale:2, dcEra:1 },
-      success:{ text:"You keep nine. Any other company would have built itself around one of them.", effects:{ stats:{ renown:3, cunning:1 }, org:{ grow:1 } } },
-      failure:{ text:"You keep nine, and they're the wrong nine. You'll find out which ones over the next ten years.", effects:{ stats:{ renown:-1 }, org:{ grow:1 } } } },
+      success:{ text:"You put them in the yard and tell them to take your hat. It goes on for a day and a half. Somebody finally asks if they can have the hat, please.\n\nYou keep that one, and three others.", effects:{ stats:{ renown:3, cunning:1 }, org:{ grow:1 } } },
+      failure:{ text:"You keep the strongest. The one you sent home, with a sandwich for the road, turns up in the newspapers eight months later. He's holding up a bridge.", effects:{ stats:{ renown:-1 }, org:{ grow:1 } } } },
     { label:"Say no for now. You have enough people to train.", effects:{ stats:{ willpower:1, cunning:1 } },
-      text:"They leave you their names in case you change your mind. Some of the names are written very carefully." },
+      text:"They write their names down for you in case you change your mind. One of them has drawn a little map of where she'll be sleeping. It's a bus shelter.\n\nYou have the soup sent out to them. It isn't the same, and everybody knows it." },
   ]
 },
 {
@@ -1464,7 +1469,7 @@ const EVENTS = [
   choices:[
     { label:"Send a team to find them.", hint:"Perception. The {{farside}} is very big.",
       check:{ stat:"perception", dc:15, dcScale:2, dcEra:1 },
-      success:{ text:"Your people find them three regions away, starving and still fighting. They can't come home. But they're not alone now, and they turn the place into your first camp on the other side.", effects:{ stats:{ renown:3, willpower:2 }, flags:{ add:["came_back_for_them"] } } },
+      success:{ text:"Your people find them three regions away, starving and still fighting. They can't come home. But they're not alone now, and they turn the place into your first camp on the other side.", effects:{ stats:{ renown:3, willpower:2 }, flags:{ add:["sent_for_them"] } } },
       failure:{ text:"The team searches for three months and comes back without them. People stop saying the name at dinner.", effects:{ stats:{ willpower:-2 }, org:{ grow:-1 } } } },
     { label:"Don't risk anyone. Write them off.", effects:{ stats:{ willpower:-1, renown:-1 }, org:{ grow:-1 } },
       text:"It's the sensible choice. Nobody argues with you. For a few weeks nobody says much to you at all." },
@@ -1490,20 +1495,24 @@ const EVENTS = [
   id:"org_gate", weight:16, cooldown:50, days:40,
   requires:{ chapter:["ascended", "transcendent", "supreme"], org:{ min:1 } },
   title:"Send Your People",
-  text:"{{A rift}} has opened in the area your company promised to protect. It's too dangerous for one {{r1}} alone.\n\nThis is what your people trained for. You could still lose some of them.",
+  text:"{{A rift}} has opened under the fish market, and it's on the street that your company promised to look after. You signed the paper. There's a photograph of you all signing it, over the bar.\n\nCosmo has got his boots on already. He's nineteen, he has cut himself shaving, and he's trying to look as if he does this every day. The others are looking at you.",
+  variants:[
+    "The school on Harbour Street is yours to protect, and it has been quiet for six years. This morning the whole of the cellar went dark, and it's coming up the stairs one step every hour. There are fourteen steps. It's on nine.\n\nYour people are standing in the playground with their swords, among the hopscotch, waiting for you to say something.",
+    "It's the night of your company's own party. There's an accordion. Then the lights dip, and dip again, and Cosmo comes in from the yard and says something in your ear.\n\nThe {{rift}} is two streets away. The others have stopped dancing. Half of them have had a drink, and all of them have reached for their coats.",
+  ],
   choices:[
     { label:"Send a team, and give the orders from outside.", hint:"Cunning",
       check:{ stat:"cunning", dc:13, dcScale:2, dcEra:2 },
-      success:{ text:"They go in, they close it, and they all come out. They'll be telling this story for years.", effects:{ stats:{ renown:3 }, kill:{ rank:2, size:2 }, org:{ grow:1 } } },
-      failure:{ text:"They close it. They don't all come out.", effects:{ stats:{ renown:-1, willpower:-1 }, org:{ grow:-1 } } } },
+      success:{ text:"You stand outside with a map and a whistle. You've never been so frightened in your life. One, two, three. Then nobody, for a long time. Then Cosmo, walking backwards, pulling something by its tail.\n\nThey tell the story every Friday. In a year's time the tail is forty feet long.", effects:{ stats:{ renown:3 }, kill:{ rank:2, size:2 }, org:{ grow:1 } } },
+      failure:{ text:"They close it. You count them as they come out, and then you count again. You've got one coat too many over your arm.\n\nNobody will sit in his chair. In the end you put his boots on it.", effects:{ stats:{ renown:-1, willpower:-1 }, org:{ grow:-1 } } } },
     { label:"Lead them in yourself.", hint:"Willpower",
       check:{ stat:"willpower", dc:14, dcScale:2, dcEra:2, fatal:6, fatalKind:"gate",
         fatalText:"You keep the way open until the last of them is out. Then it closes.",
         fatalCause:"Killed inside {{a rift}}, holding the way out open for their own people." },
-      success:{ text:"You go in first and you come out last. Everybody in between goes home.", effects:{ stats:{ renown:4, vitality:-2 }, kill:{ rank:2, size:2 } } },
-      failure:{ text:"You get them out. You have to carry two of them.", effects:{ stats:{ vitality:-4 }, org:{ grow:-1 } } } },
+      success:{ text:"You go in first and you come out last. Everybody in between goes home, and one of them's carrying a lobster, which he can't explain.", effects:{ stats:{ renown:4, vitality:-2 }, kill:{ rank:2, size:2 } } },
+      failure:{ text:"You get them out. You have to carry two. One of the two is talking to you the whole way, about his mother's garden, and then he isn't.", effects:{ stats:{ vitality:-4 }, org:{ grow:-1 } } } },
     { label:"Keep them home. It isn't worth the risk.", effects:{ stats:{ renown:-2 } },
-      text:"Somebody else's people go. You hear how it went on the radio, and so does everyone else at dinner." },
+      text:"Somebody else's people go. It's on the radio at dinner, with the names. Cosmo gets up and turns it off, and then he turns it on again. He goes to bed with his boots on." },
   ]
 },
 {
@@ -2234,15 +2243,15 @@ const EVENTS = [
 {
   id:"aw_flaw_aspect", chapter:"awakened", weight:18, once:true, days:60,
   title:"Your {{gift}} Against Your {{price}}",
-  text:"Your {{gift}} and your {{price}} came to you on the same day. For years you've used one and avoided the other.\n\nTonight, in the middle of a fight, they both wake up at once, and they pull in opposite directions.",
+  text:"There's something like a heron on the roof of the night market, as tall as a crane. It's picking up the lanterns one by one, and looking under them for people. A noodle seller has pulled you in behind his cart.\n\nYou reach for your {{gift}}, and it's there. Then your {{price}} wakes up too, in the same second. {price moment}\n\nThe heron has heard you. It lifts the cart by one handle.",
   choices:[
     { label:"Force your {{gift}} to win.", hint:"It will cost a lot of Essence.",
       effects:{ stats:{ essence:-5, willpower:3, renown:2 }, flags:{ add:["aspect_first"] } },
-      text:"You pour everything into it. The {{price}} goes under, kicking. It'll be back, but not tonight." },
+      text:"You pour in everything you have. The {{price}} goes under, kicking, and the heron comes down across four stalls in a shower of paper and hot soup.\n\nThe noodle seller won't take your money ever again. You can't light a match for a month." },
     { label:"Let your {{price}} win this once, and study it.", hint:"Perception",
       check:{ stat:"perception", dc:12, dcScale:2, dcEra:1 },
-      success:{ text:"You stay very still and pay attention. It's the most useful hour you've had in ten years.", effects:{ stats:{ perception:4, willpower:2 }, flags:{ add:["flaw_mapped"] } } },
-      failure:{ text:"It's bigger than you thought. That's all you learn.", effects:{ stats:{ willpower:-2, vitality:-2 } } } },
+      success:{ text:"You let it have you, and you watch how it does it, the way you'd watch somebody's hands during a card trick. There. It's always the same half second first.\n\nThe heron is looking straight at you. In that half second you move. You'll have that half second for the rest of your life.", effects:{ stats:{ perception:4, willpower:2 }, flags:{ add:["flaw_mapped"] } } },
+      failure:{ text:"It's bigger than you thought. When you can see again the heron has gone, and so has the noodle seller's cart, and he's sitting on the kerb with one handle in his hand.", effects:{ stats:{ willpower:-2, vitality:-2 } } } },
   ]
 },
 {
