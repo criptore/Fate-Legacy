@@ -1301,6 +1301,12 @@ const EVENTS = [
         fatalCause:"Killed trying to burn the Iron Orchard." },
       success:{ text:"It takes eleven days and it works, in the end, because everything works in the end if you are willing to still be standing there.", effects:{ stats:{ vitality:-6, willpower:4, renown:4 }, kill:{ rank:2, size:1 }, goto:"sn_resolve" } },
       failure:{ text:"It half-burns. Half is enough for the Nightmare to lose coherence, and not enough for anyone to call it conquered cleanly.\n\nYou are eleven days in the smoke and you come out of it with your lungs ruined and a hand you will never fully close again.", effects:{ stats:{ vitality:-8 }, goto:"sn_resolve" } } },
+    { label:"Walk in with empty hands and pick one, the way the farmers did.", hint:"Perception. Somebody planted this. It must have been harvested once.",
+      check:{ stat:"perception", dc:4, dcSelf:true, fatal:3, fatalKind:"nightmare",
+        fatalText:"You pick the wrong one. The branch it hangs from has been holding it at the ready.",
+        fatalCause:"Killed under the first tree of the Iron Orchard, reaching for a knife." },
+      success:{ text:"There is one that turns easily on its stem. It is a kitchen knife, a small one, for apples. It comes away in your hand.\n\nThe tree has waited longer than there have been words for somebody to take one because they needed it. It lets go of all the others. It rains iron for a minute, and none of it touches you.", effects:{ stats:{ perception:4, renown:5 }, kill:{ rank:2, size:1 }, goto:"sn_resolve" } },
+      failure:{ text:"You take one that was not ripe. The whole row swings round to look. You get it out of the orchard, which is what a harvest is, and you leave a good deal of yourself on the way.", effects:{ stats:{ vitality:-7, perception:1 }, goto:"sn_resolve" } } },
   ]
 },
 {
@@ -2114,6 +2120,12 @@ const EVENTS = [
         fatalCause:"Overrun at the bench of the Uncounted Debts." },
       success:{ text:"It takes every bailiff the court can field and the better part of a day, but you reach the seat and put your hand on the founding page before anything can stop you, and the courthouse folds without ever managing a final ruling.", effects:{ stats:{ vitality:-6, renown:6 }, kill:{ rank:2, size:1 }, goto:"sn_resolve" } },
       failure:{ text:"You reach the bench. You do not reach the page. What is left of you is escorted from the gallery and the docket, absurdly, is marked settled in full.", effects:{ stats:{ vitality:-8 }, goto:"sn_resolve" } } },
+    { label:"Ask the judge what they are owed.", hint:"Perception. Six hundred years on the bench, and nobody has asked.",
+      check:{ stat:"perception", dc:4, dcSelf:true, fatal:3, fatalKind:"nightmare",
+        fatalText:"The judge begins to answer. The bailiffs have never heard that voice say anything but a sum, and they do not take it well.",
+        fatalCause:"Removed from the bench of the Uncounted Debts for an improper question." },
+      success:{ text:"The judge puts down the pen. It takes them until evening to remember: a horse, lent to a cousin, in the first year. It never came back.\n\nYou write it down. You pay it, in coin, out of your own pocket, and the judge signs for it with a shaking hand. That was the entry. There is nothing else in the book.", effects:{ stats:{ perception:4, renown:6, essence:-1 }, flags:{ add:["struck_ledger"] }, goto:"sn_resolve" } },
+      failure:{ text:"\"Owed,\" says the judge, and weeps, and cannot stop. The court adjourns in confusion with you underneath it.", effects:{ stats:{ vitality:-7, perception:1 }, goto:"sn_resolve" } } },
   ]
 },
 
