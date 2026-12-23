@@ -228,14 +228,14 @@ years("transcendent", 40)({
   title:"They've Built A House Round You",
   text:"You sat down under a tree because you were tired. That's the last thing you remember.\n\nThere isn't a tree now. There's a roof. Somebody has built a small house round you, with a door, and curtains. There's a bird's nest in your left hand, with two eggs in it. On the wall there's a box with a slot: FOR THE UPKEEP OF THE SLEEPER.\n\nA boy with a broom is staring at you with his mouth open. \"You're not supposed to do that,\" he says. It has been forty years.",
   choices:[
-    { label:"Put a finger to your lips, and shut your eyes again until the eggs hatch.", effects:{ stats:{ tether:4, willpower:3 } },
+    { label:"Put a finger to your lips, and shut your eyes again until the eggs hatch.", effects:{ stats:{ tether:4, willpower:3, essence:3 } },
       text:"He doesn't tell anybody. He comes every day, and he sweeps, and he whispers the news to you: who's married, who's got a new cow.\n\nThey hatch in May. When the last one's gone you get up, and put some money in the box, and leave by the window. The village still has a sleeper. He's a very good likeness, and he's made of wax, and the boy's in charge of him." },
-    { label:"Ask him what you've missed.", effects:{ stats:{ cunning:3, perception:2, renown:1 } },
+    { label:"Ask him what you've missed.", effects:{ stats:{ cunning:3, perception:2, renown:1, essence:3 } },
       text:"He thinks about it hard. \"There was a flood,\" he says. \"There was a war, but it didn't come here, because of you. They saw you through the window, and went round.\" He counts on his fingers. \"We won the cup.\"\n\nYou've never done as much good in your life. You did it with your mouth open. They show you the cup." },
     { label:"Get up at once. Forty years! There must be a hundred things on fire.", hint:"Willpower. It might be true.",
       check: self("willpower", 5),
-      success:{ text:"There are a hundred and six. You put them out, one after the other, and it takes you three years, and you don't sit down once.\n\nYou've still got the nest. You carried it the whole way, in your left hand. You fought a thing in the hills with the right one, and it didn't lose an egg.", effects:{ stats:{ willpower:3, vitality:2, renown:4 }, years:3 } },
-      failure:{ text:"You run all the way to the control room. There's nobody there that you know. A young woman looks up at you from the desk, and then at the portrait on the wall, and then at you.\n\n\"We've managed,\" she says. She doesn't mean it unkindly. She gets you a chair, and you find that you don't want to sit down in it.", effects:{ stats:{ willpower:-2, tether:-2, perception:1 } } } },
+      success:{ text:"There are a hundred and six. You put them out, one after the other, and it takes you three years, and you don't sit down once.\n\nYou've still got the nest. You carried it the whole way, in your left hand. You fought a thing in the hills with the right one, and it didn't lose an egg.", effects:{ stats:{ willpower:3, vitality:2, renown:4, essence:3 }, years:3 } },
+      failure:{ text:"You run all the way to the control room. There's nobody there that you know. A young woman looks up at you from the desk, and then at the portrait on the wall, and then at you.\n\n\"We've managed,\" she says. She doesn't mean it unkindly. She gets you a chair, and you find that you don't want to sit down in it.", effects:{ stats:{ willpower:-2, tether:-2, perception:1, essence:3 } } } },
   ],
 }),
 years("transcendent", 60)({
@@ -243,13 +243,13 @@ years("transcendent", 60)({
   title:"Everybody Knows",
   text:"You take another name, and a small shop, in a town called Pell. You sell nails and string. You wear a cardigan. For sixty years nobody's got any idea who you are.\n\nOne morning you come down to open up, and there's a tray on the step, with a cake on it. The card says HAPPY SIXTIETH, FROM ALL OF US. Under that somebody has written, very small: *you haven't changed a bit, dear.*\n\nIt occurs to you that the whole town has been buying a great deal of string.",
   choices:[
-    { label:"Say nothing. Open the shop.", effects:{ stats:{ tether:6 } },
+    { label:"Say nothing. Open the shop.", effects:{ stats:{ tether:6, essence:3 } },
       text:"\"Morning, Mr. Brown,\" says the baker. Your name wasn't Brown yesterday. You've never been able to remember what you'd told them, and it seems that they've been taking turns to guess.\n\n\"Morning,\" you say. \"String?\" He buys six balls. He's got a whole room of it, you find out later. They all have." },
     { label:"Ask them what gave you away.", hint:"Perception. You thought that you'd been so careful.",
       check: self("perception", 4),
-      success:{ text:"They look at each other. It was the first week, says the baker. There was that runaway cart, and you'd stopped it with your foot, and then you'd pretended to limp.\n\n\"On the wrong side,\" says his wife. You make them tell you everything else. It takes all evening. You've never learned as much about yourself from anybody.", effects:{ stats:{ perception:4, tether:4 } } },
-      failure:{ text:"\"Gave what away?\" says the baker. He's a terrible actor. The whole street has got its face in its hands.\n\nThey've all decided to protect you, you see. Sixty years, three mayors. They'd stood in front of your shop once with pitchforks, facing outwards, all night, and you'd slept through it.", effects:{ stats:{ tether:5, willpower:1 } } } },
-    { label:"Leave that night. They aren't safe if they know.", effects:{ stats:{ cunning:2, willpower:2, tether:-5 } },
+      success:{ text:"They look at each other. It was the first week, says the baker. There was that runaway cart, and you'd stopped it with your foot, and then you'd pretended to limp.\n\n\"On the wrong side,\" says his wife. You make them tell you everything else. It takes all evening. You've never learned as much about yourself from anybody.", effects:{ stats:{ perception:4, tether:4, essence:3 } } },
+      failure:{ text:"\"Gave what away?\" says the baker. He's a terrible actor. The whole street has got its face in its hands.\n\nThey've all decided to protect you, you see. Sixty years, three mayors. They'd stood in front of your shop once with pitchforks, facing outwards, all night, and you'd slept through it.", effects:{ stats:{ tether:5, willpower:1, essence:3 } } } },
+    { label:"Leave that night. They aren't safe if they know.", effects:{ stats:{ cunning:2, willpower:2, tether:-5, essence:3 } },
       text:"You leave the keys in the string drawer. You're six miles up the road when you turn round to look at it, and every window in Pell has got a lamp in it.\n\nThey were there to wave. They'd thought that you might go. You walk backwards for a while." },
   ],
 }),
@@ -260,11 +260,11 @@ years("transcendent", 35)({
   choices:[
     { label:"\"What's wrong with the main character?\"", hint:"Willpower. You did ask.",
       check: self("willpower", 5),
-      success:{ text:"\"Well, what do they WANT?\" says Mr. Pask. \"They go here, they kill that. Everybody else in the book wants something.\"\n\nYou go home and sit there with the pencil. It takes you a year to write one more page. He rings you up the night he gets it. He doesn't say anything about it for a while. \"Yes,\" he says. \"That'd do it.\"", effects:{ stats:{ willpower:5, tether:3 } } },
-      failure:{ text:"He tells you. He's got notes. You're cold, it seems, on page forty, and you're smug on page ninety.\n\nYou take the whole thing home and put it in the stove. Then you pull out page forty with your bare hand, and read it, and put it back in.", effects:{ stats:{ willpower:-2, perception:2, tether:-1 } } } },
-    { label:"Make yourself braver, and taller, and print it.", effects:{ stats:{ renown:7, tether:-2, cunning:2 } },
+      success:{ text:"\"Well, what do they WANT?\" says Mr. Pask. \"They go here, they kill that. Everybody else in the book wants something.\"\n\nYou go home and sit there with the pencil. It takes you a year to write one more page. He rings you up the night he gets it. He doesn't say anything about it for a while. \"Yes,\" he says. \"That'd do it.\"", effects:{ stats:{ willpower:5, tether:3, essence:3 } } },
+      failure:{ text:"He tells you. He's got notes. You're cold, it seems, on page forty, and you're smug on page ninety.\n\nYou take the whole thing home and put it in the stove. Then you pull out page forty with your bare hand, and read it, and put it back in.", effects:{ stats:{ willpower:-2, perception:2, tether:-1, essence:3 } } } },
+    { label:"Make yourself braver, and taller, and print it.", effects:{ stats:{ renown:7, tether:-2, cunning:2, essence:3 } },
       text:"It sells four million copies. There's a film. The actor comes to see you to ask about the sword, and he's so tall, and he's so sure.\n\nYou see children in the street, being you. One of them does it much better than the others. She's sitting on a wall with her head down, not saying anything. The rest of them have told her that she's playing it wrong." },
-    { label:"Take yourself out of it. Leave only the others.", effects:{ stats:{ tether:6, renown:-2, perception:1 } },
+    { label:"Take yourself out of it. Leave only the others.", effects:{ stats:{ tether:6, renown:-2, perception:1, essence:3 } },
       text:"It's four hundred pages of people being saved by nobody. A hand comes into the sentence, and then it goes out again. Mr. Pask prints two hundred copies and thinks that he's mad.\n\nPeople find each other because of it. There's an old man who says, that's my mother, on page six. They have a picnic every year. You go. You tell them that you're a fan." },
   ],
 }),
@@ -275,13 +275,13 @@ years("supreme", 300)({
   title:"The Last One Who Speaks It",
   text:"One morning you say something out loud, and nobody understands it. It's the language that you grew up with. You've been speaking it to the clerks for years, it turns out, and they've been guessing.\n\nMr. Finch's great-granddaughter looks into it for you. There's one other speaker left alive. It lives in a monastery, in the mountains. It's a hundred and four, and it's a parrot.\n\nIt looks at you with one eye. \"Shut that bloody door,\" it says, in your mother's accent.",
   choices:[
-    { label:"Shut the door. Pull up a chair.", effects:{ stats:{ tether:7, willpower:1 } },
+    { label:"Shut the door. Pull up a chair.", effects:{ stats:{ tether:7, willpower:1, essence:3 } },
       text:"It used to belong to a sailor's widow. It's got about four hundred words, and most of them are about soup, and weather, and who's a silly girl, then.\n\nYou go up every month. You talk about soup. When it dies you're the only one left, and you find that you've started telling clerks to shut that bloody door, and that they all do it, and that some of them have begun to say it to each other." },
     { label:"Teach it to a school. All of it, from the beginning.", hint:"Cunning. Nobody learns a language because it's sad.",
       check: self("cunning", 5),
-      success:{ text:"You start with the swearing. By Friday there's a queue.\n\nIn a hundred years they're writing love letters in it, and getting the endings wrong, in a way that you slowly realise isn't wrong any more. A girl tells you that you talk like an old book. She says it in your own language. You could kiss her.", effects:{ stats:{ cunning:3, tether:5, renown:4 } } },
-      failure:{ text:"Forty come, and then twelve, and then one. He's called Emil, and he comes for eleven years, and he's got no ear for it at all.\n\nHe asks for it to be read at his funeral. You're the only one there who knows that he's asked, in perfect seriousness, for a hot soup and a following wind.", effects:{ stats:{ tether:3, willpower:1 } } } },
-    { label:"Let it go. You've got a city to run.", effects:{ stats:{ willpower:4, perception:1, tether:-4 } },
+      success:{ text:"You start with the swearing. By Friday there's a queue.\n\nIn a hundred years they're writing love letters in it, and getting the endings wrong, in a way that you slowly realise isn't wrong any more. A girl tells you that you talk like an old book. She says it in your own language. You could kiss her.", effects:{ stats:{ cunning:3, tether:5, renown:4, essence:3 } } },
+      failure:{ text:"Forty come, and then twelve, and then one. He's called Emil, and he comes for eleven years, and he's got no ear for it at all.\n\nHe asks for it to be read at his funeral. You're the only one there who knows that he's asked, in perfect seriousness, for a hot soup and a following wind.", effects:{ stats:{ tether:3, willpower:1, essence:3 } } } },
+    { label:"Let it go. You've got a city to run.", effects:{ stats:{ willpower:4, perception:1, tether:-4, essence:3 } },
       text:"\"Goodnight, my duck,\" says the parrot, when you're at the door.\n\nThat's what it was. That's what she used to say. You'd had it on the tip of your tongue for a thousand years." },
   ],
 }),
@@ -290,13 +290,13 @@ years("supreme", 200)({
   title:"Somebody's Been Fixing Your Wall",
   text:"Every spring you walk round the walls of your {{fort}} and look for cracks. It takes a week. You've done it for two hundred years.\n\nFor the last thirty there haven't been any. Somebody has been round before you. The mortar's still wet, here and there, and it's better than yours.\n\nThis year you go a week early. There's a ladder. On the ladder there's a very small, very old thing with too many hands, out of the dark, with a bucket. It sees you, and it freezes. It's got mortar on its nose.",
   choices:[
-    { label:"Hold the ladder.", effects:{ stats:{ tether:4, perception:2, renown:-1 }, flags:{ add:["yb_mason"] } },
+    { label:"Hold the ladder.", effects:{ stats:{ tether:4, perception:2, renown:-1, essence:3 }, flags:{ add:["yb_mason"] } },
       text:"It finishes the row. It shows you, with four of the hands, how to put the edge of the trowel in. It's been cold out there, you gather, and it's seen the lamps. It thought that if the wall was good enough, somebody might ask who'd built it.\n\nYou ask who built it. It takes its hat off. It hasn't got a hat. It does the thing with its hand, though." },
     { label:"Ask how many of them there are, out there, looking at the lamps.", hint:"Willpower. You've got forty thousand people who lost somebody to things like that.",
       check: self("willpower", 5),
-      success:{ text:"There are six hundred. They've got their own buckets.\n\nIt takes you the rest of the century to get forty thousand people to agree, and you do it door by door. On the first night they come in through the gate in a long line, holding on to each other, with their heads down. A baker comes out and gives the first of them a roll. It's the longest silence you ever stood in.", effects:{ stats:{ willpower:5, tether:5, renown:3 }, flags:{ add:["yb_mason"] } } },
-      failure:{ text:"You ask it wrong. You're {{a r4}}, and you've got a sword on, and it's a very small thing on a ladder. It drops the bucket and runs.\n\nThere are cracks again, the next spring. You fill them in yourself. You leave a lamp out, and a roll, and in the morning the roll's still there.", effects:{ stats:{ willpower:-2, tether:-1, perception:1 } } } },
-    { label:"Kill it. It knows where every stone is.", effects:{ stats:{ vitality:2, cunning:1, tether:-4 }, kill:{ rank:3, size:1 } },
+      success:{ text:"There are six hundred. They've got their own buckets.\n\nIt takes you the rest of the century to get forty thousand people to agree, and you do it door by door. On the first night they come in through the gate in a long line, holding on to each other, with their heads down. A baker comes out and gives the first of them a roll. It's the longest silence you ever stood in.", effects:{ stats:{ willpower:5, tether:5, renown:3, essence:3 }, flags:{ add:["yb_mason"] } } },
+      failure:{ text:"You ask it wrong. You're {{a r4}}, and you've got a sword on, and it's a very small thing on a ladder. It drops the bucket and runs.\n\nThere are cracks again, the next spring. You fill them in yourself. You leave a lamp out, and a roll, and in the morning the roll's still there.", effects:{ stats:{ willpower:-2, tether:-1, perception:1, essence:3 } } } },
+    { label:"Kill it. It knows where every stone is.", effects:{ stats:{ vitality:2, cunning:1, tether:-4, essence:3 }, kill:{ rank:3, size:1 } },
       text:"It doesn't fight. It puts four of its hands over its head, and with the other two it holds the bucket up, so as not to spill it.\n\nYou were right to do it. You've got a whole city behind that wall. The bit that it was working on is the only bit that's still standing, nine hundred years later." },
   ],
 }),
@@ -403,11 +403,16 @@ answer({
     said[m[1]]++;
     return Lexicon.text(list[i]);
   });
-  /* Two empty stretches in one rank are enough. The next Well turns up. */
+  /* Two empty stretches in one rank are enough. The next Well turns up, and
+     so much time has trained you up to what it asks for. */
   Hooks.on("choose", (s, ev, c) => {
     if (ev.id !== "quiet_years" || c.effects?.seek || (s.quiet?.[s.chapter] ?? 0) < 2) return;
-    const offer = EVENTS.find(e => Engine.isOffer(e) && (e.chapter === s.chapter || e.requires?.chapter?.includes(s.chapter)) && Engine.meets(s, e.requires));
-    if (offer) s.pending = offer.id;
+    const offer = EVENTS.find(e => Engine.isOffer(e) && !e.requires?.overreach && (e.chapter === s.chapter || e.requires?.chapter?.includes(s.chapter)) &&
+      Engine.meets(s, { ...e.requires, stats: undefined }));
+    if (!offer) return;
+    for (const [id, r] of Object.entries(offer.requires?.stats ?? {}))
+      if (r.min != null) s.stats[id] = Math.max(s.stats[id] ?? 0, Engine.clampStat(id, r.min, s));
+    s.pending = offer.id;
   });
 
   /* ---------- the answer to your First Ordeal changes with each life ---------- */
