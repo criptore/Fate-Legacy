@@ -122,9 +122,10 @@ Pack.add({
     Hooks.on("choose", (s, ev) => {
       if (ev.id === "tn3_3" && !s.dead && s.pending === "tn_resolve") s.fleetReturned = true;
     });
-    Hooks.on("text", (str, s) => s?.fleetReturned && s.current === "tn_resolve"
-      ? "You spent twelve years at sea. Out here, no time has passed at all. Your hands still feel for the ropes.\n\n" + str
-      : str);
-    Hooks.on("draw", (s, ev) => { if (ev.id !== "tn_resolve") s.fleetReturned = false; });
+    Hooks.on("draw", (s, ev) => {
+      if (ev.id === "tn_resolve" && s.fleetReturned)
+        s.prelude = { id: ev.id, text: "You spent twelve years at sea. Out here, no time has passed at all. Your hands still feel for the ropes." };
+      s.fleetReturned = false;
+    });
   },
 });

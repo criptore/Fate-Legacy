@@ -278,6 +278,11 @@ body.in-game .theme-toggle{display:none}
 .roll.fail .roll-head{color:var(--red-text)}
 .roll-line{font-size:16px;color:var(--ink-body)}
 .outcome-text{margin:0;font-style:italic;color:var(--ink-dim)}
+.term{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:help;display:inline}
+.term,.term-look{text-decoration:underline dotted var(--gold);text-decoration-thickness:1px;text-underline-offset:4px}
+.term:hover,.term[aria-expanded="true"]{color:var(--gold)}
+.term-tip{position:absolute;z-index:50;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:10px 14px;background:var(--bg-2);border:1px solid var(--gold);color:var(--ink-body);font-size:16px;line-height:1.4;animation:fade .15s ease}
+.term-tip b{font-family:var(--f-sc);font-weight:400;color:var(--gold);margin-right:4px}
 .outcome .note{font-size:15px;color:var(--ink-dim)}
 .deltas{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-sc);font-size:15px}
 .delta.up{color:var(--gold)} .delta.down{color:var(--red-text)}
@@ -414,9 +419,9 @@ textarea.field{resize:vertical}
 .guide-runes{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px}
 .guide-rune{display:flex;gap:12px;align-items:center;font-size:16px;line-height:1.35}
 .guide-rune .ring{flex:none}
-.guide-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 4px}
-.guide-dots i{width:7px;height:7px;border-radius:50%;border:1px solid var(--line-2)}
-.guide-dots i.on{background:var(--red-text);border-color:var(--red-text)}
+.guide-words{margin:0;font-size:16px;line-height:1.4}
+.guide-words dt{font-family:var(--f-sc);color:var(--gold)}
+.guide-words dd{margin:0 0 10px}
 .guide-nav{display:flex;align-items:center;gap:8px;margin-top:12px}
 .guide-nav .btn-primary{width:auto;margin-left:auto;padding:12px 26px}
 .btn-guide{align-self:center}

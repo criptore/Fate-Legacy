@@ -27,6 +27,8 @@ it after a bar: `"Breach|Breaches"`. Then run `node tools/validate.js`.
 - `{rival}`, `{opening}` and other names in single braces are something else:
   they are replaced during a life.
 - `validate.js` fails on a token that does not exist.
+- Players can tap a name to read what it means. The line is in
+  `js/modules/glossary.js`, under the same key.
 
 ## Ids never change
 
