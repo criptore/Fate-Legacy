@@ -1033,6 +1033,7 @@
   el.sheet.onclick = e => { if (e.target === el.sheet) closeSheet(); };
   addEventListener("keydown", e => { if (e.key === "Escape" && !el.sheet.hidden) closeSheet(); });
   function quit() {
+    if (S?.dead && Save.read()) { closeSheet(); return end(); }
     if (!S || S.dead) { closeSheet(); Save.clear(); show("home"); return boot(); }
     if (!confirm("End this life here? It keeps its end page, its card and its place in the Hall.")) return;
     closeSheet();
@@ -1075,12 +1076,16 @@
 
   function boot() {
     const box = Save.read();
-    /* A tab closed between the last roll and the last question. */
-    const open = box?.state && (!box.state.dead || Hooks.collect("lastChance", box.state).length);
-    if (open) {
+    /* The save is only cleared by the end page. A dead life still in it means
+       the tab was closed before that page: Continue goes on to it. */
+    if (box?.state) {
       el.btnContinue.hidden = false;
       el.btnContinue.onclick = () => resume(box.state);
       const r = RANKS[box.state.rank];
+      if (box.state.dead) {
+        el.saveInfo.textContent = `${box.state.name ? `${box.state.name}'s` : "This"} life is over. You haven't seen its last page yet.`;
+        return;
+      }
       el.saveInfo.textContent = `${box.state.name ? `${box.state.name}: a` : "A"} life in progress. ${r.common}, age ${Math.floor(box.state.ageDays / Engine.DAYS_PER_YEAR).toLocaleString()}.`;
     } else {
       el.btnContinue.hidden = true;
