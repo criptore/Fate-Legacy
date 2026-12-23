@@ -56,7 +56,7 @@
 
   Hooks.on("text", (str, s) => {
     const h = s?.house ?? s?.bornTo;
-    return str && (h || s?.name) ? str.replace(/\{house\}/g, h?.name ?? surname(s)).replace(/\{heir\}/g, h?.heir ?? "your heir") : str;
+    return str && s ? str.replace(/\{house\}/g, h?.name ?? surname(s)).replace(/\{heir\}/g, h?.heir ?? "your heir") : str;
   });
   Hooks.on("checkMods", (s, c) => standing(s) && c.check.stat === VIRTUE[s.house.virtue].stat ? { label: `House ${s.house.name}`, value: 1 } : null);
   Hooks.on("cardNote", (s, c) => {
