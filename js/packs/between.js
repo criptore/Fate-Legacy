@@ -163,23 +163,23 @@ call({
 }),
 
 /* ======================== YEARS, CHAMPION ======================== */
-years("ascended", 11)({
+years("ascended", 6)({
   id:"yb_piano",
   title:"Mrs. Slate Teaches You The Piano",
-  text:"Mrs. Imogen Slate lives under you, and she can hear you walking about at night. She's seventy-four. She comes upstairs in her dressing gown and knocks on your door.\n\n\"If you're going to be awake anyway,\" she says, \"you can be useful.\" She has got a piano. She can't manage the stairs with the shopping any more. She thinks that you might come to an arrangement.\n\nIt goes on for eleven years.",
+  text:"Mrs. Imogen Slate lives under you, and she can hear you walking about at night. She's seventy-four. She comes upstairs in her dressing gown and knocks on your door.\n\n\"If you're going to be awake anyway,\" she says, \"you can be useful.\" She has got a piano. She can't manage the stairs with the shopping any more. She thinks that you might come to an arrangement.\n\nIt goes on for six years.",
   choices:[
     { label:"Practise every night, until you're good.", effects:{ stats:{ willpower:3, perception:2 } },
-      text:"You never are. You've got a swordsman's hands. But in the ninth year you get to the end of something slow without a mistake, and there's a silence, and then a knock on the ceiling from the people underneath.\n\nShe leaves you the piano. It takes six men to bring it up. She's written on the lid, in chalk, inside, where only you'd see: WRISTS." },
+      text:"You never are. You've got a swordsman's hands. But in the fifth year you get to the end of something slow without a mistake, and there's a silence, and then a knock on the ceiling from the people underneath.\n\nShe leaves you the piano. It takes six men to bring it up. She's written on the lid, in chalk, inside, where only you'd see: WRISTS." },
     { label:"Skip the lessons. Carry the shopping, and stay to talk.", effects:{ stats:{ tether:4, cunning:1 } },
       text:"She was a spy, it turns out. In a small way. She once stole a hat. She tells you things about reading a room that nobody ever taught you, and she always beats you at cards.\n\nAt the end she's got her eyes shut and you think that she's asleep. \"There's a floorboard under the piano,\" says Mrs. Slate. It's the hat." },
     { label:"Do your training up there instead. She'll get used to it.", effects:{ stats:{ vitality:3, tether:-1 } },
       text:"She does get used to it. She plays while you train. You hear it come up through the floor, marches for the sword, and something in three-four for the footwork.\n\nOne spring there isn't any music. You've done the whole hour before you notice, and then you go downstairs, and you're four days late." },
   ],
 }),
-years("ascended", 9)({
+years("ascended", 5)({
   id:"yb_dog",
   title:"The Dog Is Eleven",
-  text:"A man on your street goes into hospital, and doesn't come out, and you end up with his dog. It's brown. It's called Admiral. \"He's eleven,\" says the man's daughter. \"So it won't be for long.\"\n\nThat was nine years ago. You've been to the vet. She has looked at the teeth and looked at the papers, and looked at Admiral, who was looking out of the window.\n\n\"He's eleven,\" says the vet.",
+  text:"A man on your street goes into hospital, and doesn't come out, and you end up with his dog. It's brown. It's called Admiral. \"He's eleven,\" says the man's daughter. \"So it won't be for long.\"\n\nThat was five years ago. You've been to the vet. She has looked at the teeth and looked at the papers, and looked at Admiral, who was looking out of the window.\n\n\"He's eleven,\" says the vet.",
   choices:[
     { label:"Don't ask any more questions. Buy a bigger bag of food.", effects:{ stats:{ tether:4 }, flags:{ add:["yb_admiral"] } },
       text:"He sleeps across your feet. He doesn't bark at the postman. Every few years something comes up your stairs at night, something large, and stops outside the door, and there's a kind of conversation, very low, and it goes away again.\n\nYou buy him a good collar. He's going to need one that lasts." },
@@ -191,32 +191,32 @@ years("ascended", 9)({
       text:"At the first {{rift}} he sits down in front of it and scratches his ear. Nothing comes out. After an hour you go in to see why. They're all at the far end, pressed up against the wall.\n\nYou get a reputation. He gets a sausage. It's how you both like it." },
   ],
 }),
-years("ascended", 14)({
+years("ascended", 7)({
   id:"yb_sergeant",
   title:"Sergeant Kemble's Yard",
-  text:"There's a yard behind the bus station where an old woman teaches people to fight with a broom. She's got no {{gift}}. Her name's Oda Kemble, she was a sergeant, and it says NO MAGIC on the gate.\n\nYou go in for a laugh. You're {{a r2}}. She hits you eleven times before you can get your hands up.\n\n\"You've been letting it do the work,\" says Sergeant Kemble. \"Six o'clock tomorrow. Bring a broom.\" You go for fourteen years.",
+  text:"There's a yard behind the bus station where an old woman teaches people to fight with a broom. She's got no {{gift}}. Her name's Oda Kemble, she was a sergeant, and it says NO MAGIC on the gate.\n\nYou go in for a laugh. You're {{a r2}}. She hits you eleven times before you can get your hands up.\n\n\"You've been letting it do the work,\" says Sergeant Kemble. \"Six o'clock tomorrow. Bring a broom.\" You go for seven years.",
   choices:[
     { label:"Do every single thing she tells you.", effects:{ stats:{ vitality:3, willpower:2 } },
       text:"You sweep the yard for the whole of the first year. In the second she lets you hold the broom the other way up.\n\nThe day you finally hit her, she looks at the mark on her sleeve and sits down on a bucket and laughs until she has to take her teeth out. \"Go on, then,\" she says. \"Shut the gate behind you.\"" },
     { label:"Cheat. Use your {{gift}}, just a little, when she isn't looking.", hint:"Cunning. She was a sergeant for forty years.",
       check: self("cunning", 6),
-      success:{ text:"It takes her until the fourteenth year to catch you. You've never seen anybody so pleased. \"All this TIME?\" she says.\n\nShe makes you show her how, slowly. She writes it on the gate, under NO MAGIC: UNLESS I DON'T NOTICE.", effects:{ stats:{ cunning:4, essence:2 } } },
+      success:{ text:"It takes her until the seventh year to catch you. You've never seen anybody so pleased. \"All this TIME?\" she says.\n\nShe makes you show her how, slowly. She writes it on the gate, under NO MAGIC: UNLESS I DON'T NOTICE.", effects:{ stats:{ cunning:4, essence:2 } } },
       failure:{ text:"She puts down the broom. \"Oh, dear,\" says Sergeant Kemble, sadly, and she goes indoors, and doesn't come out again until you've gone.\n\nThe gate's shut the next morning. It's shut every morning. You can hear them all in there, at six, sweeping.", effects:{ stats:{ cunning:1, willpower:-2, tether:-1 } } } },
     { label:"Bring her the ones that nobody else can teach.", effects:{ stats:{ tether:2, renown:3 }, org:{ grow:1 } },
       text:"You bring her a boy who bites. You bring her a girl who's only ever been praised. You bring her two that the {{houses}} threw out. She looks at each of them for a long time, and gives each of them a broom.\n\nThere are forty people at her funeral that you'd trust with your life. They sweep the road in front of the car." },
   ],
 }),
-years("ascended", 12)({
+years("ascended", 6)({
   id:"yb_thursday",
   title:"Your Move",
   text:"On Thursdays you play chess in the park with a man called Anton Reyes. He's a plumber. He's no good. Neither are you.\n\nOne Thursday there's a younger man on his side of the board, with his eyes. \"Dad says that it's your move,\" he says. \"He said to say he was winning.\"\n\nYou both look down at the board. He wasn't.",
   choices:[
     { label:"Let the son win it for him.", effects:{ stats:{ tether:3, cunning:1 } },
-      text:"It's harder than winning. You have to give away a rook as if you'd forgotten about it. He writes the score down on the back of his hand, to tell the hospital.\n\nHe comes the next Thursday, too. After twelve years there's a girl of six with him, who climbs up on the bench and beats you in nine moves, and nobody has let her." },
+      text:"It's harder than winning. You have to give away a rook as if you'd forgotten about it. He writes the score down on the back of his hand, to tell the hospital.\n\nHe comes the next Thursday, too. After six years there's a girl of five with him, who climbs up on the bench and beats you in nine moves, and nobody has let her." },
     { label:"Play properly. Anton would know.", hint:"Perception. You've never once really tried.",
       check: self("perception", 4),
       success:{ text:"You see it, all of a sudden, the whole board, as if somebody had lit it from underneath. You win in four.\n\n\"He said you'd do that, one of these days,\" says the son. He gives you an envelope. It's got ten in it, and a note: ABOUT TIME. You've never been able to look at a street the old way since.", effects:{ stats:{ perception:4, willpower:1 } } },
-      failure:{ text:"You lose. You try as hard as you've ever tried at anything, and a young man who doesn't know how the horse goes beats you with it.\n\n\"Dad's going to be unbearable,\" he says. He is. He's unbearable for nine more years.", effects:{ stats:{ tether:3 } } } },
+      failure:{ text:"You lose. You try as hard as you've ever tried at anything, and a young man who doesn't know how the horse goes beats you with it.\n\n\"Dad's going to be unbearable,\" he says. He is. He's unbearable for five more years.", effects:{ stats:{ tether:3 } } } },
     { label:"Leave the board as it is.", effects:{ stats:{ willpower:3, tether:-1 } },
       text:"You ask the park to put a glass box over it. You still go on Thursdays. You sit on your side.\n\nPeople start to leave things on the other side: a sandwich, a scarf, a pipe wrench. There's a rumour that the game's about something. Two armies once agreed not to fight until somebody had moved." },
   ],
