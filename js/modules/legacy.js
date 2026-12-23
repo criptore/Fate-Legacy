@@ -154,7 +154,7 @@
     const deepest = Math.max(...list.map(e => e.rank));
     const rows = list.slice(0, 8).map(e => `
       <li><b>${esc(RANKS[e.rank].name)}</b>
-        <span>${e.name ? `<strong>${esc(e.name)}</strong>${e.byname ? `, ${esc(e.byname)}` : ""}. ` : ""}${esc(e.epithet ? `Remembered as ${e.epithet}. ` : "")}${esc(originName(e.origin))}, ${e.age} years${e.aspect ? `, ${esc(e.aspect)}` : ""}.
+        <span>${e.name ? `<strong>${esc(e.name)}</strong>${e.byname ? `, ${esc(e.byname)}` : ""}. ` : ""}${esc(e.epithet && e.epithet !== e.byname ? `Remembered as ${e.epithet}. ` : "")}${esc(originName(e.origin))}, ${e.age} years${e.aspect ? `, ${esc(e.aspect)}` : ""}.
         <i>${esc(e.cause)}</i></span></li>`).join("");
     home.innerHTML = `<section class="hall">
       <h3 class="section-title">Hall of Past Lives</h3>

@@ -45,8 +45,8 @@
 <link rel="icon" href="data:," />
 <link rel="preload" href="fonts/jacquard-24-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/crimson-pro-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/tokens.css?v=0.6.1" />
-<link rel="stylesheet" href="css/main.css?v=0.6.1" />
+<link rel="stylesheet" href="css/tokens.css?v=0.7.0" />
+<link rel="stylesheet" href="css/main.css?v=0.7.0" />
 <!-- Anonymous visit counter (GoatCounter): no cookies, no personal data,
      nothing stored in the browser. It counts page views, plus two events
      sent from js/ui.js (a life started, a life ended and how far it got),
@@ -69,6 +69,7 @@
         <button class="btn" id="btn-new">New Life</button>
         <button class="btn btn-ghost btn-guide" id="btn-guide-home" type="button">How to play</button>
         <button class="btn btn-ghost btn-guide hint-toggle" type="button" aria-pressed="false">Stat hints: off</button>
+        <button class="btn btn-ghost btn-guide sound-toggle" type="button" aria-pressed="false">Sound: off</button>
       </div>
       <p class="fineprint" id="home-save-info"></p>
       <div id="home-extra"></div>
@@ -204,6 +205,7 @@
       <div id="sheet-body"></div>
       <div class="sheet-actions">
         <button class="btn hint-toggle" type="button" aria-pressed="false">Stat hints: off</button>
+        <button class="btn sound-toggle" type="button" aria-pressed="false">Sound: off</button>
         <button class="btn theme-switch" type="button">Day mode: off</button>
         <button class="btn btn-primary" id="btn-sheet-close">Close</button>
       </div>
@@ -242,80 +244,86 @@
   </div>
 </div>
 
-<script src="js/hooks.js?v=0.6.1"></script>
-<script src="js/data.js?v=0.6.1"></script>
+<script src="js/hooks.js?v=0.7.0"></script>
+<script src="js/data.js?v=0.7.0"></script>
 <!-- CONTENT PACKS. Each slot below belongs to exactly one pull request,
      which replaces its own comment with a <script> tag. Keep the blank
      lines: they are what lets several packs merge without conflicts. -->
-<script src="js/packs/noon-tribute.js?v=0.6.1"></script>
+<script src="js/packs/noon-tribute.js?v=0.7.0"></script>
 
-<script src="js/packs/fleet-never-lands.js?v=0.6.1"></script>
+<script src="js/packs/fleet-never-lands.js?v=0.7.0"></script>
 
-<script src="js/packs/crown-nobody-wears.js?v=0.6.1"></script>
+<script src="js/packs/crown-nobody-wears.js?v=0.7.0"></script>
 
-<script src="js/packs/fifth-nightmare.js?v=0.6.1"></script>
+<script src="js/packs/fifth-nightmare.js?v=0.7.0"></script>
 
-<script src="js/packs/sixth-nightmare.js?v=0.6.1"></script>
+<script src="js/packs/sixth-nightmare.js?v=0.7.0"></script>
 
-<script src="js/packs/hanging-forest.js?v=0.6.1"></script>
+<script src="js/packs/hanging-forest.js?v=0.7.0"></script>
 
-<script src="js/packs/high-rank-events.js?v=0.6.1"></script>
+<script src="js/packs/high-rank-events.js?v=0.7.0"></script>
 
-<script src="js/packs/divine-era.js?v=0.6.1"></script>
+<script src="js/packs/divine-era.js?v=0.7.0"></script>
 
-<script src="js/packs/new-origins.js?v=0.6.1"></script>
+<script src="js/packs/new-origins.js?v=0.7.0"></script>
 
 <!-- slot:pack-spare-1 -->
 
-<script src="js/packs/consequences.js?v=0.6.1"></script>
+<script src="js/packs/consequences.js?v=0.7.0"></script>
 
-<script src="js/save.js?v=0.6.1"></script>
-<script src="js/engine.js?v=0.6.1"></script>
+<script src="js/save.js?v=0.7.0"></script>
+<script src="js/engine.js?v=0.7.0"></script>
 <!-- MODULES (features built on Hooks). Same rule: one slot per PR. -->
 <!-- arsenal first: the others add to its bar. -->
-<script src="js/modules/arsenal.js?v=0.6.1"></script>
+<script src="js/modules/arsenal.js?v=0.7.0"></script>
 
-<script src="js/modules/aspect-abilities.js?v=0.6.1"></script>
+<script src="js/modules/aspect-abilities.js?v=0.7.0"></script>
 
-<script src="js/modules/natures.js?v=0.6.1"></script>
+<script src="js/modules/natures.js?v=0.7.0"></script>
 
-<script src="js/modules/groundwork.js?v=0.6.1"></script>
+<script src="js/modules/groundwork.js?v=0.7.0"></script>
 
-<script src="js/modules/ageing.js?v=0.6.1"></script>
+<script src="js/modules/ageing.js?v=0.7.0"></script>
 
-<script src="js/modules/pacing.js?v=0.6.1"></script>
+<script src="js/modules/pacing.js?v=0.7.0"></script>
 
-<script src="js/modules/locks.js?v=0.6.1"></script>
+<script src="js/modules/locks.js?v=0.7.0"></script>
 
-<script src="js/modules/rival.js?v=0.6.1"></script>
+<script src="js/modules/rival.js?v=0.7.0"></script>
 
-<script src="js/modules/chronicle.js?v=0.6.1"></script>
+<script src="js/modules/chronicle.js?v=0.7.0"></script>
 
-<script src="js/modules/legacy.js?v=0.6.1"></script>
+<script src="js/modules/legacy.js?v=0.7.0"></script>
 
-<script src="js/modules/beginnings.js?v=0.6.1"></script>
+<script src="js/modules/beginnings.js?v=0.7.0"></script>
 
-<script src="js/modules/anchor.js?v=0.6.1"></script>
+<script src="js/modules/anchor.js?v=0.7.0"></script>
 
-<script src="js/modules/daily.js?v=0.6.1"></script>
+<script src="js/modules/daily.js?v=0.7.0"></script>
 
-<script src="js/packs/bynames.js?v=0.6.1"></script>
+<script src="js/packs/bynames.js?v=0.7.0"></script>
 
-<script src="js/packs/overreach.js?v=0.6.1"></script>
+<script src="js/packs/overreach.js?v=0.7.0"></script>
 
-<script src="js/packs/craft.js?v=0.6.1"></script>
+<script src="js/packs/craft.js?v=0.7.0"></script>
 
-<script src="js/packs/sorcery.js?v=0.6.1"></script>
+<script src="js/packs/sorcery.js?v=0.7.0"></script>
 
-<script src="js/packs/houses.js?v=0.6.1"></script>
+<script src="js/packs/houses.js?v=0.7.0"></script>
 
-<script src="js/packs/standing.js?v=0.6.1"></script>
+<script src="js/packs/standing.js?v=0.7.0"></script>
+
+<script src="js/modules/endings.js?v=0.7.0"></script>
+
+<script src="js/modules/end-card.js?v=0.7.0"></script>
+
+<script src="js/modules/sound.js?v=0.7.0"></script>
 
 <!-- slot:module-spare-1 -->
 
 <!-- slot:module-spare-2 -->
 
-<script src="js/ui.js?v=0.6.1"></script>
+<script src="js/ui.js?v=0.7.0"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   addEventListener("load", function () { navigator.serviceWorker.register("sw.js"); });

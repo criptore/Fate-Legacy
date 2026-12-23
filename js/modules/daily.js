@@ -34,7 +34,7 @@
     const pips = RANKS.map((_, i) => i <= s.rank ? "🟥" : "⬛").join("");
     return [`Fate Legacy · Life of the day #${number(date)}`,
       `${pips} ${reached(s)}`,
-      `☾ ${Engine.years(s).toLocaleString("en-US")} years · ${(s.trials ?? []).length} Nightmares · ${s.eventCount} decisions`,
+      `☾ ${Engine.years(s).toLocaleString("en-US")} years · ${(s.trials ?? []).length} Nightmare${(s.trials ?? []).length === 1 ? "" : "s"} · ${s.eventCount} decisions`,
       URL_].join("\n");
   }
 
