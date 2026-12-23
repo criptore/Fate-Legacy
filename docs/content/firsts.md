@@ -7,6 +7,8 @@
   story; the rule itself stays in `natures.js`.
 - `lt_*`: the last time a Champion sees Nadia Kovar, Ennis, or {home}, before
   the centuries start to jump.
+- `toll(...)` adds a cost, and the line that tells it, to a kind choice in
+  another pack.
 - `st_war` is now about Quartermaster Bellamy Rudge.
 - The rank-up cards `sn_resolve`, `tn_resolve` and `fv_resolve` have several
   openings. A player meets a new one in each life.

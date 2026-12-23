@@ -340,6 +340,19 @@ last({
         "You stand there for an afternoon, eating a sandwich, a bit too close. You learn a great deal. It likes cheese. It's left-handed. It's afraid of the old lady with the spade.\n\nYou give her your number. A week later it takes a man from Upper Fenn, sleeve first, and people ask what you were doing there, with a ticket. She rings you after a year. \"I've done it,\" she says. \"It came over on to our side.\"");
       cost("yb_wall", "Hold the ladder.", { stats: { tether: 5, perception: 2, essence: 3, renown: -6 }, org: { grow: -1 }, flags: { add: ["yb_mason"] } },
         "It finishes the row. It shows you, with four of the hands, how to put the edge of the trowel in. It's been cold out there, you gather, and it's seen the lamps. It thought that if the wall was good enough, somebody might ask who'd built it.\n\nSomebody sees you. By the evening it's all over the city: there's a thing on the wall, and you were holding its ladder. Three hundred families pack up and go. You ask who built it, anyway. It takes off a hat that it hasn't got.");
+      /* The same choice, and what it cost, said at the end of it. */
+      const toll = (id, label, stats, more) => { const c = get(id)?.choices.find(x => x.label === label); if (!c) return;
+        c.effects = { ...c.effects, stats: { ...c.effects?.stats, ...stats } }; c.text += more; };
+      toll("cq_found_you", "Let him in. He can have the bed.", { vitality:-3 }, "\n\nYou'd had one year of peace. You'd thought that it might be two.");
+      toll("cq_quiet_friends", "Give them my notes, and take a copy of theirs.", { renown:-4 }, "\n\nOne of the six talks. It isn't Father Dunmore. By the autumn there's a page of your notes on the desk of somebody who smiles at you.");
+      toll("yb_asleep", "Ask him what you've missed.", { tether:-3 }, "\n\nYou ask after everybody you knew, one at a time. He's very sorry. He's got a list, on the back of the box.");
+      toll("yb_thursday", "Let the son win it for him.", { cunning:-1, renown:-2 }, "\n\nThere was {{a rift}} on the first of those Thursdays, two streets off, and you'd had your phone in your coat. Nobody at the hospital knows that. You do.");
+      toll("sh_taxi", "Tell him to buy it a dog bed, and get out.", { renown:-2 }, "\n\nThen there's a week when you don't see it. It ate a parking warden. He's all right. He'd only written half of the ticket.");
+      toll("qy_dinner", "Tell her all of it, including the part with the teeth.", { willpower:-1 }, "\n\nYou sleep very well. She doesn't. There's a light on in her kitchen every night that winter, and it's you who put it there.");
+      toll("qm_lift", "Sit down on the floor like everybody else.", { renown:-3 }, "\n\nThere was somebody waiting for you on the roof. They'd rung nine times. You find out about it in the lobby.");
+      toll("qs_rhyme", "Ask them where they learned it.", { vitality:-2 }, "\n\nYou've been away for three weeks. Two calls had come. The girl who took them for you was nineteen, and she's got a limp now, and she'd like to know how the song goes.");
+      toll("so_teacher", "Ask her why she wears gloves.", { essence:-2 }, "");
+      toll("sh_odds", "Ask who the favourite is.", { renown:-1 }, "\n\nIt's somebody else at evens now. There's always somebody at evens. You were so pleased about Hobb that you hadn't looked.");
       cost("sh_chairs", "Pour the empty chair a drink.", { stats: { willpower: 3, renown: 2, vitality: -2 } });
       cost("sh_bridge", "Ask what it would miss.", { stats: { cunning: 2, tether: 2, vitality: -2 } });
     },

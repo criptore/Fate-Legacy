@@ -63,12 +63,15 @@
     if (!str || !s || str.indexOf("{") < 0) return str;
     const c = cast(s), cap = t => t[0].toUpperCase() + t.slice(1);
     str = introduce(str, c);
-    return str
+    str = str
       .replace(/\{home\}/g, c.home).replace(/\{homeRole\}/g, c.homeRole).replace(/\{HomeRole\}/g, cap(c.homeRole))
       .replace(/\{mateFirst\}/g, c.mate.split(" ")[0]).replace(/\{mate\}/g, c.mate)
-      .replace(/\{kid\}/g, c.kid).replace(/\{clerk\}/g, c.clerk)
-      /* After the names, so that only {{lexicon}} tokens can be left inside. */
-      .replace(/\{\?(\w+):((?:\{\{[^{}]*\}\}|[^|{}])*)\|((?:\{\{[^{}]*\}\}|[^{}])*)\}/g, (_, flag, yes, no) => s.flags.includes(flag) ? yes : no);
+      .replace(/\{kid\}/g, c.kid).replace(/\{clerk\}/g, c.clerk);
+    /* After the names, so that only {{lexicon}} tokens can be left inside. One
+       pass opens the innermost brackets, so go on until nothing changes. */
+    const asked = /\{\?(\w+):((?:\{\{[^{}]*\}\}|[^|{}])*)\|((?:\{\{[^{}]*\}\}|[^{}])*)\}/g;
+    for (let before = null; before !== str;) { before = str; str = str.replace(asked, (_, flag, yes, no) => s.flags.includes(flag) ? yes : no); }
+    return str;
   }
 
   Hooks.on("newRun", s => { cast(s); ageFlags(s); });
@@ -87,7 +90,7 @@
     achievements: {
       qy_list:     { name:"Every Call On The List", desc:"The night dispatcher kept a record of every time you picked up." },
       qy_kid_lead: { name:"The Boy On The Bus", desc:"Someone you pulled off a roof grew up to pull others off theirs." },
-      qy_wall_held:{ name:"Five Days", desc:"Built something in your sleep, and lived long enough to learn what it was for." },
+      qy_wall_held:{ name:"Thirteen Days", desc:"Built something in your sleep, and lived long enough to learn what it was for." },
     },
 
     events: [
@@ -448,7 +451,7 @@
 {
   id:"qm_eleven_days", chapter:"ascended", weight:46, once:true, days:20,
   title:"Thirteen Days",
-  text:"You sit down to rest on a hillside on the third of the month, and when you look up it is the fourteenth.\n\nYour hands are raw. There is mortar under your nails. In front of you, running along the ridge, is a dry stone wall, perfectly straight and as high as your chest, and it was not there on the third.\n\nIt is good work. You have never built a wall in your life.",
+  text:"You sit down to rest on a hillside on the third of the month, and when you look up it is the sixteenth.\n\nYour hands are raw. There is mortar under your nails. In front of you, running along the ridge, is a dry stone wall, perfectly straight and as high as your chest, and it was not there on the third.\n\nIt is good work. You have never built a wall in your life.",
   choices:[
     { label:"Follow it, and see what it keeps out.", hint:"Perception. One side is smoother than the other.",
       check: self("perception", 5),
@@ -492,29 +495,33 @@
 {
   id:"qm_tentpole", chapter:"ascended", weight:44, once:true, days:16,
   requires:{ flags:{ any:["evacuee"] } },
-  title:"Row Eleven",
-  text:"They are finally closing the camp where you grew up. A quartermaster has rung you, which was good of him. It is all coming down by Friday.\n\nThere are pale squares on the ground where the tents were. Row eleven still has one pole standing. The notches are there, all the way up it, eleven children's worth, each with its own mark. Yours stops at about the height of your ribs. After that you were {{chosen}} and nobody measured you again.\n\nThe quartermaster has found a knife. He is holding it out, looking at the sky.",
+  title:"Until We Get A House",
+  text:"The camp where you grew up is closing. The quartermaster has rung you. He was old when you were six, and he's still there, on a folding chair, in the middle of a very big field, with a biscuit tin.\n\n\"You all gave me things to look after,\" he says. \"*Until we get a house*, you said.\" There's a spoon in it. There's a doll's arm, a marble, a dog's collar. Each one has a label, with a row and a name. He finds yours. It's a front door key.\n\nYou don't remember it. You don't remember there ever being a door. \"There's nineteen still to fetch,\" says the quartermaster. \"I can't go till they've been.\"",
   choices:[
-    { label:"Stand against it.", effects:{ stats:{ tether:3 } },
-      text:"He cuts the notch. He has to stand on a crate. He asks what your mark was, and you show him, and he puts it in very carefully, with his tongue between his teeth.\n\n\"You've shot up,\" he says." },
-    { label:"Take the pole with you.", effects:{ stats:{ tether:2, renown:1 }, flags:{ add:["qy_doorframe"] } },
-      text:"It stands in your own hall and holds nothing up. Visitors hang their hats on it, once.\n\nYou find eight of the other ten, over the years. When they come to see you they go to the pole first, and run a thumb down it, before they say hello." },
-    { label:"Thank him, and let it come down.", effects:{ stats:{ willpower:3, tether:-1 } },
-      text:"It takes two men, and about as long as it takes to say so. One of them was born in row nine. He stops with the pole on his shoulder.\n\nThere is a wheat field there now. In a dry summer, from the hill, you can see the rows." },
+    { label:"Take the whole tin. You'll find them.", hint:"You've got calls to answer. This would take years.", effects:{ stats:{ tether:5, renown:-3, vitality:-1 }, years:3, flags:{ add:["qy_doorframe"] } },
+      text:"You find sixteen. One's a bank manager, and he cries so hard over the marble that they have to shut the bank. One's in prison, for something to do with dogs.\n\nThree of them are only a name on a stone by now. You leave them their things. The quartermaster folds up his chair. You think that he was waiting to be told that he could." },
+    { label:"Go and look for the door.", hint:"Perception. It's a number four. There's a bit of green paint on it.",
+      check: self("perception", 6),
+      success:{ text:"It takes you a summer. It's in a street that isn't on the map any more, with a tree growing out of the front room. Everything else has gone. The door's still in its frame. It's green.\n\nIt turns the first time. You go in, and you're standing in the rain with a tree. You wipe your feet.", effects:{ stats:{ perception:3, willpower:2, tether:2 } } },
+      failure:{ text:"You try four hundred doors. You get quite well known for it. People start to paint theirs green, for a joke, and then because they'd like it to be them.\n\nYou wear it round your neck. It doesn't open anything. It's worn quite smooth.", effects:{ stats:{ tether:2, renown:1 } } } },
+    { label:"Leave the key in the tin.", effects:{ stats:{ willpower:4, tether:-2 } },
+      text:"\"You sure?\" he says. You're sure. You've got a house. You've got several.\n\nHe writes *seen, not wanted* on the label, with the date. He's very fair about it. The next time you go by there's only a field, and four marks in the grass where the chair was." },
   ]
 },
 {
   id:"qm_nursery", chapter:"ascended", weight:44, once:true, days:16,
   requires:{ flags:{ any:["clan", "sworn_house"] } },
-  title:"The Back Stairs",
-  text:"The house is having the back stairs taken out. Nobody important uses them. A carpenter has rung you, which was good of him, because he found something.\n\nOn the wall behind the nursery door there are pencil lines, very low down, going up in steps. {home} did them. There were portraits of you at the front of the house, and those were for visitors. The last line is about level with your ribs.\n\nThe carpenter has taken the pencil from behind his ear. He is holding it out, looking at the ceiling.",
+  title:"The Other One",
+  text:"There's an old woman in the hall, in a coat that you had when you were nine.\n\n\"I'm Lettice Boon,\" she says. \"I was you.\" The house had found her in a village. She was the same height. She had all of your lessons, a day after you did, in a room over the stables, so that if you never woke up from your First {{trial}} there'd be somebody to put in the portrait. {home} used to bring her up her supper.\n\n\"Then you came back,\" says Lettice Boon. \"They gave me the coat.\" She can still do your signature. She does it for you, on the back of an envelope. It's better than yours.",
   choices:[
-    { label:"Stand against it.", effects:{ stats:{ tether:3 } },
-      text:"He draws the line. He has to stand on his toolbox. He asks for your name, and you see him notice which one it is, and he writes down only the first half.\n\n\"You've shot up,\" he says." },
-    { label:"Have the wall cut out, and keep it.", effects:{ stats:{ tether:2, renown:1 }, flags:{ add:["qy_doorframe"] } },
-      text:"It hangs in your own hall, a square of yellow plaster in a very good frame, between a general and a bishop. Visitors ask who painted it.\n\n\"{home},\" you say." },
-    { label:"Thank him, and let them take the stairs out.", effects:{ stats:{ willpower:3, tether:-1 } },
-      text:"You walk down them once more. Fourteen, and the ninth one creaks. You used to jump it, so that nobody would hear.\n\nThe carpenter saws round the ninth one and takes it home. His children fight about who gets to stand on it." },
+    { label:"Ask her to be you on Thursday. There's a dinner.", hint:"Cunning. She's waited sixty years, and she knows all the forks.",
+      check: self("cunning", 4),
+      success:{ text:"You sit in the kitchen in your socks. You can hear them laughing, through the wall. She tells the story about the bear, and she tells it properly.\n\nNobody notices. One old general says that you've never been in better form. She comes out at midnight with her shoes in her hand. \"Is that *it*?\" says Lettice Boon. \"Is that what I missed?\" You both have some of the pudding.", effects:{ stats:{ cunning:3, tether:3, renown:3 }, flags:{ add:["qy_understudy"] } } },
+      failure:{ text:"She's very good. She's much too good. She tells {{house1}} what you think of them, in your voice, with your eyebrows, and it's all true.\n\nShe has a wonderful evening. You get the letters for years.", effects:{ stats:{ renown:-6, tether:3 }, flags:{ add:["qy_understudy"] } } } },
+    { label:"Have her painted, and hung next to you.", hint:"The house will have to say who she is.", effects:{ stats:{ renown:-4, tether:4, willpower:1 }, flags:{ add:["qy_understudy"] } },
+      text:"There's a terrible fuss. Two of your cousins won't come up the stairs any more. They've started to wonder about the room over the stables, and who had theirs.\n\nThe painter asks if she'd like the coat on or off. \"On,\" she says. The brass plate says LETTICE BOON, IN CASE." },
+    { label:"\"What do you want?\"", effects:{ stats:{ perception:2, tether:-3, willpower:1 } },
+      text:"\"Nothing,\" she says. \"I wanted to see if you'd been worth it.\"\n\nShe looks at your hands, and the hall, and the portrait with the jaw. She does up the coat. It doesn't meet in the middle. She doesn't tell you what she thinks. You hear her on the gravel for quite a long time." },
   ]
 },
 {
@@ -567,7 +574,7 @@
   id:"qs_wall", chapter:"transcendent", weight:60, once:true, days:60,
   requires:{ flags:{ any:["qy_wall", "qy_wall_down"] } },
   title:"Later",
-  text:"It opens on the ridge above the town, wide enough to sail through, and what comes out is slow and blind and tall as a church. It is not hunting anybody. It is simply going to walk downhill until there is no more hill.\n\nYou get there as it reaches the place where you once lost eleven days.\n\n{?qy_wall_down:There is a line in the grass where a wall used to be. There are nine thousand people in the town, and they are asleep.|The wall is still there, mossed over, chest high. It is absurdly small.}",
+  text:"It opens on the ridge above the town, wide enough to sail through, and what comes out is slow and blind and tall as a church. It is not hunting anybody. It is simply going to walk downhill until there is no more hill.\n\nYou get there as it reaches the place where you once lost thirteen days.\n\n{?qy_wall_down:There is a line in the grass where a wall used to be. There are nine thousand people in the town, and they are asleep.|The wall is still there, mossed over, chest high. It is absurdly small.}",
   choices:[
     { label:"Get behind the wall and push.", requires:{ flags:{ all:["qy_wall"] } }, hint:"Willpower. It was built by someone who knew how you stand.",
       check: self("willpower", 4),

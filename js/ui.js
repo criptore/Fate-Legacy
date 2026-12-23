@@ -29,6 +29,8 @@
 
   /* Names of the world, filled into {{tokens}} (js/lexicon.js). */
   const T = Lexicon.text;
+  /* A scene as HTML: escaped, its glossary words marked, and *this* in italics. */
+  const prose = str => Glossary.mark(escape(str)).replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
   /* Relics, Thralls and Gifts are graded on the same ladder as people; the
      data keeps the ladder's internal ids. */
   const gradeName = id => RANKS[ASPECT_RANKS.findIndex(r => r.id === id)]?.name ?? id;
@@ -319,7 +321,7 @@
     el.chooseHead.hidden = false;
     el.chooseSub.hidden = !showStatHints;
     el.title.textContent = Engine.told(ev.title ?? "", S);
-    el.text.innerHTML = Glossary.mark(escape(Engine.eventText(S, ev) ?? ""));
+    el.text.innerHTML = prose(Engine.eventText(S, ev) ?? "");
     el.choices.innerHTML = "";
     for (const node of Hooks.collect("choiceBar", S, ev)) el.choices.appendChild(node);
 
@@ -416,7 +418,7 @@
       if (out.soaked) parts.push(`<div class="note">Your armour saved you ${out.soaked} Vitality.</div>`);
     }
     for (const n of out.notes ?? []) parts.push(`<div class="note">${escape(n)}</div>`);
-    if (out.text) parts.push(`<p class="outcome-text">${Glossary.mark(escape(out.text)).replace(/\n/g, "<br>")}</p>`);
+    if (out.text) parts.push(`<p class="outcome-text">${prose(out.text).replace(/\n/g, "<br>")}</p>`);
     /* One figure per attribute, in whole points. */
     const sums = {};
     for (const d of out.deltas) sums[d.id] = (sums[d.id] ?? 0) + d.d;

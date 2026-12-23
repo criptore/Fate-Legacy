@@ -64,9 +64,9 @@ st({
   ],
 }),
 st({
-  id:"fy_court",
+  id:"fy_court", requires:{ flags:{ all:["past_100"] } },
   title:"The Valley Against You",
-  text:"You're being sued.\n\nEighty years ago you fought something in the Marl valley, and won, and nothing has grown there since. The people who came from there have got together and found a lawyer. The judge is twenty-six. Her name is Petronel Sykes and her hands are shaking.\n\n\"You could just leave,\" she says to you, in front of everybody. \"I know that. I'd like it written down that I know that. How do you plead?\"",
+  text:"You're being sued.\n\nEighty years ago you stopped something in the Marl valley. You've had to look it up. It was a Tuesday, it was one of four that week, and you wrote down *no trouble*. Nothing has grown there since. The people who came from there have got together and found a lawyer. The judge is twenty-six. Her name is Petronel Sykes and her hands are shaking.\n\n\"You could just leave,\" she says to you, in front of everybody. \"I know that. I'd like it written down that I know that. How do you plead?\"",
   choices:[
     { label:"Guilty.", effects:{ stats:{ willpower:3, tether:3, renown:-2 }, flags:{ add:["fy_litter"] }, days:200 },
       text:"She looks at her papers. The law doesn't have anything for {{a r3}}. It has something for damage to public land.\n\nFour hundred hours. You do them all, with a stick and a bag and an orange waistcoat, along the ring road. By the second month people have stopped taking photographs. A lorry driver throws an apple core at your feet, sees who you are, and backs up to get it." },
