@@ -548,3 +548,10 @@ textarea.field{resize:vertical}
 @media (max-width:360px){
   .hud-stats .stat-k{display:none}
 }
+
+/* What counts on a roll: hidden until asked for. */
+.cards:not(.more) .tarot-detail{display:none}
+.details-toggle{display:block;margin:10px auto 0;font-size:15px}
+.roll-sums{font-size:15px;color:var(--ink-dim)}
+.roll-sums summary{cursor:pointer;width:max-content;padding:4px 0}
+.roll-sums ul{margin:2px 0 0;padding:0 0 0 18px}

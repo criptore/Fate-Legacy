@@ -46,6 +46,23 @@
     return win > without ? null : `${t.name} would change nothing here`;
   });
 
+  /* Whether arming it would do anything at all for one of these rolls. The
+     last roll of an Ordeal has a floor that no bonus gets under, and a
+     button that takes your Essence for nothing should not be offered. */
+  function helps(s, t, rolls) {
+    const armed = s.armed;
+    const at = (id, c) => { s.armed = id; return Engine.forecast(s, c); };
+    const yes = rolls.some(c => {
+      if (!t.fits(c)) return false;
+      const rule = t.rule(c, true);
+      if (!rule || rule.proxy || rule.soak || rule.reroll) return !!rule;
+      const without = at(null, c), and = at(t.id, c);
+      return and.win > without.win || and.die < without.die || and.warned < without.warned;
+    });
+    s.armed = armed;
+    return yes;
+  }
+
   /* Something that throws a failed roll again need not be readied in advance:
      nobody did. After a miss, whatever of the kind you still hold is offered
      (js/ui.js), and used only if you say so. */
@@ -107,6 +124,33 @@
         } }) };
   }));
 
+  /* How it went without you. The scene's own outcome is written for somebody
+     who was standing there. */
+  const WON = [
+    "You wait outside. It takes about as long as boiling an egg. Then {echo} comes back, and it's done.",
+    "{echo} goes in, and you count, because you need something to do. At two hundred it goes quiet. At two hundred and thirty {echo} is next to you again.",
+    "You hear all of it and see none of it. Then {echo} walks out and carries on past you, as if you were the slow one.",
+    "People saw {echo} do it, and they all tell you about it at once. You say thank you, and you pass it on.",
+  ];
+  const LOST = [
+    "{echo} comes back too soon, and it can't walk straight. It didn't work.",
+    "You wait for a long time. {echo} does come back, dragging a piece of what it went to stop. The rest got past it.",
+    "There's a crash, and then people running the wrong way. {echo} is the last one out. Somebody else has to finish the job, and it takes them most of the night.",
+    "{echo} comes back and stands in front of you with its head down. It failed, and it knows.",
+  ];
+  const GONE = [
+    "You wait until it gets dark, and then you wait a bit longer. The thing you sent it to stop walks out of the same door, alone.",
+    "It goes in without looking back, the way it always does. You're still waiting when somebody touches your arm and says they're closing the road.",
+  ];
+  Hooks.on("proxyText", (s, proxy, out) => {
+    const list = out.ok ? WON : out.wouldKill ? GONE : LOST, n = (s.echoTold ??= {});
+    const key = out.ok ? "won" : "lost", i = n[key] ?? (s.eventCount % list.length);
+    n[key] = i + 1;
+    const line = list[i % list.length], name = proxy.name;
+    return line.replace(/(^|[.!?] )\{echo\}/g, (m, before) => before + name[0].toUpperCase() + name.slice(1))
+      .replace(/\{echo\}/g, name.replace(/^(A|An|The) /, m => m.toLowerCase()));
+  });
+
   /* ---------- the bar ---------- */
   const esc = v => String(v ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   const TAB_KEY = "fatelegacy.handTab";
@@ -118,7 +162,7 @@
     if (S.dead || !rolls.length) return null;
     /* All of it, always: what rests or has no use here is greyed out and goes
        last. Something that vanished from the list looked lost. */
-    const all = tools(S).map(t => rolls.some(t.fits) ? t : { ...t, why: t.why ?? "No use here" });
+    const all = tools(S).map(t => t.why ? t : !rolls.some(t.fits) ? { ...t, why: "No use here" } : helps(S, t, rolls) ? t : { ...t, why: "Wouldn't help here" });
     const list = [...all.filter(t => !t.why), ...all.filter(t => t.why)];
     if (!list.length) return null;
     const groups = [...new Set(list.map(t => t.group))];

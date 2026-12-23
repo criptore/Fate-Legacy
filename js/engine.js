@@ -273,9 +273,16 @@ const Engine = (() => {
 
     const wornOut = () => EVENTS.find(e => e.id === Hooks.collect("wornOut", s)[0]) ?? null;
     let pool = EVENTS.filter(e => eligible(s, e) && !stale(s, e));
-    if (!pool.length) return wornOut();
-    /* Never the same event twice running while there is anything else. */
     const previous = s.history[s.history.length - 1];
+    if (!pool.length) {
+      const pass = wornOut();
+      if (pass?.id !== previous) return pass;
+      /* The same empty years twice running are worse than a scene from
+         another life: deal those first. */
+      pool = EVENTS.filter(e => eligible(s, e) && e.id !== previous);
+      if (!pool.length) return pass;
+    }
+    /* Never the same event twice running while there is anything else. */
     if (pool.length > 1) pool = pool.filter(e => e.id !== previous);
 
     const fresh = pool.filter(e => !isOffer(e) && !dealt(s, e) && timesSeen(s, e) < texts(e));
@@ -283,7 +290,7 @@ const Engine = (() => {
     if (!fresh.length && !offers.length) {
       const pass = wornOut();
       const others = pool.some(e => !dealt(s, e));
-      if (pass && (pass.id !== previous || !others)) return pass;
+      if (pass && pass.id !== previous) return pass;
       if (others) pool = pool.filter(e => !dealt(s, e));
     }
     /* A scene this player has not met in recent lives goes before one they
@@ -370,7 +377,7 @@ const Engine = (() => {
   function eventText(s, ev) {
     const i = s.current === ev.id ? (s.currentVariant ?? 0) : 0;
     const before = s.prelude?.id === ev.id ? s.prelude.text + "\n\n" : "";
-    return before + told(i > 0 ? (ev.variants?.[i - 1] ?? ev.text) : ev.text, s);
+    return before + told(Hooks.reduce("page", i > 0 ? (ev.variants?.[i - 1] ?? ev.text) : ev.text, s, ev), s);
   }
 
   /* ---------- effects ---------- */
@@ -755,31 +762,36 @@ const Engine = (() => {
     return Math.min(ERA_CAP, Math.floor(years(s) / 20));
   }
 
-  /* The bar a check must clear: d10 + stat + aid + mods >= dcOf(s, c).
+  /* What a check needs on the die: d10 + stat + aid + mods >= dcOf(s, c).
 
-     Being far better than a task needs stops helping at about 60%: past that
-     point one part in eight of the surplus counts, up to 80% (a little less
-     from Paragon on, who carry more help). The world sends
-     you what is worth sending you to. Without this, nine rolls in ten passed
-     on a 2 or better, and certain rolls are not choices. Mods (a Power, an
-     Thrall, your Gift) are added after it, so they still push past it. What
-     the surplus does buy is safety: whether a miss kills is measured against
-     the plain bar (setup), so being strong costs you wounds, not your life.
-     Modules may move the bar with the "bar" hook. */
-  const EASY = [3, 5, 5, 6, 6, 6, 6], SURE = [3, 3, 3, 5, 5, 5, 5], SPARE = 8;
-  /* Outside Ordeals nothing in ordinary duty needs more than a 9 either:
-     a card at 0% beside one at 90% is not a choice. A miss kills as before. */
-  const WORST = 9;
-  function dcOf(s, c) {
-    const dc = dutyOf(s, c), have = statOf(s, c) + checkAid(s, c).weapon;
-    if (c.check.dcSelf) return Hooks.reduce("bar", dc, s, c, have);
-    const easy = EASY[s.rank], over = have - dc + easy;
-    if (!s.currentTrial && c.check.dcScale != null && dc - have > WORST) return Hooks.reduce("bar", have + WORST, s, c, have);
-    return Hooks.reduce("bar", over > 0 ? have + easy - Math.min(easy - SURE[s.rank], Math.floor(over / SPARE)) : dc, s, c, have);
-  }
-  /* The same bar without the easing: for a Thrall, which is only itself. */
-  const dutyOf = (s, c) => c.check.dcSelf ? statOf(s, c) + c.check.dc
+     Every rank has a level its duties are written for (PAR), and that level
+     does not care who is asking. At par, a check needs its HARD number on the
+     die: the plain ones about 5, the worst 8. Every SPREAD points of attribute
+     above par take one off it, every SPREAD below add one, from 2 to 9: so an
+     attribute you have raised makes some cards clearly easy, one you have
+     neglected makes them dangerous, and nothing is certain either way. A
+     point of attribute weighs less at high ranks because there are more of
+     them to be had.
+
+     A check's own numbers say how hard it is for its rank: `dcSelf` checks
+     carry it as `dc`, the others as the distance between their dc and what
+     duty usually asks at that rank (USUAL).
+
+     The last roll of an Ordeal is the exception: it is measured against you
+     ("measured" hook), inside a range (js/modules/groundwork.js). */
+  const PAR = [7, 17, 29, 44, 58, 72, 86], SPREAD = [2, 3, 4, 5, 6, 7, 8];
+  const USUAL = [10, 16, 25, 28, 38, 48, 58], GENTLE = [3, 5, 5, 5, 6, 6, 6];
+  const measured = (s, c) => Hooks.collect("measured", s, c).some(Boolean);
+  const dutyOf = (s, c, have) => c.check.dcSelf ? have + c.check.dc
     : c.check.dc + (c.check.dcScale ?? 0) * s.rank + (c.check.dcEra ?? 0) * eraOf(s);
+  /* How hard a check is for somebody at par: the number the die must show. */
+  const hardOf = (s, c) => c.check.dcSelf ? c.check.dc
+    : GENTLE[s.rank] + Math.max(-2, Math.min(3, Math.round((dutyOf(s, c) - USUAL[s.rank]) / 2)));
+  function dcOf(s, c, have = statOf(s, c)) {
+    if (measured(s, c)) return Hooks.reduce("bar", dutyOf(s, c, have), s, c, have);
+    const need = Math.round(hardOf(s, c) + (PAR[s.rank] - have) / SPREAD[s.rank]);
+    return have + Math.max(2, Math.min(9, need));
+  }
   /* Vitality heals in fractions; a roll uses the whole number you see. */
   const statOf = (s, c) => Math.floor(s.stats[c.check.stat] ?? 0);
 
@@ -817,28 +829,27 @@ const Engine = (() => {
     const own = rules.filter(r => !proxy || r.withProxy);   // your talents stay home with you
     const aid = proxy ? { weapon: 0, echoDie: 0 } : checkAid(s, c);
     if (rules.some(r => r.noEcho)) aid.echoDie = 0;
-    const stat = proxy ? proxy.power : statOf(s, c);
+    const stat = proxy ? proxy.power : statOf(s, c), dc = dcOf(s, c, stat);
     const mods = own.filter(r => r.value).map(r => ({ label: r.say ?? r.label, value: r.value }));
     const adv = own.some(r => r.adv), dis = own.some(r => r.dis);
     /* The least the die itself must show, whatever is added to it: the last
        roll of a deep Ordeal (js/modules/groundwork.js). 0 = no such floor. */
     const least = Hooks.reduce("least", 0, s, c);
-    return { proxy, own, aid, stat, mods, least,
+    return { proxy, own, aid, stat, dc, mods, least,
       two: adv !== dis, best: adv && !dis,
       natWin: Math.min(11, ...own.filter(r => r.natWin).map(r => r.natWin)),
       reroll: own.find(r => r.reroll) ?? null,
       survive: own.find(r => r.survive) ?? null,
       fatal: c.check.fatal == null ? null : c.check.fatal + own.reduce((n, r) => n + (r.fatalPlus ?? 0), 0),
       soak: own.reduce((n, r) => n + (r.soak ?? 0), 0),
-      base: stat + aid.weapon + mods.reduce((n, m) => n + m.value, 0) - (proxy ? dutyOf(s, c) : dcOf(s, c)),
-      /* How much of the bar is only the easing: a miss by that much is a
-         miss, but never the kind that kills. */
-      slack: proxy ? 0 : Math.max(s.currentTrial ? 0 : -Infinity, dcOf(s, c) - dutyOf(s, c)),
+      base: stat + aid.weapon + mods.reduce((n, m) => n + m.value, 0) - dc,
       /* Failing this one is death whatever the margin (the last rolls of a
          Third Ordeal and beyond). */
       noWayOut: !!c.check && !!c.failure?.effects?.death };
   }
 
+  /* The lowest face that passes, from 2 up; above 10, none does. */
+  const needOf = (r, echoRoll) => Math.min(r.natWin, Math.max(2, r.least, -r.base - echoRoll));
   /* By how much a die passes (0 or more) or misses. */
   const marginFor = (r, d, echoRoll) => Math.min(d + r.base + echoRoll, r.least ? d - r.least : Infinity);
 
@@ -852,20 +863,21 @@ const Engine = (() => {
     const bleeds = wouldBleedOut(s, c);
     const guarded = r.proxy || r.survive || (isCombat(c) && (s.echoes?.length ?? 0) > 0);
     const faces = r.aid.echoDie || 1;
-    let win = 0, die = 0;
+    let win = 0, die = 0, warned = 0;
     for (let d = 1; d <= 10; d++) {
       const p = !r.two ? 0.1 : r.best ? (2 * d - 1) / 100 : (21 - 2 * d) / 100;
       for (let e = 1; e <= faces; e++) {
         const m = marginFor(r, d, r.aid.echoDie ? e : 0);
         if (d > 1 && (m >= 0 || d >= r.natWin)) win += p / faces;
-        else if (r.fatal != null && m + r.slack <= -r.fatal && !guarded) die += p / faces;
+        else if (r.fatal != null && m <= -r.fatal) { if (!guarded) die += p / faces; else if (r.survive?.warning) warned += p / faces; }
       }
     }
     if (r.noWayOut || bleeds) die = 1 - win;
-    if (r.reroll) { die *= 1 - win; win += (1 - win) * win; }
+    if (r.noWayOut || bleeds) warned = 0;
+    if (r.reroll) { die *= 1 - win; warned *= 1 - win; win += (1 - win) * win; }
     /* From how many points short a miss kills; null if it cannot. */
-    const from = r.noWayOut || bleeds ? 1 : r.fatal == null || guarded ? null : Math.max(1, r.fatal + r.slack);
-    return { win, die, from, bleeds, floored: r.least > 0 && r.base + faces > -r.least ? r.least : 0 };
+    const from = r.noWayOut || bleeds ? 1 : r.fatal == null || guarded ? null : Math.max(1, r.fatal);
+    return { win, die, warned, from, bleeds, need: needOf(r, Math.floor(r.aid.echoDie / 2)), floored: r.least > 0 && r.base + faces > -r.least ? r.least : 0 };
   }
   const odds = (s, c) => forecast(s, c)?.win ?? null;
 
@@ -897,7 +909,7 @@ const Engine = (() => {
       const total = marginFor(r, t.die, echoRoll);
       return s.thrown = { index, at: s.eventCount, ...t, echoRoll, margin: total,
         ok: t.die > 1 && (total >= 0 || t.die >= r.natWin), rerolls: !!r.reroll,
-        kills: r.noWayOut || wouldBleedOut(s, c) || r.fatal != null && total + r.slack <= -r.fatal && !(t.die > 1 && t.die >= r.natWin) };
+        kills: r.noWayOut || wouldBleedOut(s, c) || r.fatal != null && !r.survive && !r.proxy && total <= -r.fatal && !(t.die > 1 && t.die >= r.natWin) };
     });
   }
 
@@ -931,11 +943,6 @@ const Engine = (() => {
       const r = setup(s, c, rules);
       const first = s.thrown, echoRoll = first.echoRoll;
       s.thrown = null;
-      /* Three pressures raise the bar (dcOf). Rank: a Champion is not sent to
-         a Warden's Breaches. Era: the longer you live, the worse the world
-         you live in. And dcSelf: a personal trial is measured against the
-         challenger, so being strong is not the same thing as being safe. */
-      const dc = r.proxy ? dutyOf(s, c) : dcOf(s, c);
       let t = { dice: first.dice, die: first.die };
       const marginOf = d => marginFor(r, d, echoRoll);
       const passes = d => d > 1 && (marginOf(d) >= 0 || d >= r.natWin);   // a 1 always fails
@@ -945,18 +952,18 @@ const Engine = (() => {
       }
       const margin = marginOf(t.die);
       out.ok = passes(t.die);
-      out.rollInfo = { die: t.die, dice: t.dice, stat: r.stat, dc, statId: c.check.stat, margin,
+      out.rollInfo = { die: t.die, dice: t.dice, stat: r.stat, dc: r.dc, need: needOf(r, echoRoll), usual: measured(s, c) ? null : hardOf(s, c), statId: c.check.stat, margin,
                        least: r.least, weapon: r.aid.weapon, echoDie: r.aid.echoDie, echoRoll, mods: r.mods,
                        proxy: r.proxy?.name ?? null };
-      if (r.least && !out.ok && t.die + r.base + echoRoll >= 0 && t.die > 1) out.notes.push(`You were strong enough, but on this roll the die itself has to show ${r.least} or more.`);
       if (!out.ok && margin >= 0) out.notes.push("A 1 always fails.");
       if (out.ok && margin < 0) out.notes.push(`${rules.find(x => x.natWin === r.natWin).label}: a ${t.die} is enough.`);
       out.rules = rules;
 
       // A catastrophic miss is fatal. This is where the game's lethality lives.
-      if (!out.ok && r.fatal != null && margin + r.slack <= -r.fatal) {
+      if (!out.ok && r.fatal != null && margin <= -r.fatal) {
         out.wouldKill = true;
         const shield = isCombat(c) && !r.proxy ? strongestEcho(s) : null;
+        out.survivedBy = r.survive;
         if (r.survive) out.notes.push(r.survive.surviveText ?? `${r.survive.label}: it should have killed you.`);
         else if (r.proxy) { /* it was not you standing there */ }
         else if (shield) out.echoLost = shield;   // lost below, after the failure lands
@@ -975,7 +982,8 @@ const Engine = (() => {
         if (r.proxy) fx = byProxy(fx);
         else if (!out.ok && isCombat(c)) { const a = soaked(s, fx, r.soak); fx = a.fx; out.soaked = a.soak; }
         else if (r.soak) fx = soaked(s, fx, r.soak, true).fx;
-        out.text = branch.text ?? null;
+        /* The scene was written for you. If something else went, it says how that went. */
+        out.text = (r.proxy && Hooks.collect("proxyText", s, r.proxy, out)[0]) ?? branch.text ?? null;
         if (out.echoLost) out.text = goodbye(s, out.echoLost) + (out.text ? `\n\n${out.text}` : "");
         apply(fx, out.ok);
         if (s.dead && s.causeKind === "wounds") {

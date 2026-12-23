@@ -35,6 +35,7 @@
   /* Each empty stretch is longer than the last: nothing new is coming. */
   const base = s => Math.max(2, Math.round(span(s) * 0.05 * (1 + Math.min(20, s.quiet?.[s.chapter] ?? 0))));
   const searchYears = s => Math.max(2, Math.round(span(s) * 0.03)) + Math.round(missing(s, nextOffer(s)).reduce((n, [, d]) => n + d, 0) * span(s) * 0.006);
+  const left = s => span(s) - Engine.years(s);
   const say = n => n.toLocaleString("en-US") + (n === 1 ? " year" : " years");
 
   /* Nothing new is left. The years go by once, and then the next Well comes
@@ -72,7 +73,9 @@
 
   Hooks.on("draw", (s, ev) => {
     if (ev.id !== ID) return;
-    const y = base(s);
+    /* They never run out by surprise in here: "The Last Good Years" comes
+       first (below), and only after it can the years finish on their own. */
+    const y = s.evening === s.rank ? base(s) : Math.max(1, Math.min(base(s), Math.floor(left(s) * 0.6)));
     s.quietYears = y;
     const used = (s.meanwhile ??= []);
     const list = MEANWHILE.map((f, i) => [i, f(s)]).filter(([i, t]) => t && !used.includes(i));
@@ -99,6 +102,15 @@
     s.pending = ev.id;
     Engine.addYears(s, years);
   });
+  /* ---------- the end, said before it comes ---------- */
+  const EVENING = "pc_evening";
+  Hooks.on("choose", s => {
+    if (s.dead || s.rank < 1 || s.currentTrial || s.evening === s.rank || Engine.lifespanYears(s) == null || Engine.lifeRemaining(s) > 0.1) return;
+    if (!s.queue?.some(q => q.id === EVENING)) (s.queue ??= []).push({ id: EVENING, at: s.eventCount });
+  });
+  Hooks.on("draw", (s, ev) => { if (ev.id === EVENING) s.evening = s.rank; });
+  Hooks.on("text", (str, s) => str?.includes("{yearsLeft}") ? str.replace(/\{yearsLeft\}/g, say(Math.max(1, Math.round(left(s))))) : str);
+
   /* No Well to look for (refused for good, or none at this rank): no card. */
   Hooks.on("hideChoice", (s, c) => !!c.effects?.seek && !nextOffer(s));
 
@@ -178,6 +190,23 @@
   Hooks.on("skipStep", (s, ev) => s.seed == null && memory.life > 1 ? KNOWN[ev.id] : null);
 
   Pack.add({ id: "pacing", events: [
+{
+  id: EVENING, scripted: true, ambient: true, always: true, days: 0, fixedTime: true,
+  title: "The Last Good Years",
+  text: "You've been getting tired, so you go and see a doctor. She's young, and she looks at your results twice. \"You have about {yearsLeft} left,\" she says. \"You should sit down more.\"\n\nYou ask how long she's been a doctor. Since Monday, she says.\n\nThere's a park across the road from the hospital, and you sit there for a while. If you reached a new rank, your body would be young again. Nothing else will do it.",
+  choices: [
+    { label: "Look for one more {{well}}, while you still can.", effects: { seek: true },
+      text: "You go home and get your boots out. They need new laces. You're surprised by how happy you are to see them." },
+    { label: "Go home, and spend those years with your people. This ends your story.",
+      effects: { stats: { tether: 3 }, death: { kind: "age", text: "Spent the last years at home, and died there of old age, with people talking in the next room." } },
+      text: "You learn everybody's birthday. You burn a lot of pancakes. Children who have no idea who you used to be climb all over you.\n\nYou live longer than the doctor said you would. She comes to see you every spring, and you tell her she got it wrong." },
+    { label: "Visit everyone you owe something to. This ends your story.",
+      effects: { stats: { renown: 3 }, death: { kind: "age", text: "Spent the last years visiting old friends, and died of old age in a kitchen chair, at the last house on the list." } },
+      text: "It's a long list. You pay back money, you say sorry, and you return a coat you borrowed a very long time ago.\n\nSome of the people have died, and you talk to their children. Some of them don't remember you, and you have to explain. Almost everybody makes you tea." },
+    { label: "Go back to work.", effects: { stats: { willpower: 2 } },
+      text: "You're back at your desk by three, and you don't tell anyone. The doctor said you should sit down more, so you work standing up." },
+  ],
+},
 {
   id: ID, scripted: true, days: 0, fixedTime: true, ambient: true,
   title: "The Years Between",
