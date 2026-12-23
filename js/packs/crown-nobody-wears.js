@@ -1,79 +1,80 @@
 /* =============================================================
-   FOURTH NIGHTMARE — THE CROWN NOBODY WEARS
-   An original scenario. Canon says almost nothing about how a
-   Fourth Nightmare is built, only what it makes of you: "A Supreme
-   is someone who expands their soul to dominate a portion of the
-   world", and "the power of a Supreme is not personal ... it is a
-   domain", spread through territory and people. So this Nightmare
-   is a test of exactly that: a land that will become your Domain,
-   or bury you. A Nightmare ends in conquest or death.
-   Everything named here is ours. See docs/content/crown-nobody-wears.md.
+   FOURTH ORDEAL — THE EMPTY THRONE
+   An Archon is somebody who can hold a whole land together. This is a
+   test of exactly that: a land that will become yours, or tear you apart.
+   See docs/content/crown-nobody-wears.md.
    ============================================================= */
 Pack.add({
   id: "crown-nobody-wears",
 
   nightmares: {
-    fourth: [ { id:"qn_crown", name:"The Crown Nobody Wears", entry:"qn2_1" } ],
+    fourth: [ { id:"qn_crown", name:"The Empty Throne", entry:"qn2_1" } ],
   },
 
   memories: {
     regent_seal: { name:"The Eighth Seal", type:"Charm", rank:"Supreme",
-      desc:"The seal of a Regent who was never appointed. It fits no hand but yours, and every hand that has held it since has sworn to you.",
+      desc:"There were only ever seven Regents. This one was made for you.",
       stats:{ willpower:4, cunning:3, renown:4 } },
   },
 
   achievements: {
-    crowned_by_consent: { name:"Crowned by Consent", desc:"Became a Sovereign by giving the crown of a Nightmare's kingdom to its people, and was given it back." },
+    crowned_by_consent: { name:"Asked Nicely", desc:"You gave a throne to the people, and they asked you to stay." },
   },
 
   events: [
 {
   id:"qn2_1", scripted:true, once:true, days:20, fixedTime:true,
-  title:"The Crown Nobody Wears",
-  text:"Nobody else came through the Seed. You are alone in a kingdom the size of a continent.\n\nEvery city in it, every village and every farmhouse, is built facing the same way: toward a mountain at the centre of the world, and a throne on top of the mountain that has stood empty for nine thousand years.\n\nSeven Regents rule in the throne's name. They are Cursed-ranked, and old, and each of them governs a seventh of the land with perfect, tireless care. The people love them. The people also pray, every night, for the king who has not come.\n\nThe Spell says nothing. It does not need to. You know what a Fourth Nightmare is for. It is asking whether this land will become yours.",
+  title:"The Empty Throne",
+  text:"You're alone this time. Nobody else came down the {{well}}.\n\nYou're in a kingdom as big as a continent, and every house in it faces the same way: towards a mountain in the middle, with a throne on top. The throne has been empty for nine thousand years. Seven Regents look after the land until a king comes. They're from the {{dark6}}, and they're very good at their job.\n\nThe {{caller}} doesn't have to explain. {{A r4}} is somebody who can hold a whole land together. It's asking if you can hold this one.",
   choices:[
-    { label:"Climb the mountain and sit on the throne on the first day.", hint:"Willpower. Nine thousand years of waiting, and one chair.",
+    { label:"Climb the mountain and sit on the throne right away.", hint:"Willpower",
       check:{ stat:"willpower", dc:6, dcSelf:true },
-      success:{ text:"You sit. The throne is cold, and the whole continent feels it. Every face in every city turns toward the mountain at once. The Regents arrive by nightfall, all seven, and kneel, and you understand from the way they kneel that they are waiting for you to make a mistake.", effects:{ stats:{ willpower:4, renown:4 }, flags:{ add:["crown_sat"] } } },
-      failure:{ text:"You sit, and the throne does not accept you. It is not dramatic. It simply goes on being empty with you in it, and the Regents, when they arrive, are very polite about it.", effects:{ stats:{ willpower:-2, vitality:-3 } } },
+      success:{ text:"You sit down. It's cold. In every city, everybody turns to look at the mountain.\n\nBy nightfall the seven Regents are kneeling in front of you. They're not looking at your face. They're looking at your hands, to see if they shake.", effects:{ stats:{ willpower:4, renown:4 }, flags:{ add:["crown_sat"] } } },
+      failure:{ text:"You sit down and nothing happens. It's just a chair. The Regents arrive that evening and are extremely polite about it.", effects:{ stats:{ willpower:-2, vitality:-3 } } },
       effects:{ goto:"qn2_2" } },
-    { label:"Spend years walking the land and living among the people.", hint:"Perception. A Domain is made of people. Learn who they are.",
+    { label:"Walk across the land and get to know the people.", hint:"Perception. This will take years.",
       check:{ stat:"perception", dc:5, dcSelf:true },
-      success:{ text:"You walk for twenty years. You learn that the people are not waiting for a conqueror. They are waiting for someone who will stay. Every king in their songs was someone who came, and stayed, and was buried here.", effects:{ stats:{ perception:4, willpower:2 }, flags:{ add:["crown_walked"] } } },
-      failure:{ text:"You walk for twenty years and remain a stranger the whole time. They are kind to strangers here. They are kind to them the way you are kind to weather.", effects:{ stats:{ perception:1 } } },
+      success:{ text:"You walk for twenty years. A woman called Sefa lets you sleep in her barn, and tells you about the kings in the old songs. None of them ever won a battle. They came, they stayed, and they're buried here.", effects:{ stats:{ perception:4, willpower:2 }, flags:{ add:["crown_walked"] } } },
+      failure:{ text:"You walk for twenty years. People are nice to you everywhere, the way you're nice to someone who's leaving in the morning.", effects:{ stats:{ perception:1 } } },
       effects:{ goto:"qn2_2" } },
-    { label:"Challenge one of the seven Regents and take its seventh of the land.", hint:"Vitality. A Cursed-ranked thing, in its own territory.",
+    { label:"Challenge one of the Regents for its part of the land.", hint:"Vitality. It's from the {{dark6}}.",
       check:{ stat:"vitality", dc:6, dcSelf:true, fatal:3, fatalKind:"nightmare",
-        fatalText:"The Regent does not fight you. Its seventh of the land does: every road, every river and every person in it, all at once.",
-        fatalCause:"Killed by a Regent of the Crown Nobody Wears, on its own ground." },
-      success:{ text:"You kill the Regent of the eastern seventh after a battle that lasts a season. As it dies, it laughs, and says you are the second to do this. Then its body breaks apart into something you recognise: the shape of a human soul, stretched across a seventh of the world until it tore.", effects:{ stats:{ vitality:-6, renown:6 }, kill:{ rank:5, size:1 }, flags:{ add:["crown_regent"] } } },
-      failure:{ text:"You wound it, and it withdraws into its land, and its land closes around it like a fist. You leave the eastern seventh on foot, and it lets you, which is worse.", effects:{ stats:{ vitality:-8, willpower:1 } } },
+        fatalText:"You don't have to fight the Regent. You have to fight every road, river and person in its land.",
+        fatalCause:"Killed by a Regent of the Empty Throne, in its own land." },
+      success:{ text:"It takes a whole season to kill it. At the end it laughs and says that you're the second person to try this. Then it comes apart, and what's inside is a piece of a human soul, stretched as thin as paper.", effects:{ stats:{ vitality:-6, renown:6 }, kill:{ rank:5, size:1 }, flags:{ add:["crown_regent"] } } },
+      failure:{ text:"You wound it. It goes back into the ground, and the roads close behind it. It lets you walk away. You'd have preferred it if it hadn't.", effects:{ stats:{ vitality:-8, willpower:1 } } },
       effects:{ goto:"qn2_2" } },
   ]
 },
 {
   id:"qn2_2", scripted:true, once:true, days:40, fixedTime:true,
-  title:"The Crown Nobody Wears",
-  text:"A century passes. You learn the truth, slowly, the way you learn everything here.\n\nThe seven Regents were one person. A challenger, nine thousand years ago, who came through this Seed and tried to take the whole continent at once: to make every road and every life an extension of their own will. The land was too large. Their soul tore into seven pieces, and each piece went on ruling a seventh, faithfully, for ever, waiting for the throne to be filled by someone who would not tear.\n\nThat is the conflict. Not the Regents. The size of the thing you are trying to become.\n\nThe Regents have stopped being polite. If you are going to fail the way their maker did, they would like it to happen soon.",
+  title:"The Empty Throne",
+  text:"A hundred years pass before you know the whole story.\n\nThe seven Regents used to be one person. Nine thousand years ago they came down this {{well}}, as you did, and tried to hold the entire land by force of will. It was too big, and they tore into seven pieces. Each piece has looked after its part ever since, waiting for someone who won't tear.\n\nYou need to become big enough to hold this land, and still be you at the end. The Regents are getting impatient. If you're going to fail, they'd like you to do it soon.",
   choices:[
-    { label:"Take the land by force, one seventh at a time, and hold it together by will.", hint:"Willpower. The way the first challenger tried. You must not tear.",
+    { label:"Take the land piece by piece, and hold it by force of will.", hint:"Willpower. The first one tried this, and tore.",
       check:{ stat:"willpower", dc:9, dcSelf:true, fatal:2, fatalKind:"nightmare",
-        fatalText:"You take the fourth seventh, and feel yourself begin to stretch, and you cannot stop. There are eight Regents now.",
-        fatalCause:"Torn apart by the Crown Nobody Wears, and became its eighth Regent." },
-      success:{ text:"You take the whole continent, seventh by seventh, over three hundred years, and you do not tear. When the last Regent kneels, it does not die. It folds back into you, all seven do, and you feel the first challenger's long faithful centuries settle into your soul like a weight you can carry.\n\nThe throne is warm. The Seed lets you go.\n\nThere have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ willpower:10, essence:14, renown:20 }, memory:"regent_seal", flags:{ add:["fourth"] }, conquered:true } },
-      failure:{ text:"You hold. Barely. A seventh of you will always be standing on that mountain, keeping a land that no longer exists, and you will feel it there for the rest of your very long life.\n\nThe Seed lets you go. There have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ willpower:4, essence:8, renown:16, vitality:-10 }, flags:{ add:["fourth"] }, conquered:true } } },
-    { label:"Govern the land through its people, one city at a time, until they choose you.", requires:{ flags:{ any:["crown_walked", "crown_sat"] } }, hint:"Cunning. A Domain made of loyalty, not of will.",
+        fatalText:"You take the fourth piece and feel yourself start to stretch, and you can't stop it. There are eight Regents now.",
+        fatalCause:"Torn apart by the land of the Empty Throne, and became its eighth Regent." },
+      success:{ text:"It takes three hundred years, and you don't tear. When the last Regent kneels, it asks if it can stop now. You say yes. All seven of them fold into you, nine thousand years of work, and they're not heavy at all.\n\nYou sit down. The throne is warm.\n\nThere have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ willpower:10, essence:14, renown:20 }, memory:"regent_seal", flags:{ add:["fourth"] }, conquered:true } },
+      failure:{ text:"You hold it, only just. One piece of you will always be standing on that mountain, taking care of a land that isn't there any more.\n\nThere have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ willpower:4, essence:8, renown:16, vitality:-10 }, flags:{ add:["fourth"] }, conquered:true } } },
+    { label:"Carry the seven Regents up the mountain, one by one, and put them back together.", hint:"Vitality. They used to be one person, and each of them is very heavy.",
+      check:{ stat:"vitality", dc:9, dcSelf:true, fatal:2, fatalKind:"nightmare",
+        fatalText:"The fifth one is heavier than the first four together. People find you on the path years later, still leaning into it.",
+        fatalCause:"Crushed on the mountain of the Empty Throne, carrying the fifth Regent." },
+      success:{ text:"You carry one on your back every ten years, and they complain about the road the whole way. When you put the seventh one down next to the others, there's only one very old man sitting on the step, looking at his hands.\n\n\"Is it finished?\" he asks. You say it is. He gives you his seal, and goes down the mountain to see the sea.\n\nThere have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ vitality:8, essence:14, renown:20 }, memory:"regent_seal", flags:{ add:["fourth"] }, conquered:true } },
+      failure:{ text:"You get six of them to the top. The seventh won't let you carry it, and the other six won't wait. What they turn into is almost a person. It hugs you to say thank you, and breaks your back.\n\nThere have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ vitality:-10, willpower:4, essence:8, renown:14 }, flags:{ add:["fourth"] }, conquered:true } } },
+    { label:"Help the people, one city at a time, until they choose you.", requires:{ flags:{ any:["crown_walked", "crown_sat"] } }, hint:"Cunning. Slow, but nothing has to tear.",
       check:{ stat:"cunning", dc:8, dcSelf:true, fatal:2, fatalKind:"nightmare",
-        fatalText:"A city chooses you, then another. The Regents cannot allow a Domain that is not built the way theirs was. They come for you together.",
-        fatalCause:"Killed by all seven Regents of the Crown Nobody Wears at once." },
-      success:{ text:"It takes four hundred years. City by city, the people of the continent stop praying for a king and start bringing you their problems. One morning the Regents arrive at the mountain, all seven, and do not kneel. They sit down beside the throne, and rest, for the first time in nine thousand years.\n\nThe Seed lets you go. There have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ cunning:8, essence:14, renown:22 }, memory:"regent_seal", flags:{ add:["fourth"] }, conquered:true } },
-      failure:{ text:"Half the continent chooses you. The other half chooses the Regents. The war that follows lasts sixty years, and you win it, and you never forgive yourself for how.\n\nThe Seed lets you go. There have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ cunning:3, essence:8, renown:12, vitality:-8 }, flags:{ add:["fourth"] }, conquered:true } } },
-    { label:"Refuse the crown. Give the throne to the people and see what they do with it.", requires:{ flags:{ all:["crown_walked"] } }, hint:"Willpower. Everything you have climbed for, given away on purpose.",
+        fatalText:"One city chooses you, and then a second one. The Regents won't wait for a third.",
+        fatalCause:"Killed by all seven Regents of the Empty Throne at once." },
+      success:{ text:"It takes four hundred years. City by city, people stop praying for a king and start bringing you their problems. Most of the problems are about water.\n\nOne morning the seven Regents climb the mountain. They don't kneel. They sit down next to the throne, and they rest.\n\nThere have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ cunning:8, essence:14, renown:22 }, memory:"regent_seal", flags:{ add:["fourth"] }, conquered:true } },
+      failure:{ text:"Half of the land chooses you, and the other half chooses the Regents. The war lasts sixty years. You win it. You don't like to talk about how.\n\nThere have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ cunning:3, essence:8, renown:12, vitality:-8 }, flags:{ add:["fourth"] }, conquered:true } } },
+    { label:"Refuse to be king, and give the throne to the people.", requires:{ flags:{ all:["crown_walked"] } }, hint:"Willpower. You'd be giving away everything you came for.",
       check:{ stat:"willpower", dc:10, dcSelf:true, fatal:2, fatalKind:"nightmare",
-        fatalText:"The people take the throne. They do not know what to do with it, and neither do the Regents, and a continent that has faced one way for nine thousand years turns on itself.",
-        fatalCause:"Killed in the collapse of the Crown Nobody Wears, after giving it away." },
-      success:{ text:"You carry the throne down the mountain with your own hands and set it in the market square of the smallest town on the continent. Then you go home with the people who live there.\n\nNobody sits in it. Everybody touches it on the way past. In a hundred years the whole continent is facing the market square instead of the mountain, and in two hundred the people of the land come and ask you, very formally, to be the one who keeps the square safe.\n\nYou say yes. The Seed lets you go, with a Domain that was given to you rather than taken. There have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ willpower:10, essence:16, renown:26 }, memory:"regent_seal", flags:{ add:["fourth", "crowned_by_consent"] }, conquered:true } },
-      failure:{ text:"Most of the land follows the throne down the mountain. The Regents do not. You spend a century keeping the peace between the two, and the Seed lets you go mid-sentence, in the middle of an argument you were winning.\n\nThere have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ willpower:4, essence:8, renown:14, vitality:-6 }, flags:{ add:["fourth"] }, conquered:true } } },
+        fatalText:"You give them the throne. They've been waiting for a king for nine thousand years, and they start killing each other over who it should be.",
+        fatalCause:"Killed in the war over the Empty Throne, after giving it away." },
+      success:{ text:"You carry the throne down the mountain on your back, and put it in the market square of the smallest town you know. Then you ask Sefa's great-grandchildren if they have a room.\n\nNobody sits on it. Children climb on it. Two hundred years later some people come to your door, in their good clothes, and ask if you'd mind looking after the place.\n\nYou say yes. There have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ willpower:10, essence:16, renown:26 }, memory:"regent_seal", flags:{ add:["fourth", "crowned_by_consent"] }, conquered:true } },
+      failure:{ text:"Most people like the throne in the square. The Regents don't. You spend a hundred years keeping the peace between them, and you're in the middle of an argument when the {{trial}} ends. You were winning.\n\nThere have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ willpower:4, essence:8, renown:14, vitality:-6 }, flags:{ add:["fourth"] }, conquered:true } } },
   ]
 },
   ],

@@ -39,14 +39,14 @@
   } catch (e) {}
 })();
 </script>
-<title>Fate Legacy · Survive the Spell</title>
-<meta name="description" content="A narrative life-sim in a world of Nightmares. Awaken, survive your trials, and climb the Soul Ranks — if your lifespan lets you." />
+<title>Fate Legacy · A life under the Eclipse</title>
+<meta name="description" content="A free text game about one life at a time. The sun went out, and something left its fingerprint on your wrist. Survive, get stronger, and see how far you can climb before you die." />
 <meta name="theme-color" content="#0b0a09" />
 <link rel="icon" href="data:," />
 <link rel="preload" href="fonts/jacquard-24-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/crimson-pro-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/tokens.css?v=0.6.0" />
-<link rel="stylesheet" href="css/main.css?v=0.6.0" />
+<link rel="stylesheet" href="css/tokens.css?v=0.8.0" />
+<link rel="stylesheet" href="css/main.css?v=0.8.0" />
 <!-- Anonymous visit counter (GoatCounter): no cookies, no personal data,
      nothing stored in the browser. It counts page views, plus two events
      sent from js/ui.js (a life started, a life ended and how far it got),
@@ -61,14 +61,15 @@
   <section class="screen" id="screen-home">
     <div class="wrap home">
       <span class="vortex vortex-home" aria-hidden="true"></span>
-      <span class="kicker">Survive the Spell</span>
+      <span class="kicker">One life at a time</span>
       <h1 class="logo">Fate Legacy</h1>
-      <p class="tagline">The Spell chose you. Everything after that is your own doing.</p>
+      <p class="tagline">The sun went out, and something left its fingerprint on your wrist.</p>
       <div class="stack">
         <button class="btn btn-primary" id="btn-continue" hidden>Continue</button>
         <button class="btn" id="btn-new">New Life</button>
         <button class="btn btn-ghost btn-guide" id="btn-guide-home" type="button">How to play</button>
         <button class="btn btn-ghost btn-guide hint-toggle" type="button" aria-pressed="false">Stat hints: off</button>
+        <button class="btn btn-ghost btn-guide sound-toggle" type="button" aria-pressed="false">Sound: off</button>
       </div>
       <p class="fineprint" id="home-save-info"></p>
       <div id="home-extra"></div>
@@ -86,17 +87,18 @@
     </header>
     <div class="create-grid">
       <section class="create-origins">
-        <h2 class="label-sc">Where the Spell finds you</h2>
-        <p class="create-note">Very few people from the outskirts survive the First Nightmare. This is the difficulty setting.</p>
+        <h2 class="label-sc">Where were you born?</h2>
+        <p class="create-note">This sets the difficulty.</p>
         <div class="origin-cards" id="origin-list"></div>
       </section>
       <section class="framed create-nature" aria-live="polite">
         <div class="head-row">
-          <h2 class="section-title">Your nature</h2>
+          <h2 class="section-title">You start with</h2>
           <span class="kicker" id="origin-picked"></span>
         </div>
         <div class="nature-list" id="origin-stats"></div>
         <p class="create-desc" id="origin-desc"></p>
+        <div id="create-extra" class="create-extra"></div>
         <button class="btn btn-primary" id="btn-begin" type="button">Begin this life</button>
       </section>
     </div>
@@ -169,7 +171,7 @@
     <div class="end-card framed">
       <section class="end-life">
         <span class="eclipse-disc" aria-hidden="true"></span>
-        <span class="kicker kicker-red" id="end-rank-name">Dormant</span>
+        <span class="kicker kicker-red" id="end-rank-name"></span>
         <span class="rank-pips" id="end-rank-pips"></span>
         <h1 class="end-title" id="end-title">Your story ends</h1>
         <span class="end-age" id="end-age"></span>
@@ -179,10 +181,10 @@
           <button class="btn btn-primary" id="btn-again">Begin Again</button>
         </div>
         <div class="feedback-row">
-          <a class="btn" id="link-bug" target="_blank" rel="noopener">Report a bug ↗</a>
-          <a class="btn" id="link-feedback" target="_blank" rel="noopener">Leave feedback ↗</a>
+          <button class="btn" id="link-bug" type="button">Report a bug</button>
+          <button class="btn" id="link-feedback" type="button">Leave feedback</button>
         </div>
-        <p class="feedback-note">Opens GitHub in a new tab, with this run's details pre-filled. Nothing is sent unless you submit it there — you'll need a (free) GitHub account.</p>
+        <p class="feedback-note">Write your message first; GitHub then opens in a new tab with it and this run's details filled in. Nothing is sent unless you submit it there (free account needed).</p>
         <div class="end-rings" id="end-runes"></div>
       </section>
       <section class="end-record">
@@ -198,78 +200,135 @@
   <!-- STATUS SHEET: a drawer on phones, a full page beside the sidebar on
        a desktop. -->
   <div class="sheet-backdrop" id="sheet" hidden>
-    <div class="sheet" role="dialog" aria-modal="true" aria-label="Spell Status Page">
-      <h3 class="sheet-head">Spell Status Page</h3>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Status">
+      <h3 class="sheet-head">Status</h3>
       <div id="sheet-body"></div>
       <div class="sheet-actions">
         <button class="btn hint-toggle" type="button" aria-pressed="false">Stat hints: off</button>
+        <button class="btn sound-toggle" type="button" aria-pressed="false">Sound: off</button>
         <button class="btn theme-switch" type="button">Day mode: off</button>
         <button class="btn btn-primary" id="btn-sheet-close">Close</button>
       </div>
     </div>
   </div>
 
-  <!-- GUIDE: shown once on first launch, reopenable from Home / the toolbar.
-       Pages are built in ui.js from STATS/RANKS, so they never drift from
-       the actual numbers. -->
+  <!-- FEEDBACK: the message is written here first, so a report never
+       reaches GitHub empty (issue #51). -->
+  <div class="sheet-backdrop dialog" id="feedback" hidden>
+    <div class="sheet framed" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+      <h2 class="guide-title" id="fb-title"></h2>
+      <label class="fb-label" id="fb-label" for="fb-text"></label>
+      <textarea class="field" id="fb-text" rows="6" maxlength="3000"></textarea>
+      <div class="sheet-actions">
+        <button class="btn" id="fb-cancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="fb-send" type="button" disabled>Continue on GitHub ↗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUIDE: one page on first launch. Reopened from Home or the toolbar, it
+       also has the details, built in ui.js from STATS/RANKS so that they
+       never drift from the actual numbers. -->
   <div class="sheet-backdrop" id="guide" hidden>
     <div class="sheet guide framed" role="dialog" aria-modal="true" aria-labelledby="guide-title">
-      <h3 id="guide-step" class="kicker"></h3>
+      <h3 class="kicker">How to play</h3>
       <h2 class="guide-title" id="guide-title"></h2>
       <div class="guide-body" id="guide-body"></div>
-      <div class="guide-dots" id="guide-dots"></div>
       <div class="guide-nav">
-        <button class="btn btn-ghost" id="guide-skip" type="button">Skip</button>
-        <button class="btn btn-ghost" id="guide-back" type="button">Back</button>
-        <button class="btn btn-primary" id="guide-next" type="button">Next</button>
+        <button class="btn btn-primary" id="guide-close" type="button"></button>
       </div>
     </div>
   </div>
 </div>
 
-<script src="js/hooks.js?v=0.6.0"></script>
-<script src="js/data.js?v=0.6.0"></script>
+<script src="js/hooks.js?v=0.8.0"></script>
+<script src="js/lexicon.js?v=0.8.0"></script>
+<script src="js/data.js?v=0.8.0"></script>
 <!-- CONTENT PACKS. Each slot below belongs to exactly one pull request,
      which replaces its own comment with a <script> tag. Keep the blank
      lines: they are what lets several packs merge without conflicts. -->
-<script src="js/packs/noon-tribute.js?v=0.6.0"></script>
+<script src="js/packs/noon-tribute.js?v=0.8.0"></script>
 
-<script src="js/packs/fleet-never-lands.js?v=0.6.0"></script>
+<script src="js/packs/fleet-never-lands.js?v=0.8.0"></script>
 
-<script src="js/packs/crown-nobody-wears.js?v=0.6.0"></script>
+<script src="js/packs/crown-nobody-wears.js?v=0.8.0"></script>
 
-<script src="js/packs/fifth-nightmare.js?v=0.6.0"></script>
+<script src="js/packs/fifth-nightmare.js?v=0.8.0"></script>
 
-<script src="js/packs/sixth-nightmare.js?v=0.6.0"></script>
+<script src="js/packs/sixth-nightmare.js?v=0.8.0"></script>
 
-<script src="js/packs/hanging-forest.js?v=0.6.0"></script>
+<script src="js/packs/hanging-forest.js?v=0.8.0"></script>
 
-<script src="js/packs/high-rank-events.js?v=0.6.0"></script>
+<script src="js/packs/high-rank-events.js?v=0.8.0"></script>
 
-<script src="js/packs/divine-era.js?v=0.6.0"></script>
+<script src="js/packs/divine-era.js?v=0.8.0"></script>
 
-<script src="js/packs/new-origins.js?v=0.6.0"></script>
+<script src="js/packs/new-origins.js?v=0.8.0"></script>
 
 <!-- slot:pack-spare-1 -->
 
-<!-- slot:pack-spare-2 -->
+<script src="js/packs/consequences.js?v=0.8.0"></script>
 
-<script src="js/save.js?v=0.6.0"></script>
-<script src="js/engine.js?v=0.6.0"></script>
+<script src="js/save.js?v=0.8.0"></script>
+<script src="js/engine.js?v=0.8.0"></script>
 <!-- MODULES (features built on Hooks). Same rule: one slot per PR. -->
-<script src="js/modules/aspect-abilities.js?v=0.6.0"></script>
+<!-- arsenal first: the others add to its bar. -->
+<script src="js/modules/arsenal.js?v=0.8.0"></script>
 
-<script src="js/modules/rival.js?v=0.6.0"></script>
+<script src="js/modules/aspect-abilities.js?v=0.8.0"></script>
 
-<script src="js/modules/chronicle.js?v=0.6.0"></script>
+<script src="js/modules/natures.js?v=0.8.0"></script>
 
-<script src="js/modules/legacy.js?v=0.6.0"></script>
+<script src="js/modules/groundwork.js?v=0.8.0"></script>
 
-<!-- slot:module-spare-1 -->
+<script src="js/modules/ageing.js?v=0.8.0"></script>
 
-<!-- slot:module-spare-2 -->
+<script src="js/modules/pacing.js?v=0.8.0"></script>
 
-<script src="js/ui.js?v=0.6.0"></script>
+<script src="js/modules/locks.js?v=0.8.0"></script>
+
+<script src="js/modules/rival.js?v=0.8.0"></script>
+
+<script src="js/modules/chronicle.js?v=0.8.0"></script>
+
+<script src="js/modules/legacy.js?v=0.8.0"></script>
+
+<script src="js/modules/beginnings.js?v=0.8.0"></script>
+
+<script src="js/modules/anchor.js?v=0.8.0"></script>
+<script src="js/modules/afterwards.js?v=0.8.0"></script>
+
+<script src="js/modules/daily.js?v=0.8.0"></script>
+
+<script src="js/packs/bynames.js?v=0.8.0"></script>
+
+<script src="js/packs/overreach.js?v=0.8.0"></script>
+
+<script src="js/packs/craft.js?v=0.8.0"></script>
+
+<script src="js/packs/sorcery.js?v=0.8.0"></script>
+
+<script src="js/packs/houses.js?v=0.8.0"></script>
+<script src="js/modules/goodbye.js?v=0.8.0"></script>
+<script src="js/modules/outlived.js?v=0.8.0"></script>
+<script src="js/modules/close-call.js?v=0.8.0"></script>
+
+<script src="js/packs/standing.js?v=0.8.0"></script>
+
+<script src="js/modules/endings.js?v=0.8.0"></script>
+
+<script src="js/modules/end-card.js?v=0.8.0"></script>
+
+<script src="js/modules/sound.js?v=0.8.0"></script>
+
+<script src="js/modules/openings.js?v=0.8.0"></script>
+<script src="js/modules/farewell.js?v=0.8.0"></script>
+
+<script src="js/modules/glossary.js?v=0.8.0"></script>
+
+<!-- slot:module-spare-3 -->
+
+<script src="js/ui.js?v=0.8.0"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   addEventListener("load", function () { navigator.serviceWorker.register("sw.js"); });

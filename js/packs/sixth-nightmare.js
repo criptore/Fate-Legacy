@@ -1,29 +1,19 @@
 /* =============================================================
-   THE SIXTH NIGHTMARE — THE UNWRITTEN LAW
-   Canon (wiki: Paths of Ascension): the Sixth is the last Nightmare on
-   the Path of Ascension; conquering it
-   makes one Divine, "a true god whose essence encompasses all of
-   existence, being woven into the universal laws" (wiki: Paths of
-   Ascension). Human rank names stop before it: Divine "has no human
-   name because no one has reached it".
-
-   Canon says nothing about what the Sixth contains. Ours: a world
-   with one law of existence missing, and the trial is to become
-   that law. Until v0.5.0 the game reached Sacred and stopped: "Look
-   for the Sixth" set a flag and led nowhere, and the Divine rank had
-   no events at all. This pack adds the offer, the Nightmare, and a
-   way for a Divine life to end. See docs/content/sixth-nightmare.md.
+   THE SIXTH ORDEAL — THE WORLD WITHOUT ENDINGS
+   A world where nothing ends, and somebody has to become its ending. This
+   pack adds the offer, the Ordeal, and a way for the life of a sun to end.
+   See docs/content/sixth-nightmare.md.
    ============================================================= */
 Pack.add({
   id: "sixth-nightmare",
 
   nightmares: {
-    sixth: [ { id:"sx_unwritten", name:"The Unwritten Law", entry:"sx_1" } ],
+    sixth: [ { id:"sx_unwritten", name:"The World Without Endings", entry:"sx_1" } ],
   },
 
   achievements: {
-    divine: { name:"Divine", desc:"Conquered the Sixth Nightmare, the last on the Path of Ascension, and became a true god. There is no human word for what you are." },
-    wrote_a_law: { name:"Author of a Law", desc:"Ended a Divine life by weaving yourself into the laws of existence." },
+    divine: { name:"A True Sun", desc:"You won the Sixth {{trial}}. There's no word for that. Nobody ever needed one." },
+    wrote_a_law: { name:"Only Light", desc:"You let go of the person you were, and became the sunset." },
   },
 
   events: [
@@ -32,95 +22,104 @@ Pack.add({
   /* Not `once`: "Not yet" has to lead somewhere (see docs/development.md). */
   id:"sx_offer", chapter:"sacred", weight:20, cooldown:30, days:300,
   requires:{ flags:{ all:["seeking_sixth"], none:["declined_sixth"] }, stats:{ willpower:{ min:70 }, essence:{ min:70 } } },
-  title:"The Last Door",
-  text:"You have looked for it for millennia, and in the end it is not hidden at all. It is on the Moon, where humanity has been afraid to look since the Spell first came: behind a Gate nobody below your rank could ever have reached, past the Unholy thing that nests there.\n\nYou cannot set foot on Earth any more. The Moon is not Earth.\n\nThe Sixth Nightmare. The last door on the Path of Ascension. Nobody in the records of any cycle has come back from it with a name anyone wrote down.\n\nWhat waits beyond it is not a rank. It is the end of ranks. A god in the true sense, woven into the laws that make the world a world.",
+  title:"The Sixth {{trial}}",
+  text:"You've been looking for the next {{well}} for thousands of years, and it was in plain sight.\n\nIt's in the {{caller}} itself. When the sun goes out at {{noon}} and everybody covers their eyes, there's a black disc in the sky. That's the opening. Nobody ever went to look, because nobody could stand to.\n\nThe people in the old ruins knew about the Sixth {{trial}}. They wrote that whoever wins it stops being a small sun and becomes a real one. They didn't write down any names.",
   choices:[
-    { label:"Enter the Seed and face the Sixth Nightmare.", hint:"The last trial of the Path. Almost certain death.",
-      effects:{ nightmare:"sixth" } },
-    { label:"Not yet. You have time. You have nothing but time.", effects:{ stats:{ willpower:4, essence:4 } } },
-    { label:"Never. Stay a lesser god, and look after what you can reach.", effects:{ stats:{ renown:10, tether:2 }, flags:{ add:["declined_sixth"] } } },
+    { label:"Go in.", hint:"This is almost certain death. There's no way out except winning.",
+      effects:{ nightmare:"sixth" },
+      text:"At noon, all over the world, people cover their eyes. One small light goes up to meet the dark." },
+    { label:"Not yet. You have plenty of time.", effects:{ stats:{ willpower:4, essence:4 } },
+      text:"You'll be here for the next one, and the one after that. You watch the black disc until it goes away." },
+    { label:"Never. You'll stay here, and look after people.", hint:"They won't ask you again.", effects:{ stats:{ renown:10, tether:2 }, flags:{ add:["declined_sixth"] } },
+      text:"You turn your back on it. There's a village below you with a broken well, the ordinary kind. You start with that." },
   ]
 },
 
-/* ---------- the Nightmare ---------- */
+/* ------------------------------------------------ the Ordeal ---- */
 {
   id:"sx_1", scripted:true, once:true, days:0, fixedTime:true,
-  title:"The Unwritten Law",
-  text:"There is a world inside the Seed, and something is wrong with it, and it takes you a long time to see what.\n\nNothing here ends.\n\nThe sun has been setting for longer than your species has existed, and it has not set. A wave has been breaking on the same beach for an age, and it has not broken. A woman in a village by the sea has been dying for ten thousand years, and every person she ever loved is standing around her bed, unable to grieve, unable to leave, because the law that lets things end was never written into this world.\n\nThe Sixth Nightmare is not a monster or a riddle. It is a world with one law missing, and you are the only thing in it that knows what the law should say.",
+  title:"The World Without Endings",
+  text:"It's evening, by the sea. It looks peaceful. It takes you a long time to notice what's wrong.\n\nNothing here ever ends. The sun has been setting for millions of years and it's still not down. There's a wave on the beach that never finishes breaking. In the village, an old woman has been dying for ten thousand years, with her whole family around the bed. They can't cry, and they can't go home, because she isn't dead yet.\n\nThis world was made without endings. You're the first person here who knows what one is.",
   choices:[
-    { label:"Sit with the dying woman, and understand what an ending is for.", hint:"Perception. You have watched a great many things end. Have you ever looked?",
+    { label:"Sit down with the old woman.", hint:"Perception",
       check:{ stat:"perception", dc:9, dcSelf:true, fatal:2, fatalKind:"nightmare",
-        fatalText:"You sit with her, and look, and the world that cannot end closes around you too. You are still sitting there.",
-        fatalCause:"Held for ever at a deathbed in the Sixth Nightmare, in a world where nothing ends." },
-      success:{ text:"You sit with her for a thousand years. At the end of them you understand: an ending is not a loss. It is what lets everything before it have a shape. Without it, her whole life is a sentence that never reaches its full stop.", effects:{ stats:{ perception:8 }, flags:{ add:["sx_understood"] }, goto:"sx_2" } },
-      failure:{ text:"You understand most of it, and the part you do not understand you take on trust. It is enough to stand up.", effects:{ stats:{ perception:3, tether:-2 }, goto:"sx_2" } } },
-    { label:"Try to end one small thing by force, to prove it can be done.", hint:"Willpower. A wave that has never broken.",
+        fatalText:"You sit down with her family around the bed. After a while you can't remember arriving. You're still there.",
+        fatalCause:"Still sitting by Oda's bed, in a world where nothing ends." },
+      success:{ text:"Her name is Oda. You sit with her for a thousand years, and she tells you all of it: the boat, the bad husband, the good one, the dog. She's told it many times. \"It's a good story,\" she says. \"I'd like to get to the end.\"", effects:{ stats:{ perception:8 }, flags:{ add:["sx_understood"] }, goto:"sx_2" } },
+      failure:{ text:"You sit with her. You don't understand everything she's trying to tell you, but you see how tired she is.", effects:{ stats:{ perception:3, tether:-2 }, goto:"sx_2" } } },
+    { label:"Make one wave break.", hint:"Willpower. It has never happened here.",
       check:{ stat:"willpower", dc:9, dcSelf:true, fatal:2, fatalKind:"nightmare",
-        fatalText:"You push the wave with everything a lesser god has. It does not break. You do.",
-        fatalCause:"Broken against an unbreaking wave in the Sixth Nightmare." },
-      success:{ text:"You put the whole weight of your Domain against a single wave, and after a century it breaks, and the sound of it falling onto the sand is the first ending this world has ever heard. Everything in the world turns to listen.", effects:{ stats:{ willpower:8 }, flags:{ add:["sx_forced"] }, goto:"sx_2" } },
-      failure:{ text:"The wave half breaks. It hangs there, half fallen, for ever. It is enough to know it can be done.", effects:{ stats:{ willpower:3, tether:-2 }, goto:"sx_2" } } },
+        fatalText:"You push against the wave with all you have. It's not the wave that breaks.",
+        fatalCause:"Broken by a wave that wouldn't fall, in a world where nothing ends." },
+      success:{ text:"You push at it for a hundred years. Then it falls, and hisses up the sand, and goes back. It's the first thing that has ever ended here. In the village, all the dogs start to bark.", effects:{ stats:{ willpower:8 }, flags:{ add:["sx_forced"] }, goto:"sx_2" } },
+      failure:{ text:"It half breaks. It stays like that, bent over the sand. But you felt it move.", effects:{ stats:{ willpower:3, tether:-2 }, goto:"sx_2" } } },
   ]
 },
 {
   id:"sx_2", scripted:true, once:true, days:0, fixedTime:true,
-  title:"The Unwritten Law",
-  text:"The world knows what you are now. It has been waiting for someone like you for as long as it has existed, which is to say for ever, because nothing here ever stopped.\n\nTo write a law into existence, you have to become it. Not command it. Not enforce it. Be it, everywhere, in every sunset and every breaking wave and every deathbed, for as long as there is anything at all.\n\nWhoever you were will not survive that intact. The only question the Sixth Nightmare asks is what kind of law you will be.",
+  title:"The World Without Endings",
+  text:"You know what this world needs now. Somebody has to become its ending.\n\nYou'd be there every time a sun goes down, and every time a wave breaks, and next to every bed. You'd be there for ever, everywhere at once. There wouldn't be much left of the person you are.\n\nOda's family has turned round to look at you. They've understood too. You only have to decide what kind of ending you'll be.",
   choices:[
-    { label:"Become a gentle law: let things end only when they are finished.", hint:"Willpower. Mercy, written into the world.",
+    { label:"A kind one: nothing ends until it's ready.", hint:"Willpower",
       check:{ stat:"willpower", dc:9, dcSelf:true, fatal:2, fatalKind:"nightmare",
-        fatalText:"You try to decide, for every thing in the world, when it is finished. There are too many things. You dissolve into the deciding.",
-        fatalCause:"Dissolved into the Sixth Nightmare, trying to judge when everything was finished." },
-      success:{ text:"The sun sets. The woman by the sea closes her eyes, and the people around her bed weep, and then, after a while, go home.\n\nYou are in all of it. You will be in all of it for ever. And somehow, at the centre of the law, there is still someone who remembers being afraid of the dark.", effects:{ goto:"sx_resolve", flags:{ add:["sx_gentle"] } } },
-      failure:{ text:"The law you become is a little crueler than you meant. Things end slightly before they are ready. You will notice that in every sunset for the rest of time.", effects:{ goto:"sx_resolve", stats:{ tether:-4 } } } },
-    { label:"Become an exact law: everything ends, all of it, in its time, without exception.", hint:"Cunning. A law with no judgment in it cannot be wrong.",
+        fatalText:"You try to decide, for every single thing, when it's ready. There are too many of them.",
+        fatalCause:"Lost in the Sixth {{trial}}, deciding when everything should end." },
+      success:{ text:"The sun goes down. Oda says \"oh, there it is,\" and closes her eyes. Her family cries, and after a while they go home, and somebody makes soup.\n\nYou're in all of it. And in the middle of all of it there's still somebody who remembers being seventeen, and afraid of the dark.", effects:{ goto:"sx_resolve", flags:{ add:["sx_gentle"] } } },
+      failure:{ text:"You're a little too quick. Things end just before they're ready. You'll notice it in every sunset from now on.", effects:{ goto:"sx_resolve", stats:{ tether:-4 } } } },
+    { label:"A fair one: everything ends in its time, no exceptions.", hint:"Cunning",
       check:{ stat:"cunning", dc:8, dcSelf:true, fatal:2, fatalKind:"nightmare",
-        fatalText:"You write the law exactly, without exception. It has no exception for you either, and you were the first thing it reached.",
-        fatalCause:"Ended by the law you wrote in the Sixth Nightmare. It had no exceptions." },
-      success:{ text:"You write it the way you once wrote a battle plan: no exceptions, no favourites, every ending at its proper time. The world lets out a breath it has held since it began.\n\nThe law is perfect. You are mostly the law now, and only a little bit you, and the little bit is enough to be glad.", effects:{ goto:"sx_resolve", flags:{ add:["sx_exact"] } } },
-      failure:{ text:"The law works. It has one exception in it, and the exception is you, and you will never be sure whether that is a flaw or a mercy.", effects:{ goto:"sx_resolve", stats:{ tether:-4 } } } },
+        fatalText:"No exceptions. You were standing closest.",
+        fatalCause:"Ended by the rule they had just made, in the Sixth {{trial}}." },
+      success:{ text:"No favourites and no exceptions. You set it going like a clock, and the world breathes out. Oda goes at her time, and so does the wave, and so does the evening.\n\nYou're mostly a clock now. The part that isn't is pleased with how it turned out.", effects:{ goto:"sx_resolve", flags:{ add:["sx_exact"] } } },
+      failure:{ text:"It works, with one exception. You can't end. You don't know if that's a mistake.", effects:{ goto:"sx_resolve", stats:{ tether:-4 } } } },
   ]
 },
 {
   id:"sx_resolve", scripted:true, once:true, days:0, fixedTime:true,
-  title:"Divine",
-  text:"The Seed lets you go, and there is nothing to go back to that is the right size for you any more.\n\nDivine. A true god, woven into the laws that make the world a world. There is no human name for this rank, because no one ever reached it to need one.\n\nYou can feel every ending in existence the way you once felt your own pulse.",
+  title:"{{A r6}}",
+  text:"The {{trial}} lets you go, and there's no place left that's the right size for you.\n\nYou're {{a r6}}: a true sun. Everybody in the old ruins was waiting for one, and nobody lived to see it. The mark on your wrist has six rings around it, and when you look closely, it's your own fingerprint. It always was.\n\nSomewhere far below, somebody is watching a sunset, and you can feel it.",
   choices:[
-    { label:"Accept it.", effects:{ rank:1, chapter:"divine", stats:{ essence:40, willpower:20, renown:40 }, flags:{ add:["divine"] }, conquered:true, goto:"dv_first" } },
+    { label:"Rise.", effects:{ rank:1, chapter:"divine", stats:{ essence:40, willpower:20, renown:40 }, flags:{ add:["divine"] }, conquered:true, goto:"dv_first" },
+      text:"People will remember that morning. There were two suns in the sky for almost an hour, and nobody was afraid." },
   ]
 },
 
 /* ---------- a Divine life ---------- */
 {
   id:"dv_first", chapter:"divine", weight:60, once:true, days:10,
-  title:"What Is A God For",
-  text:"You are a god. The Dream Realm bends a little around you wherever you stand. Lesser gods avoid your gaze. The Spell, for the first time since it took you at seventeen, has nothing to say to you at all.\n\nThere is nobody to report to, and no rank above you, and no Nightmare left. For the first time in your existence, every choice is entirely yours.",
+  title:"What Does A Sun Do All Day",
+  text:"Nobody gives you orders any more. There's no next {{trial}}, no higher rank. The {{caller}} has been pulling at you since you were seventeen, and this morning it's quiet.\n\nFor the first time in your life, you can do anything you like. What will it be?",
   choices:[
-    { label:"Watch over the people who are still climbing.", effects:{ stats:{ renown:20, tether:4 }, flags:{ add:["divine_watcher"] } } },
-    { label:"Go to the edges of the Dream Realm and see what nobody has seen.", effects:{ stats:{ perception:12, essence:10 }, flags:{ add:["divine_wanderer"] } } },
-    { label:"Do nothing at all for a thousand years, and find out who you are now.", effects:{ stats:{ willpower:12 }, flags:{ add:["divine_still"] } } },
+    { label:"Watch over the people who are still climbing.", effects:{ stats:{ renown:20, tether:4 }, flags:{ add:["divine_watcher"] } },
+      text:"There's a boy on the coast who can't sleep. You make the morning come in at his window, a little early." },
+    { label:"Go and see the far ends of the {{farside}}.", effects:{ stats:{ perception:12, essence:10 }, flags:{ add:["divine_wanderer"] } },
+      text:"You walk for six hundred years. There's a forest out there that hums. Nobody has a name for it, so you give it your mother's." },
+    { label:"Do nothing for a thousand years, and find out who you are now.", effects:{ stats:{ willpower:12 }, flags:{ add:["divine_still"] } },
+      text:"You lie on a hill and look at the sky. Around the seventh century, you catch yourself humming." },
   ]
 },
 {
   id:"dv_ages", chapter:"divine", weight:30, cooldown:20, days:300,
   title:"Ages",
-  text:"Civilisations rise in the Dream Realm, and fall, and rise again somewhere else. Some of them pray to you, under names you never chose. Some of them have never heard of you.\n\nThe Spell takes another generation of seventeen-year-olds. Most of them die in their First Nightmare. You feel every one of those endings, because that is what you are now.",
+  text:"Cities get built in the {{farside}}, and fall down, and get built again. Some of the people in them pray to you, with names you didn't choose.\n\nThe {{caller}} is still marking seventeen-year-olds. Most of them die in their First {{trial}}. You feel it every time.",
   variants:[
-    "A Sovereign you once knew as an Awakened child conquers her Fifth Nightmare, and comes to find you, and asks what it is like. You find that you do not know how to answer in words.",
-    "Somewhere very far down in the Dream Realm, something old stirs, notices you, and goes back to sleep. You are not sure which of you was more relieved.",
+    "Someone climbs up to see you. She's {{a r5}} now. You remember her as a scared little girl with a new mark on her wrist. She asks what it's like, being you.\n\nYou open your mouth, and find that you don't know how to put it.",
+    "Far down in the {{farside}}, something very old wakes up, looks at you, and goes back to sleep.\n\nYou're both relieved.",
   ],
   choices:[
-    { label:"Answer a prayer, quietly, without saying who you are.", effects:{ stats:{ renown:6, tether:2 } } },
-    { label:"Let the ages go by, and keep the law.", effects:{ stats:{ willpower:6, essence:6 } } },
-    { label:"Weave yourself fully into the law, and let the person you were come to an end.", hint:"This ends the life you are playing.",
-      effects:{ flags:{ add:["wrote_a_law"] }, death:{ kind:"woven", text:"You let go of the last of the person you were, and become entirely the law you wrote. Somewhere, every sunset is a little kinder for it. Nobody will ever know your name, and that was the point." } } },
+    { label:"Answer one prayer, without saying who you are.", effects:{ stats:{ renown:6, tether:2 } },
+      text:"A man has lost his daughter's goat. He finds it on the roof the next morning. They talk about it for years." },
+    { label:"Let the centuries go by, and do your work.", effects:{ stats:{ willpower:6, essence:6 } },
+      text:"Suns set and waves break. You're there for all of it." },
+    { label:"Let go of the person you were, and be only the sun.", hint:"This ends your life.",
+      effects:{ flags:{ add:["wrote_a_law"] }, death:{ kind:"woven", text:"Let go, and became only light. Somewhere, people still say that the sunsets are kinder than they used to be." } } },
   ]
 },
   ],
 
   patch() {
     /* The end screen's headline for the Divine ending. */
-    Hooks.on("endTitle", (title, S) => S.causeKind === "woven" ? "Woven Into The Law" : title);
+    Hooks.on("endTitle", (title, S) => S.causeKind === "woven" ? "Became Light" : title);
     /* Divine is the most impressive thing a life can do, so its achievement
        goes first on the end screen (ACHIEVEMENTS is shown in key order). */
     const rest = Object.entries(ACHIEVEMENTS).filter(([k]) => k !== "divine");
