@@ -35,6 +35,7 @@
   /* Each empty stretch is longer than the last: nothing new is coming. */
   const base = s => Math.max(2, Math.round(span(s) * 0.05 * (1 + Math.min(20, s.quiet?.[s.chapter] ?? 0))));
   const searchYears = s => Math.max(2, Math.round(span(s) * 0.03)) + Math.round(missing(s, nextOffer(s)).reduce((n, [, d]) => n + d, 0) * span(s) * 0.006);
+  const left = s => span(s) - Engine.years(s);
   const say = n => n.toLocaleString("en-US") + (n === 1 ? " year" : " years");
 
   /* Nothing new is left. The years go by once, and then the next Seed comes
@@ -72,7 +73,9 @@
 
   Hooks.on("draw", (s, ev) => {
     if (ev.id !== ID) return;
-    const y = base(s);
+    /* They never run out by surprise in here: "The Last Good Years" comes
+       first (below), and only after it can the years finish on their own. */
+    const y = s.evening === s.rank ? base(s) : Math.max(1, Math.min(base(s), Math.floor(left(s) * 0.6)));
     s.quietYears = y;
     const used = (s.meanwhile ??= []);
     const list = MEANWHILE.map((f, i) => [i, f(s)]).filter(([i, t]) => t && !used.includes(i));
@@ -99,6 +102,15 @@
     s.pending = ev.id;
     Engine.addYears(s, years);
   });
+  /* ---------- the end, said before it comes ---------- */
+  const EVENING = "pc_evening";
+  Hooks.on("choose", s => {
+    if (s.dead || s.rank < 1 || s.currentTrial || s.evening === s.rank || Engine.lifespanYears(s) == null || Engine.lifeRemaining(s) > 0.1) return;
+    if (!s.queue?.some(q => q.id === EVENING)) (s.queue ??= []).push({ id: EVENING, at: s.eventCount });
+  });
+  Hooks.on("draw", (s, ev) => { if (ev.id === EVENING) s.evening = s.rank; });
+  Hooks.on("text", (str, s) => str?.includes("{yearsLeft}") ? str.replace(/\{yearsLeft\}/g, say(Math.max(1, Math.round(left(s))))) : str);
+
   /* No Seed to look for (refused for good, or none at this rank): no card. */
   Hooks.on("hideChoice", (s, c) => !!c.effects?.seek && !nextOffer(s));
 
@@ -178,6 +190,23 @@
   Hooks.on("skipStep", (s, ev) => s.seed == null && memory.life > 1 ? KNOWN[ev.id] : null);
 
   Pack.add({ id: "pacing", events: [
+{
+  id: EVENING, scripted: true, ambient: true, always: true, days: 0, fixedTime: true,
+  title: "The Last Good Years",
+  text: "The doctor is young, and she has written it down on a card, so that you do not have to hear her say it. It says: about {yearsLeft}.\n\n\"They're good ones, mostly,\" she says. \"You'll want to sit down more.\" She asks you if you have any questions. You ask her how long she has been a doctor. Since Monday, she says.\n\nThere is a park opposite the hospital. You sit there with the card. A new rank would make you young again. Nothing else will.",
+  choices: [
+    { label: "Look for one more Seed, while I still can.", effects: { seek: true },
+      text: "You go home and get your boots out. They need new laces. You are surprised by how pleased you are to see them." },
+    { label: "Go home, and be there for all of it. This ends your story.",
+      effects: { stats: { tether: 3 }, death: { kind: "age", text: "Had some years left, and used them. Died at home, on an ordinary afternoon, with the window open and people talking in the next room." } },
+      text: "You learn everybody's birthday. You burn a great many pancakes. Children who have no idea what you were climb on you as if you were a wall.\n\nYou last longer than it said on the card. The doctor comes to see you, every spring, to be told off about it." },
+    { label: "Go round to everyone I owe something. This ends your story.",
+      effects: { stats: { renown: 3 }, death: { kind: "age", text: "Spent the last years walking from door to door with a list. Died in a chair in somebody's kitchen, very old, with one name left on it. The woman whose kitchen it was says that it was hers." } },
+      text: "It is a long list. You write it on the back of the doctor's card, and then on more cards.\n\nSome of them have died. Some of them do not remember, and you have to explain it to them, and then forgive each other. You had no idea that you walked past so many of these doors." },
+    { label: "Put the card in my pocket and go back to work.", effects: { stats: { willpower: 2 } },
+      text: "You are at your desk again by three. Nobody asks. At the end of the day you find that you have sat down for all of it, and you get up, and stand for a while, out of spite." },
+  ],
+},
 {
   id: ID, scripted: true, days: 0, fixedTime: true, ambient: true,
   title: "The Years Between",

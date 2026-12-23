@@ -15,10 +15,12 @@
   6 on that roll (`LEAST`, by tier), whatever is added to it. A big enough bonus
   used to turn a Fifth into "2 or more" and take the danger off the card. Two
   dice, a second throw or an Aspect that wins on a 9 still help, because they
-  change the die. The card says when the floor is what counts, and when the
-  tool you armed would change nothing.
+  change the die. A tool that would change nothing here is greyed out, and the
+  floor is only named in the sum under a roll.
 - **What it keeps.** Conquering on a failed last roll costs a stat for good
   (`SCAR`), and the outcome says so.
+
+On the card, what each bonus is worth is behind "What counts on each roll".
 
 The card says how each roll can go before you take it: win, get out at a price
 (a near miss), or die (by how many points). `Engine.forecast` gives that number

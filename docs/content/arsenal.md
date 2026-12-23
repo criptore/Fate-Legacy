@@ -16,14 +16,16 @@ thing, the cards show what it changes, and it is paid for when you roll.
 you hold one, the game stops on the die and asks (`Arsenal.late`, `askAgain` in
 `js/ui.js`). The throw is already saved, so reloading does not change it.
 
-The bar lists everything you own, always. What is resting or has no use here is
-greyed out and says which.
+The bar lists everything you own, always. What is resting, has no use here, or
+would not improve any roll here (`helps`) is greyed out and says which.
 
 The bar opens by itself when a card can kill you, even if you keep it closed.
 
 An **Echo** can be sent to fight in your place. It rolls with its own strength
 (by rank: 12, 17, 26, 38, 50, 62, 74), you take no wounds and gain nothing
-but renown, and a miss that would have killed you destroys it.
+but renown, and a miss that would have killed you destroys it. The scene's own
+outcome is written for somebody who was there, so a fight fought by an Echo has
+outcomes of its own (`WON`, `LOST`, `GONE`).
 
 Other modules add tools with `Arsenal.add(s => [tool])`; the fields are listed
 at the top of the file. State: `s.armed`, `s.rest`.

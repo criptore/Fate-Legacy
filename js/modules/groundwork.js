@@ -55,10 +55,13 @@
      they had prepared, or down to 2. Growth moves you inside the range;
      what you did in there takes you below it. */
   const RANGE = { first: [3, 6], second: [5, 9], third: [8, 10], fourth: [8, 10], fifth: [9, 11], sixth: [9, 11] };
+  Hooks.on("measured", (s, c) => {
+    const ev = s.currentTrial && RANGE[s.currentTrial.tier] && Engine.eventById(s.current);
+    return !!ev && ev.choices.includes(c) && isLast(ev) && !isolated.has(ev.id);
+  });
   Hooks.on("bar", (dc, s, c, have) => {
-    const range = s.currentTrial && RANGE[s.currentTrial.tier], ev = range && Engine.eventById(s.current);
-    if (!ev || !ev.choices.includes(c) || !isLast(ev) || isolated.has(ev.id)) return dc;
-    return have + Math.max(range[0], Math.min(range[1], dc - have));
+    const [low, high] = RANGE[s.currentTrial.tier];
+    return have + Math.max(low, Math.min(high, dc - have));
   });
 
   /* No bonus takes the last roll below this. Two dice, a second throw and
@@ -120,12 +123,10 @@
     if (!s.currentTrial || !isLast(ev)) return null;
     const p = document.createElement("p");
     p.className = "anchor-line";
-    const least = Math.max(...ev.choices.filter(c => c.check).map(c => Hooks.reduce("least", 0, s, c)));
     const open = ev.choices.filter(c => c.check && Engine.choiceAvailable(s, c));
     p.textContent = (open.length && open.every(c => Engine.forecast(s, c).bleeds) ? "This is the last roll in here, and you are too badly hurt to walk away from a miss."
       : ev.choices.some(c => c.failure?.effects?.death) ? "This is the last roll in here. Nobody has ever come out of this one on a miss."
-      : "This is the last roll in here. Win it and you are out. A near miss gets you out too, at a price you keep for good. A wide one kills you.")
-      + (least ? ` However strong you are, and whatever you spend, the die itself has to show ${least} or more.` : "");
+      : "This is the last roll in here. Win it and you are out. A near miss gets you out too, at a price you keep for good. A wide one kills you.");
     return p;
   });
 
@@ -133,16 +134,17 @@
   Hooks.on("cardNote", (s, c) => {
     if (!c.check) return null;
     const g = ground(s, c);
-    return [...(isLast(Engine.eventById(s.current)) && s.currentTrial ? [stakes(s, c)] : []), ...boons(s, c).map(b => `${b.label}: ${signed(b.value)}`),
-            ...(g ? [`${groundLine(g)}: ${signed(g)}`] : []),
-           ];
+    return [...(isLast(Engine.eventById(s.current)) && s.currentTrial ? [stakes(s, c)] : []), ...boons(s, c).map(b => ({ detail: `${b.label}: ${signed(b.value)}` })),
+            ...(g ? [{ detail: `${groundLine(g)}: ${signed(g)}` }] : [])];
   });
 
   Hooks.on("effects", (s, fx) => {
     if (fx.nightmare) s.ground = 0;
     if (fx.conquered && s.currentTrial && (s.ground ?? 0) >= 2 && !s.flags.includes("clean_trial")) s.flags.push("clean_trial");
   });
+  Hooks.on("effects", (s, fx) => { if (fx.ground) s.ground = Math.max(-2, Math.min(3, (s.ground ?? 0) + fx.ground)); });
   Hooks.on("choose", (s, ev, c, out) => {
+    if (s.dead) out.notes = out.notes.filter(n => !n.startsWith("You got out"));   // they did not
     if (!s.currentTrial || !ev.scripted || out.ok == null || isLast(ev)) return;
     const before = s.ground ?? 0;
     s.ground = Math.max(-2, Math.min(3, before + (out.ok ? 1 : -1)));

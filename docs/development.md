@@ -134,7 +134,7 @@ registered with `Pack.add` or `Hooks.on`, and loaded through its own slot in
     check:{ stat:"willpower", dc:14,
             dcScale:2,        // + this per rank      (recurring duties)
             dcEra:2,          // + this per 20 years  (the world worsening)
-            dcSelf:true,      // dc becomes (your stat + dc): a personal trial
+            dcSelf:true,      // dc is the number the die must show for someone usual at this rank
             fatal:3, fatalKind:"gate", fatalText:"...", fatalCause:"..." },
     success:{ text:"...", effects:{...} },
     failure:{ text:"...", effects:{...} },
@@ -152,14 +152,23 @@ registered with `Pack.add` or `Hooks.on`, and loaded through its own slot in
 }
 ```
 
-**Easing.** A check you are far too good for stops at about 60% (`dcOf`): beyond
-that, one point in eight still counts, up to 80% (50 to 60% from Saint on, who
-carry more help). Ordinary duty never needs more than a 9 on the die. Tools, Aspects and mods are
-added after it. Whether a miss kills is measured against the plain bar, so
-being strong costs you wounds, not your life. A 1 always fails. At most 2.5
-Vitality heals per scene. A success never takes your last point of Vitality.
-Cards say when they can kill you, when a failure's wounds would, and when a
-roll is hopeless.
+**What a check needs.** Every rank has a level its duties are written for (`PAR`
+in `js/engine.js`), whoever is asking. A check carries how hard it is as a number
+on the die: for `dcSelf` checks that is `dc` itself, for the others 5 or so, plus
+or minus how far their dc is from what duty usually asks at that rank (`USUAL`).
+Every `SPREAD` points of attribute above the level take one off that number and
+every `SPREAD` below add one, from 2 to 9. So an attribute the player raised makes
+cards clearly easy, and one they neglected makes them dangerous. Until v0.7.0 the
+bar followed the attribute, and growing bought nothing. Tools, Aspects and mods
+are added after it. A 1 always fails.
+
+The last roll of a Nightmare is the exception: it is measured against the player
+(`docs/content/groundwork.md`).
+
+At most 2.5 Vitality heals per scene. A success never takes your last point of
+Vitality. Cards say when they can kill you, when a failure's wounds would, and
+when a roll is hopeless. Outside Nightmares the first deadly miss only wounds
+(`docs/content/close-call.md`).
 
 **The throw comes first.** `Engine.throwFor` throws and stores the die in
 `s.thrown`; `Engine.choose` then applies it. Choices whose text says how long

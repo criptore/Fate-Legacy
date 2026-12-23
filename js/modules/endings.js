@@ -21,7 +21,7 @@
     E("written", "Written Out", "They were very fine last words. They were not yours.", "Let something finish its sentence.", s => /^Written out/.test(s.cause ?? ""), true),
     E("overreach", "Not Your Size", "It was meant for somebody a rank above you, and it could tell.", "Die where you should not have been able to go.", s => s.overreach && s.causeKind === "nightmare", true),
     E("twice", "Twice In The Same Place", "You went back, and it had waited.", "Spend your Anchor, and then die in that same Nightmare.", s => s.anchorUsed && s.currentTrial?.name === s.anchorUsed, true),
-    E("dynasty", "The House Goes On", "They hang your portrait on the stairs. The likeness is poor. Everyone touches the frame on the way down.", "Leave a house that does not need you.", s => s.house && !s.house.fallen && s.house.strength >= 5, true),
+    E("dynasty", "The House Goes On", "They hang your portrait on the stairs. The likeness is poor. Everyone touches the frame on the way down.", "Die of old age, and leave a house that does not need you.", s => s.causeKind === "age" && s.house && !s.house.fallen && s.house.strength >= 5, true),
     E("ancient", "The Slow Road", "It took you longer than anyone alive. You were the only one who enjoyed the view.", "Reach Saint without the Third Nightmare.", s => has(s, "ancient_path") && s.rank >= 3, true),
     E("ruin", "Everything You Built", "Your people were gone, your house had fallen, and you had not.", "Outlive all that you founded.", s => (s.house?.fallen || s.org?.gone) && s.causeKind === "age", true),
     E("spirit", "Out Of The World", "There are no graves for what you had become. They put up a lamp.", "Die past the rank of Sovereign.", s => s.rank === 5, true),

@@ -14,7 +14,13 @@ What comes next, in order:
    the answers is to go looking for the next Seed. If you do not, it comes next
    anyway, and the years have trained you to what it asks for. Turning it down
    brings more years, then the Seed again;
-6. something already seen, the least worn first.
+6. something already seen, the least worn first. The Years Between never come
+   twice running.
+
+**The end is said before it comes.** With a tenth of a lifespan left, *The Last
+Good Years* tells you how long you have: look for one more Seed, stay home, go
+round to everyone you owe something, or go back to work. Until then, the empty
+years never take more than six tenths of what is left.
 
 Between lives (`localStorage["fatelegacy.recent"]`): the Nightmares and
 solstice regions of recent lives wait until the others have been dealt, scenes
