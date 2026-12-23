@@ -866,7 +866,7 @@ const Engine = (() => {
     if (r?.proxy) return false;
     let fx = c.check ? c.failure?.effects : c.effects;
     if (!fx) return false;
-    fx = Hooks.reduce("branchFx", fx, structuredClone(s), { ok: c.check ? false : null, c, ev: eventOf(s), out: { notes: [], deltas: [] } });
+    fx = Hooks.reduce("branchFx", fx, JSON.parse(JSON.stringify(s)), { ok: c.check ? false : null, c, ev: eventOf(s), out: { notes: [], deltas: [] } });
     if (r) fx = soaked(s, fx, r.soak, !isCombat(c)).fx;
     return s.stats.vitality + (fx?.stats?.vitality ?? 0) < 1;
   }
