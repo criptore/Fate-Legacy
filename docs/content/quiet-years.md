@@ -30,9 +30,18 @@ if not}` works in any event or outcome text. It cannot be nested.
 | `qm_eleven_days` | `qs_wall` |
 | `qm_runaway` | `qs_brandt` |
 
-**Ages.** `under_40`, `under_70` and `past_35` to `past_220` are flags kept up
-to date by this pack, so that an ordinary person is never two hundred years
-old. Use them in `requires` for any scene that says how long ago something was.
+**Ages.** `under_N` and `past_N` (35, 40, 60, 70, 80, 100, 150, 220) are flags
+kept up to date by this pack, so that an ordinary person is never two hundred
+years old. Always ask for them with `none` (`none:["under_80"]` means 80 or
+more): a scene that names a flag in `all` or `any` is treated as the sequel of
+a choice, and keeps its full weight from one life to the next.
 
 **Checks.** Personal ones use `dcSelf`, so the odds stay between 50 and 70%
 however strong you are. Fights scale with rank and years like any other Gate.
+
+## Small hours
+
+`js/packs/small-hours.js`. Twenty more scenes, unconnected but for two pairs
+(`sh_tiny` and `sh_tiny_again`, `sh_impostor` and `sh_impostor_again`), two
+Memories and an Echo. They exist for variety: two lives in a row should not be
+filled with the same evenings.

@@ -42,9 +42,7 @@
   function ageFlags(s) {
     const y = Math.floor(s.ageDays / 365), f = s.flags;
     const set = (flag, on) => { const i = f.indexOf(flag); if (on && i < 0) f.push(flag); if (!on && i >= 0) f.splice(i, 1); };
-    set("under_40", y < 40);
-    set("under_70", y < 70);
-    for (const n of [35, 60, 80, 100, 150, 220]) set("past_" + n, y >= n);
+    for (const n of [35, 40, 60, 70, 80, 100, 150, 220]) { set("under_" + n, y < n); set("past_" + n, y >= n); }
     /* The boy from the bus needs time to grow up. */
     if (f.includes("qy_kid")) s.cast.busAge ??= y;
     set("qy_kid_grown", s.cast?.busAge != null && y - s.cast.busAge >= 7);
@@ -84,7 +82,7 @@
 /* ============================ AWAKENED ============================ */
 {
   id:"qy_clerk", chapter:"awakened", weight:60, once:true, days:12,
-  requires:{ flags:{ all:["under_40"] } },
+  requires:{ flags:{ none:["past_40"] } },
   title:"The Man Who Reads The Addresses",
   text:"Every call you get at night comes from the same voice. It reads out an address, a grade and an estimated time of arrival, and hangs up.\n\nTonight there is a pause after the address. \"You answered eleven of these in a row,\" the voice says. \"Nobody answers eleven. I wanted to know if you were a recording.\"\n\nHis name is {clerk}. He is fifty, he works in a basement across the city, and he can hear that you are eating something.",
   choices:[
@@ -100,7 +98,7 @@
 },
 {
   id:"qy_dinner", chapter:"awakened", weight:60, once:true, days:14,
-  requires:{ flags:{ all:["under_40"] } },
+  requires:{ flags:{ none:["past_40"] } },
   title:"A Place At The Table",
   text:"{HomeRole} has laid three places. One for {home}, one for you, and one because she miscounted and did not want to admit it.\n\nShe watches you cut your food. You are holding the knife the way you hold a knife at work, and neither of you mentions it. The neighbours came by earlier to look at you through the window.\n\n\"So,\" says {home}. \"What is it like?\"",
   choices:[
@@ -116,7 +114,7 @@
 },
 {
   id:"qy_partner", chapter:"awakened", weight:60, once:true, days:16,
-  requires:{ flags:{ all:["under_40"] } },
+  requires:{ flags:{ none:["past_40"] } },
   title:"They Have Given You Someone",
   text:"New rule: nobody goes in alone below a certain grade. Your someone is called {mate}. She is sitting on the bonnet of a police car, eating a sandwich, and she has brought you one.\n\n\"I've had four partners,\" she says. \"Two retired, one's in prison, one I don't talk about. I go left. If you also go left we will have a problem.\"\n\nBehind the tape, something is dragging a bicycle rack slowly up a wall.",
   choices:[
@@ -177,7 +175,7 @@
 },
 {
   id:"qy_rent", chapter:"awakened", weight:46, once:true, days:14,
-  requires:{ flags:{ all:["under_70"] } },
+  requires:{ flags:{ none:["past_70"] } },
   title:"The Landlord Has An Idea",
   text:"Your landlord, a small man with a large ring of keys, has put a sign in the front window while you were out.\n\n{{A r1}} lives here. Rooms from 900. Very safe.\n\n\"Four viewings already,\" he says happily. \"The lady on the second floor asked if you do birthdays.\"",
   choices:[
@@ -225,7 +223,7 @@
 },
 {
   id:"qy_interview", chapter:"awakened", weight:42, once:true, days:12,
-  requires:{ stats:{ renown:{ min:6 } }, flags:{ all:["under_70"] } },
+  requires:{ stats:{ renown:{ min:6 } }, flags:{ none:["past_70"] } },
   title:"Four Minutes On The Evening Programme",
   text:"The lights are hot and someone has powdered your scars. The presenter has a card with your name spelled wrong.\n\n\"What people at home want to know,\" she says, leaning in, \"is what you feel, in there.\"\n\nBehind the camera a boy is holding up fingers. Three minutes forty.",
   choices:[
@@ -281,7 +279,7 @@
 },
 {
   id:"qy_ill", chapter:"awakened", weight:70, once:true, days:30,
-  requires:{ flags:{ all:["past_35", "under_70"] } },
+  requires:{ flags:{ none:["under_35", "past_70"] } },
   title:"She Didn't Want To Bother You",
   text:"You hear it from a neighbour. {home} has been ill since the spring. She told everybody not to tell you, because you were busy.\n\nShe is in bed, much smaller, very cross about being found out. {?qy_home_sink:The bent pipe is still on the windowsill, next to the pills.|There is a chair by the bed, with nobody's coat on it.}\n\nThe doctor says a year. There are things {{a house}}'s healers could do that the doctor cannot.",
   choices:[
@@ -315,7 +313,7 @@
 },
 {
   id:"qy_clerk_last", chapter:"awakened", weight:60, once:true, days:12,
-  requires:{ flags:{ any:["qy_clerk_friend", "qy_clerk_cold"], all:["past_35", "under_70"] } },
+  requires:{ flags:{ any:["qy_clerk_friend", "qy_clerk_cold"], none:["under_35", "past_70"] } },
   title:"His Last Night On The Desk",
   text:"\"This is my last one,\" says {clerk}. \"Twenty-six years. They're giving me a clock.\"\n\nHe reads you the address. He reads you the grade. {?qy_clerk_friend:Then he tells you what is in the flask, one more time. It is lentil.|Then, for the first time since you told him nothing at all, he clears his throat.}\n\n\"I kept a list,\" he says. \"I wasn't supposed to. Yours is the long one. I thought you ought to have it.\"",
   choices:[
@@ -345,7 +343,7 @@
 },
 {
   id:"qm_mate_last", chapter:"ascended", weight:60, once:true, days:20,
-  requires:{ flags:{ all:["qy_mate_saved", "past_80"] } },
+  requires:{ flags:{ all:["qy_mate_saved"], none:["under_80"] } },
   title:"One More Thursday",
   text:"{mate} is old. You keep forgetting that you are not, much, and that she is allowed to be. She has a stick{?qy_mate_arm:, for the good arm,|} and a great-grandson who drives her about.\n\n\"There's a little one opened by the allotments,\" she says. \"Nothing. A baby one. I'd like to go left once more before I'm dead.\"\n\nHer great-grandson, behind her, is shaking his head at you as hard as he can.",
   choices:[
@@ -361,7 +359,7 @@
 },
 {
   id:"qm_kid_grown", chapter:"ascended", weight:60, once:true, days:30,
-  requires:{ flags:{ all:["qy_kid_lives", "past_60"] } },
+  requires:{ flags:{ all:["qy_kid_lives"], none:["under_60"] } },
   title:"He Does It Differently",
   text:"{kid} runs a squad of his own now. You go to watch them work. They are good. They are also doing it all wrong: nobody goes in until every last person is out, even when the thing inside is getting stronger by the minute.\n\n\"You left us on a roof once,\" he says, when you raise it. He says it without heat{?qy_dog:. There is a dog at his heel, the great-great-something of the first|, turning the old collar on his wrist}. \"I thought about that a lot. So this is how we do it.\"",
   choices:[
@@ -377,7 +375,7 @@
 },
 {
   id:"qm_merrow", chapter:"ascended", weight:56, once:true, days:24,
-  requires:{ flags:{ any:["qy_widow_truth", "qy_widow_lie", "qy_widow_silent"], all:["past_60"] } },
+  requires:{ flags:{ any:["qy_widow_truth", "qy_widow_lie", "qy_widow_silent"], none:["under_60"] } },
   title:"Inspector Merrow",
   text:"The inspector from the licensing board is fifty, exact, and has your whole file under her arm. You know the surname before you know why.\n\n\"Joss Merrow was my father,\" she says. \"He drove a van.\"\n\n{?qy_widow_truth:She opens the file. Your letter is the first page in it, in a plastic sleeve. \"I took this job because of the ambulance,\" she says.|She opens the file. \"My mother wrote to you once,\" says Inspector Merrow. \"I have since read the incident report.\"}",
   choices:[
@@ -393,7 +391,7 @@
 },
 {
   id:"qm_favour", chapter:"ascended", weight:64, once:true, days:30,
-  requires:{ flags:{ all:["qy_favour", "past_60"] } },
+  requires:{ flags:{ all:["qy_favour"], none:["under_60"] } },
   title:"The Book Is Opened",
   text:"You had almost managed to forget the book.\n\nThe man who comes is the son of the man who wrote in it. He has the same blotter. \"Eleven years for your {?qy_home_sink:lady with the sink|relation},\" he reads. \"We should like something of the same size.\"\n\nThere is a village upriver, he says. It is sitting on something the {{house}} would like to dig for. The villagers have been asked nicely.",
   choices:[
@@ -411,7 +409,7 @@
 },
 {
   id:"qm_mill", chapter:"ascended", weight:54, once:true, days:24,
-  requires:{ flags:{ all:["qy_mill_left", "past_80"] } },
+  requires:{ flags:{ all:["qy_mill_left"], none:["under_80"] } },
   title:"Back At The River",
   text:"You smell the river before you see the village.\n\nThere are two of them in the mill now, a large one and one the size of a calf, and a sign on the bridge asking drivers to slow down. In sixty years nothing else has crossed the water. The woman with the bucket is the granddaughter of the woman with the bucket.",
   choices:[
@@ -425,7 +423,7 @@
 },
 {
   id:"qm_mill_gone", chapter:"ascended", weight:54, once:true, days:24,
-  requires:{ flags:{ all:["qy_mill_killed", "past_60"] } },
+  requires:{ flags:{ all:["qy_mill_killed"], none:["under_60"] } },
   title:"Nobody On The Bridge",
   text:"You smell the river before you see the village.\n\nThere is no village. The houses are there, with the doors open. Something came over the river, a few winters after you left. In the church the box still has your fee in it.",
   choices:[
@@ -495,7 +493,7 @@
 },
 {
   id:"qm_lift", chapter:"ascended", weight:40, once:true, days:14,
-  requires:{ flags:{ all:["past_100"] } },
+  requires:{ flags:{ none:["under_100"] } },
   title:"Stuck",
   text:"The lift stops between the ninth floor and the tenth. There are five of you in it: a woman with a cello, two men from accounts, a teenager, and you.\n\nYou could open this lift like a tin. You could be on the roof in four seconds with one of them under each arm. Nobody has recognised you yet.\n\n\"They say about an hour,\" says the woman with the cello.",
   choices:[
@@ -510,7 +508,7 @@
 /* ============================== SAINT ============================== */
 {
   id:"qs_rhyme", chapter:"transcendent", weight:44, once:true, days:60,
-  requires:{ flags:{ all:["past_150"] } },
+  requires:{ flags:{ none:["under_150"] } },
   title:"Something They Sing",
   text:"There are children skipping in the square, and you are in the rhyme.\n\nYou come third, after a wolf and before a pudding. You are supposed to have eaten a mountain. You did once knock the top off one, by accident. In the last line you come up the stairs, and whoever is caught by the rope is dead.\n\nOne of them stops. \"Are you waiting for a turn?\" she says.",
   choices:[
@@ -546,7 +544,7 @@
 },
 {
   id:"qs_school", chapter:"transcendent", weight:60, once:true, days:60,
-  requires:{ flags:{ all:["qy_kid_lead", "past_220"] } },
+  requires:{ flags:{ all:["qy_kid_lead"], none:["under_220"] } },
   title:"Number Nine",
   text:"There is a bus stop sign over the door of the school, very old, behind glass. {kid} has been dead for a hundred years. There are six hundred pupils.\n\nThey have asked you for one lesson. The room is so quiet that you can hear the clock. Then a boy at the back puts his hand up.\n\n\"Is it true,\" he says, \"that you left him on the roof?\"",
   choices:[
@@ -562,7 +560,7 @@
 },
 {
   id:"qs_garden", chapter:"transcendent", weight:42, once:true, days:50,
-  requires:{ flags:{ all:["past_150"] } },
+  requires:{ flags:{ none:["under_150"] } },
   title:"She Has A Job For You",
   text:"The letter says it is urgent. The house is at the end of a lane, and the woman who opens the door is ninety-three.\n\n\"You carried me out of a fire when I was a baby,\" says Oriel Tamm. \"I've never known what to say about it, so I won't. Can you dig?\"\n\nThere is a garden. There is one enormous stump, right in the middle of it. She has been looking at that stump for fifty years.",
   choices:[
@@ -593,7 +591,7 @@
 },
 {
   id:"qs_brandt", chapter:"transcendent", weight:50, once:true, days:60,
-  requires:{ flags:{ any:["qy_silas_free", "qy_silas_jailed"], all:["past_220"] } },
+  requires:{ flags:{ any:["qy_silas_free", "qy_silas_jailed"], none:["under_220"] } },
   title:"The Brandts Of The Harbour",
   text:"There are people called Brandt all along the harbour now. {?qy_silas_free:Silas came back here, after the trial, and stayed. For the forty years he had left he slept on the quay, where the {{rift}} had been, with his boots on. It opened again twice. He did not run.|Silas did his years and came back here, and no one would sell him bread, and he stayed. He built the sea wall more or less by himself. There is no plaque.}\n\nThe eldest of them has a kitchen. She has put you in the good chair. \"He used to talk about you,\" she says, \"and we have never agreed about how he meant it.\"",
   choices:[
@@ -609,7 +607,7 @@
 },
 {
   id:"qs_list", chapter:"transcendent", weight:50, once:true, days:50,
-  requires:{ flags:{ all:["qy_list", "past_220"] } },
+  requires:{ flags:{ all:["qy_list"], none:["under_220"] } },
   title:"The Desk In The Basement",
   text:"The basement is a museum now, on Wednesdays. You go on a Wednesday. The desk is there, and the telephone, and behind a cord there is a flask.\n\nThe guide is telling a school party that the dispatchers kept no personal records. You have {clerk}'s list in your inside pocket. It has been there for nearly two hundred years. Most of it is Home.",
   choices:[
