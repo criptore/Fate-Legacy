@@ -174,6 +174,17 @@ the character lives through, give it a matching `years:` (issue #46). Time
 inside a Nightmare and figures of speech ("you will be doing the arithmetic
 on that for a century") are exempt.
 
+**Seed offers wait in decisions, not days.** Any ambient event with a choice
+that enters a Nightmare is an offer, and the engine keeps six decisions
+between two showings of the same one (`OFFER_GAP`, or `gap:n` on the event).
+At high ranks a cooldown in days ran out after two events, and players were
+asked the same question four times in a row.
+
+**Roll rules.** A feature that changes how a check is rolled (two dice, a
+reroll, something fighting in your place) returns rules from the `rollRules`
+hook; the list is above `rulesFor` in `engine.js`. `Engine.forecast` reads the
+same rules, so the odds on the cards always match the roll.
+
 **`once` on an offer is a trap.** If an event offers a "not yet" choice, it
 must not be `once:true`, or "not yet" means never and the life is stranded at
 its rank. Use a `cooldown` and a flag for the permanent refusal instead (see

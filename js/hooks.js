@@ -15,11 +15,21 @@
      draw(s, ev)                    after an event is mounted
      effects(s, fx, deltas)         inside applyEffects, for custom keys
      choose(s, ev, choice, out)     after a choice resolves
-     checkMods(s, choice) -> [{label, value}]   added to a check's roll
+     checkMods(s, choice) -> [{label, value}]   added to a check's roll;
+                                    must be pure: also asked for the odds
+     rollRules(s, choice, peek) -> [rule]   richer than checkMods, see
+                                    "roll rules" in engine.js. With peek
+                                    true, answer without spending anything.
+     branchFx(fx, s, {ok, c, ev}) -> fx   the effects about to be applied
+     weight(w, s, ev) -> w          an ambient event's chance of being drawn
      death(s)                       once, when the life ends
      text(str, s) -> str            every event and outcome text
    UI hooks (browser only):
-     choiceBar(S, ev) -> Element[]  above the choices
+     choiceBar(S, ev) -> Element[]  above the choices. Dispatch the window
+                                    event "fatelegacy:armed" after arming
+                                    something, and the cards redraw.
+     cardNote(S, choice) -> str     a line on that choice's card
+     seesOdds(S) -> bool            always show the odds to this character
      sheet(S) -> html[]             appended to the Status page
      endTiles(S) -> [k, v, wide][]  extra end-screen tiles
      endExtra(S) -> Element[]       below the end-screen tiles
@@ -46,6 +56,32 @@ const Hooks = (() => {
       return value;
     },
   };
+})();
+
+/* Every random draw goes through here, so that a life can be replayed from a
+   seed (the daily life). Unseeded, it is Math.random. */
+const Rng = (() => {
+  let state = null;
+  function next() {
+    if (state === null) return Math.random();
+    state = (state + 0x6D2B79F5) | 0;               // mulberry32
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function hash(str) {                              // FNV-1a
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+    return h | 0;
+  }
+  /* Runs f with the generator set from `key`; no key, no seeding. */
+  function using(key, f) {
+    if (key == null) return f();
+    const before = state;
+    state = hash(String(key));
+    try { return f(); } finally { state = before; }
+  }
+  return { next, using, pick: a => a[Math.floor(next() * a.length)] };
 })();
 
 const Pack = (() => {

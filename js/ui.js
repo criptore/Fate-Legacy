@@ -21,6 +21,8 @@
     endTitle:$("end-title"), endCause:$("end-cause"), endRunes:$("end-runes"),
     endAchv:$("end-achv"), endStats:$("end-stats"), endExtra:$("end-extra"), homeExtra:$("home-extra"),
     linkBug:$("link-bug"), linkFeedback:$("link-feedback"),
+    feedback:$("feedback"), fbTitle:$("fb-title"), fbLabel:$("fb-label"), fbText:$("fb-text"),
+    fbSend:$("fb-send"), fbCancel:$("fb-cancel"),
     themeToggle:$("theme-toggle"),
     guide:$("guide"), guideStep:$("guide-step"), guideTitle:$("guide-title"), guideBody:$("guide-body"),
     guideDots:$("guide-dots"), guideSkip:$("guide-skip"), guideBack:$("guide-back"), guideNext:$("guide-next"),
@@ -230,24 +232,24 @@
     return STATS.some(d => d.name === c.hint) ? c.hint : "";
   }
 
-  /* The odds of passing, with hints on. Passive bonuses count (a Domain, a
-     past life's notes); an Aspect Ability counts once it is armed. Read
-     with S.armed cleared, because arming is spent by the real roll. */
+  /* The odds of passing, with hints on (or for a character who can always
+     read them). Everything passive or armed counts: Engine.forecast asks
+     the same hooks the real roll will, without spending anything. */
+  const seesOdds = () => showStatHints || Hooks.collect("seesOdds", S).some(Boolean);
   function oddsOf(c) {
-    if (!showStatHints || !c.check || !S) return "";
-    const armed = S.armed;
-    S.armed = null;
-    let extra = 0;
-    try { extra = Hooks.collect("checkMods", S, c).reduce((n, m) => n + (m?.value ?? 0), 0); }
-    finally { S.armed = armed; }
-    if (armed) extra += armedBonus(c);
-    return Math.round(Engine.odds(S, c, extra) * 100) + "%";
+    if (!c.check || !S || !seesOdds()) return "";
+    return Math.round(Engine.forecast(S, c).win * 100) + "%";
   }
-  /* What the armed Aspect Ability would add (js/modules/aspect-abilities.js
-     exposes it; without that module, nothing). */
-  function armedBonus(c) {
-    try { return globalThis.AspectAbilities?.bonus?.(S, c) ?? 0; } catch (e) { return 0; }
+
+  /* What you have armed for this roll, card by card: shown whatever the
+     hints toggle says, because it is the answer to "is this worth it?". */
+  function armedOf(c) {
+    if (!c.check || !S) return "";
+    return Engine.rulesFor(S, c, true).filter(r => r.show)
+      .map(r => typeof r.show === "string" ? r.show : `${r.label} ${signed(r.value)}`).join(", ");
   }
+  const signed = v => `${v < 0 ? "−" : "+"}${Math.abs(v)}`;
+  const cardNotes = c => S ? Hooks.collect("cardNote", S, c) : [];
 
   function syncHintToggles() {
     for (const b of document.querySelectorAll(".hint-toggle")) {
@@ -273,8 +275,13 @@
     const flav = flavourHint(c);
     return `<span class="tarot-stat">${escape(statLine(c))}</span>
       <span class="tarot-label">${escape(c.label)}${flav ? `<span class="tarot-hint">${escape(flav)}</span>` : ""}</span>
+      ${cardNotes(c).map(n => `<span class="tarot-note">${escape(n)}</span>`).join("")}
+      <span class="tarot-armed">${escape(armedOf(c))}</span>
       <span class="tarot-odds">${escape(oddsOf(c))}</span>`;
   }
+
+  let redrawCards = () => {};
+  addEventListener("fatelegacy:armed", () => redrawCards());
 
   function renderEvent(ev) {
     EV = ev;
@@ -310,13 +317,11 @@
     const n = cards.children.length;
     cards.dataset.n = n >= 5 ? 3 : n;
     el.choices.appendChild(cards);
-    /* Arming an Aspect Ability changes the odds: redraw them. */
-    el.choices.querySelector(".ability-bar")?.addEventListener("click", () => setTimeout(() => {
-      for (const b of cards.querySelectorAll(".tarot")) {
-        const o = b.querySelector(".tarot-odds");
-        if (o) o.textContent = oddsOf(ev.choices[b.dataset.i]);
-      }
-    }));
+    /* Arming anything changes what the cards promise: redraw them. */
+    redrawCards = () => {
+      for (const b of cards.querySelectorAll(".tarot")) b.innerHTML = cardHTML(ev.choices[b.dataset.i]);
+      Save.write(S);
+    };
     renderHud();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -331,23 +336,26 @@
       b.onclick = null;
       b.classList.add(+b.dataset.i === i ? "picked" : "spent");
     }
-    el.choices.querySelector(".ability-bar")?.remove();
+    for (const n of el.choices.querySelectorAll(".ability-bar")) n.remove();
+    redrawCards = () => {};
 
     const parts = [];
     if (out.rollInfo) {
       const r = out.rollInfo;
       const name = Engine.statDef(r.statId)?.name ?? r.statId;
       const extra = (r.weapon ? `, Weapon ${r.weapon}` : "") + (r.echoDie ? `, Echo ${r.echoRoll} on a d${r.echoDie}` : "") +
-        (r.mods ?? []).map(m => `, ${escape(m.label)} ${m.value < 0 ? "−" : "+"}${Math.abs(m.value)}`).join("");
+        (r.mods ?? []).filter(m => m.value).map(m => `, ${escape(m.label)} ${signed(m.value)}`).join("");
+      const source = r.proxy ?? name;
       parts.push(`<div class="roll${out.ok ? "" : " fail"}">
         <span class="vortex"><span class="vortex-core">${r.die}</span></span>
         <span class="roll-txt">
           <span class="roll-head">${escape(name)} check · ${out.ok ? "success" : "failure"}</span>
-          <span class="roll-line">${r.die} on the die, plus ${escape(name)} ${r.stat}${extra}, against ${r.dc}.</span>
+          <span class="roll-line">${r.dice?.length > 1 ? `${r.dice.join(" and ")} on the dice, ${r.die} kept` : `${r.die} on the die`}, plus ${escape(source)} ${r.stat}${extra}, against ${r.dc}.</span>
         </span>
       </div>`);
       if (out.soaked) parts.push(`<div class="note">Armor took ${out.soaked} Vitality of it.</div>`);
     }
+    for (const n of out.notes ?? []) parts.push(`<div class="note">${escape(n)}</div>`);
     if (out.text) parts.push(`<p class="outcome-text">${escape(out.text).replace(/\n/g, "<br>")}</p>`);
     if (out.deltas.length) {
       parts.push(`<div class="deltas">` + out.deltas.map(d => {
@@ -410,16 +418,15 @@
      talks to the GitHub API or holds any credential. That also means it
      needs the player to have (and log into) a GitHub account; there is no
      way to collect anonymous feedback from a static site without one. */
-  function feedbackURL(kind) {
+  function feedbackURL(kind, words) {
     const r = Engine.rank(S);
     const origin = Engine.ORIGINS().find(o => o.id === S.origin);
     const aspect = S.aspect && ASPECTS.find(a => a.id === S.aspect);
     const flaw = S.flaw && FLAWS.find(f => f.id === S.flaw);
     const lineage = S.lineage && LINEAGES.find(l => l.id === S.lineage);
     const lines = [
-      kind === "bug"
-        ? "**What happened?**\n(describe here — what you expected vs what you saw)\n"
-        : "**Your thoughts?**\n(what worked, what didn't, what you'd want more of)\n",
+      `**${kind === "bug" ? "What happened" : "Thoughts"}**`,
+      words + "\n",
       "---",
       `- Final rank: ${r.name} (${r.common})`,
       `- Cause: ${S.cause ?? "—"}`,
@@ -433,10 +440,40 @@
       `- Decisions made: ${S.eventCount ?? S.history.length}`,
       kind === "bug" ? `- Browser: ${navigator.userAgent}` : null,
     ].filter(Boolean).join("\n");
-    const title = kind === "bug" ? "[Bug] " : "[Feedback] ";
+    const first = words.split("\n")[0];
+    const title = (kind === "bug" ? "[Bug] " : "[Feedback] ") + (first.length > 70 ? first.slice(0, 67) + "..." : first);
     const params = new URLSearchParams({ labels: kind, title, body: lines });
     return `${REPO_URL}/issues/new?${params.toString()}`;
   }
+
+  /* Asked for here, before GitHub opens. The pre-filled issue used to carry a
+     placeholder line instead, and people submitted it as it was, so reports
+     arrived with a full life summary and no message (issue #51). */
+  const MIN_WORDS = 10;   // characters; enough to rule out an empty report
+  let feedbackKind = "feedback";
+  function openFeedback(kind) {
+    feedbackKind = kind;
+    el.fbTitle.textContent = kind === "bug" ? "Report a bug" : "Leave feedback";
+    el.fbLabel.textContent = kind === "bug" ? "What did you expect, and what happened instead?"
+      : "What worked, what didn't, what would you want more of?";
+    el.fbSend.disabled = el.fbText.value.trim().length < MIN_WORDS;
+    el.feedback.hidden = false;
+    el.fbText.focus();
+  }
+  const closeFeedback = () => { el.feedback.hidden = true; };
+  el.fbText.oninput = () => { el.fbSend.disabled = el.fbText.value.trim().length < MIN_WORDS; };
+  el.fbSend.onclick = () => {
+    const words = el.fbText.value.trim();
+    if (words.length < MIN_WORDS) return;
+    window.open(feedbackURL(feedbackKind, words), "_blank", "noopener");
+    el.fbText.value = "";
+    closeFeedback();
+  };
+  el.fbCancel.onclick = closeFeedback;
+  el.feedback.onclick = e => { if (e.target === el.feedback) closeFeedback(); };
+  addEventListener("keydown", e => { if (e.key === "Escape" && !el.feedback.hidden) closeFeedback(); });
+  el.linkBug.onclick = () => openFeedback("bug");
+  el.linkFeedback.onclick = () => openFeedback("feedback");
 
   const ORDINAL = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"];
   const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
@@ -499,9 +536,6 @@
       `<div class="stat-tile${wide ? " wide" : ""}"><b>${escape(k)}</b><span>${escape(String(v))}</span></div>`).join("");
     el.endExtra.innerHTML = "";
     for (const node of Hooks.collect("endExtra", S)) el.endExtra.appendChild(node);
-
-    el.linkBug.href = feedbackURL("bug");
-    el.linkFeedback.href = feedbackURL("feedback");
 
     Save.clear();
   }
