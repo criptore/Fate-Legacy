@@ -33,8 +33,8 @@
              2: { refused_docket: [2, "They have no signature of yours"], blooded: [1, "The bailiffs have seen you fight"] } },
     sn4_3: { 0: { noon_allies: [1, "The others hold the stairs"] }, 1: { noon_watched: [2, "You watched how it takes them"], noon_blooded: [1, "You have fought one before"] },
              3: { noon_volunteered: [1, "You know how the lots are drawn"] } },
-    tn1_2: { 0: { spoke: [2, "They have heard your voice"], knows_the_motion: [2, "You know who asked, and why"] } },
-    tn2_2: { 0: { knows_the_war: [2, "You know what the sleep stopped"] }, 1: { heard_the_keeper: [1, "You listened first"] } },
+    tn1_2: { 0: { spoke: [2, "They have heard your voice"], knows_the_motion: [2, "You know who asked, and why"] }, 1: { spoke: [1, "They have heard your voice"], knows_the_motion: [1, "You know who asked, and why"] }, 2: { knows_the_motion: [1, "You know who asked, and why"] } },
+    tn2_2: { 0: { knows_the_war: [2, "You know what the sleep stopped"] }, 1: { heard_the_keeper: [2, "You listened first"] }, 2: { knows_the_war: [1, "You know which doors it never opens"], heard_the_keeper: [1, "It told you where it stands"] } },
     tn3_3: { 0: { fleet_council: [2, "Ten thousand captains voted for this"], fleet_shore: [1, "You have seen the shore"] },
              1: { fleet_calf: [2, "You have killed a young one"], fleet_herd: [1, "You know what it is"] },
              2: { fleet_allies: [1, "They trust you with the work"] }, 3: { fleet_charts: [2, "You know the way out"] } },
@@ -44,7 +44,19 @@
   };
 
   /* How much harder the last roll starts, by tier. */
-  const STEP = { first: 1, second: 4, third: 6, fourth: 3, fifth: 2, sixth: 2 };
+  const STEP = { first: 1, second: 4, third: 6, fourth: 5, fifth: 4, sixth: 4 };
+
+  /* What the last roll needs on the die before the ground and what you know
+     are counted: [when you are as strong as it gets, when you are not]. It
+     used to run past 12 on a d10, so that nobody could win it however well
+     they had prepared, or down to 2. Growth moves you inside the range;
+     what you did in there takes you below it. */
+  const RANGE = { first: [3, 6], second: [5, 9], third: [8, 10], fourth: [8, 10], fifth: [9, 11], sixth: [9, 11] };
+  Hooks.on("bar", (dc, s, c, have) => {
+    const range = s.currentTrial && RANGE[s.currentTrial.tier], ev = range && Engine.eventById(s.current);
+    if (!ev || !ev.choices.includes(c) || !isLast(ev) || isolated.has(ev.id)) return dc;
+    return have + Math.max(range[0], Math.min(range[1], dc - have));
+  });
 
   const ends = fx => !!fx && (/_resolve$/.test(fx.goto ?? "") || !!fx.conquered);
   /* The last scene of a Nightmare: one of its rolls ends it. */

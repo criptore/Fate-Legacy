@@ -93,7 +93,7 @@ Pack.add({
       check:{ stat:"perception", dc:15, dcScale:2, dcEra:1, fatal:5, fatalKind:"gate",
         fatalText:"The region is a chain of Gates, and one of them opens under your company's camp at night.",
         fatalCause:"Killed retaking the region you were born in, with the Evacuation Army." },
-      success:{ text:"It takes three years. At the end of them your company stands in the ruins of the town you were born in, and you find the street, and the house, and nothing left of either. You plant a flag anyway.", effects:{ stats:{ renown:8, willpower:3, vitality:-3 }, kill:{ rank:2, size:2 }, flags:{ add:["carried_them"] } } },
+      success:{ text:"It takes three years. At the end of them your company stands in the ruins of the town you were born in, and you find the street, and the house, and nothing left of either. You plant a flag anyway.", effects:{ stats:{ renown:8, willpower:3, vitality:-3 }, kill:{ rank:2, size:2 }, flags:{ add:["carried_them"] }, years:3 } },
       failure:{ text:"The Army does not take the region back. It takes part of it, at a terrible price, and you are part of the price.", effects:{ stats:{ vitality:-7, willpower:2 } } } },
     { label:"Go back to the camp instead, and teach the children what is coming.", effects:{ stats:{ renown:4, tether:3 }, flags:{ add:["went_back_to_camp"] } },
       text:"The camp is still there. It is bigger. You spend a year teaching anyone who will listen how to survive their First Nightmare, and some of them do." },

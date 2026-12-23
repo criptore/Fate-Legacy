@@ -52,7 +52,10 @@ for(let i=0;i<N;i++){
     }
     else if(POL==="random")pick=av[Math.floor(Math.random()*av.length)][1];
     else pick=av.reduce((a,b)=>score(s,b[0])>score(s,a[0])?b:a)[1];
-    Engine.choose(s,e,pick);
+    // ... and takes a failed throw back when something held can do it.
+    Engine.throwFor(s,e,pick);
+    const late=TOOLS?Arsenal.late(s,e.choices[pick])[0]:null;
+    Engine.choose(s,e,pick,{late:late&&late.use()});
   }
   ranks[Engine.rank(s).common]=(ranks[Engine.rank(s).common]||0)+1;
   died[s.diedIn]=(died[s.diedIn]||0)+1;kinds[s.causeKind]=(kinds[s.causeKind]||0)+1;

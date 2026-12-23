@@ -23,6 +23,11 @@
      branchFx(fx, s, {ok, c, ev}) -> fx   the effects about to be applied
      weight(w, s, ev) -> w          an ambient event's chance of being drawn
      wornOut(s) -> event id         what to show when a chapter has nothing new
+     bar(dc, s, choice, have) -> dc what a roll must reach; `have` is the
+                                    attribute and weapon it starts from
+     freshEvents(list, s) -> list   the new scenes that may be drawn now
+     skipStep(s, ev) -> string      a one-button step this player knows: told
+                                    in this line instead of dealt
      freshTexts(list, s, ev) -> list   which texts of an event may be shown
      lockNote(s, choice) -> string  why a greyed-out choice is closed
      hideChoice(s, choice) -> bool  this choice does not exist for this life

@@ -35,6 +35,15 @@
     return rule && { label: t.name, show: true, ...rule };
   });
 
+  /* Something that throws a failed roll again need not be readied in advance:
+     nobody did. After a miss, whatever of the kind you still hold is offered
+     (js/ui.js), and used only if you say so. */
+  function late(s, c) {
+    if (!c.check || s.thrown?.ok !== false || s.thrown.rerolls) return [];
+    return tools(s).filter(t => !t.why && t.id !== s.armed && t.fits(c) && t.rule(c, true)?.reroll)
+      .map(t => ({ name: t.name, use: () => ({ label: t.name, ...t.rule(c, false) }) }));
+  }
+
   /* ---------- resting ---------- */
   const restLeft = (s, id) => Math.max(0, (s.rest?.[id] ?? 0) - s.eventCount);
   function rest(s, id, n) { (s.rest ??= {})[id] = s.eventCount + Math.max(1, Hooks.reduce("restTime", n, s, id)); }
@@ -102,15 +111,18 @@
     const bar = document.createElement("div");
     bar.className = "ability-bar";
 
+    /* Closed by habit, open when something here can kill you. */
+    let shut = tab === "" && !rolls.some(c => Engine.forecast(S, c).die > 0 || Engine.wouldBleedOut(S, c));
     const paint = () => {
-      const open = tab === "" ? "" : groups.includes(tab) ? tab : groups[0];
+      const open = shut ? "" : groups.includes(tab) ? tab : groups[0];
       bar.innerHTML = `<div class="hand-tabs" role="group" aria-label="What you have at hand"><span class="hand-k">At hand</span>${groups.map(g =>
         `<button type="button" class="hand-tab" data-g="${esc(g)}" aria-expanded="${g === open}">${esc(g)} ${list.filter(t => t.group === g && !t.why).length}</button>`).join("")}</div>
         <div class="hand-list">${list.filter(t => t.group === open).map(t =>
         `<button type="button" class="ability${S.armed === t.id ? " armed" : ""}" data-id="${esc(t.id)}" aria-pressed="${S.armed === t.id}"${t.why ? " disabled" : ""}>
           <span class="ability-name">${esc(t.name)}</span><span class="ability-meta">${esc(t.why ?? t.meta(ev))}</span></button>`).join("")}</div>`;
       for (const b of bar.querySelectorAll(".hand-tab")) b.onclick = () => {
-        tab = b.dataset.g === open ? "" : b.dataset.g;
+        shut = b.dataset.g === open;
+        tab = shut ? "" : b.dataset.g;
         try { localStorage.setItem(TAB_KEY, tab); } catch {}
         paint();
       };
@@ -129,6 +141,6 @@
     ...(S.echoFights ? [["Fights your Echoes fought", S.echoFights]] : []),
   ]);
 
-  globalThis.Arsenal = { add: p => providers.push(p), tools, rest, restLeft, resting, powerOf,
+  globalThis.Arsenal = { add: p => providers.push(p), tools, late, rest, restLeft, resting, powerOf,
     memoryUse: id => MEMORY_USES[MEMORIES[id]?.type]?.what ?? "" };
 })();

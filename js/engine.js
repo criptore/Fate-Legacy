@@ -276,7 +276,9 @@ const Engine = (() => {
       const pass = Hooks.collect("wornOut", s)[0];
       if (pass) return EVENTS.find(e => e.id === pass);
     }
-    const from = fresh.length ? [...fresh, ...offers] : pool;
+    /* A scene this player has not met in recent lives goes before one they
+       have (js/modules/pacing.js). */
+    const from = fresh.length ? [...Hooks.reduce("freshEvents", fresh, s), ...offers] : pool;
     /* Six to nine scenes into a rank, the next Seed is what comes. */
     const waited = 3 * (inChapter(s) - OFFER_AFTER + 1);
     const worn = e => isOffer(e) ? Math.max(1, waited) : fresh.length ? Math.pow(0.1, timesSeen(s, e)) : Math.pow(0.4, timesSeen(s, e));
@@ -349,13 +351,18 @@ const Engine = (() => {
     s.currentVariant = i;
   }
 
+  /* Any text as this life reads it. A name put in at the start of a sentence
+     ("the Unslept") gets its capital. */
+  const told = (str, s) => Hooks.reduce("text", str, s)?.replace(/(^|[.!?]["”]?\s+)(the|a|an) (?=[A-Z])/g, (m, before, word) => before + word[0].toUpperCase() + word.slice(1) + " ");
+
   function eventText(s, ev) {
     const i = s.current === ev.id ? (s.currentVariant ?? 0) : 0;
     const before = s.prelude?.id === ev.id ? s.prelude.text + "\n\n" : "";
-    return before + Hooks.reduce("text", i > 0 ? (ev.variants?.[i - 1] ?? ev.text) : ev.text, s);
+    return before + told(i > 0 ? (ev.variants?.[i - 1] ?? ev.text) : ev.text, s);
   }
 
   /* ---------- effects ---------- */
+  let spared = false;   // true while the result of a successful roll is applied
   function applyEffects(s, fx) {
     const deltas = [];
     if (!fx) return deltas;
@@ -441,6 +448,9 @@ const Engine = (() => {
     if (fx.death) kill(s, typeof fx.death === "string" ? fx.death : fx.death.text,
                        typeof fx.death === "string" ? "killed" : fx.death.kind);
 
+    /* A roll you won never takes the last of you: "it worked, and you died of
+       it" read as the game cheating. */
+    if (s.stats.vitality < 1 && spared) s.stats.vitality = 1;
     if (s.stats.vitality < 1 && !s.dead) {
       kill(s, `Your body gave out at ${years(s)}. The Core outlived it by a few seconds.`, "wounds");
     }
@@ -761,19 +771,20 @@ const Engine = (() => {
 
   /* The bar a check must clear: d10 + stat + aid + mods >= dcOf(s, c).
 
-     Being far better than a task needs stops helping at about 70%: past that
-     point only one part in eight of the surplus counts. The world sends you
-     what is worth sending you to. Dormant lives are left alone: nobody is
-     better than a First Nightmare. Without this, seven Awakened rolls in ten
-     were certain, and certain rolls are not choices. Mods (an Ability, an
-     Echo, your Aspect) are added after it, so they still push past it. */
-  const EASY = 4;
+     Being far better than a task needs stops helping at about 60%: past that
+     point one part in eight of the surplus counts, up to 80%. The world sends
+     you what is worth sending you to. Without this, nine rolls in ten passed
+     on a 2 or better, and certain rolls are not choices. Mods (an Ability, an
+     Echo, your Aspect) are added after it, so they still push past it. What
+     the surplus does buy is safety: whether a miss kills is measured against
+     the plain bar (setup), so being strong costs you wounds, not your life.
+     Modules may move the bar with the "bar" hook. */
+  const EASY = 5, EASY_FIRST = 3, SPARE = 8;
   function dcOf(s, c) {
-    const dc = dutyOf(s, c);
-    if (c.check.dcSelf || s.rank < 1) return dc;
-    const have = statOf(s, c) + checkAid(s, c).weapon;
-    const over = have - dc + EASY;
-    return over > 0 ? have + EASY - Math.floor(over / 8) : dc;
+    const dc = dutyOf(s, c), have = statOf(s, c) + checkAid(s, c).weapon;
+    if (c.check.dcSelf) return Hooks.reduce("bar", dc, s, c, have);
+    const easy = s.rank < 1 ? EASY_FIRST : EASY, over = have - dc + easy;
+    return Hooks.reduce("bar", over > 0 ? have + easy - Math.min(Math.max(0, easy - 3), Math.floor(over / SPARE)) : dc, s, c, have);
   }
   /* The same bar without the easing: for an Echo, which is only itself. */
   const dutyOf = (s, c) => c.check.dcSelf ? statOf(s, c) + c.check.dc
@@ -820,7 +831,10 @@ const Engine = (() => {
       survive: own.find(r => r.survive) ?? null,
       fatal: c.check.fatal == null ? null : c.check.fatal + own.reduce((n, r) => n + (r.fatalPlus ?? 0), 0),
       soak: own.reduce((n, r) => n + (r.soak ?? 0), 0),
-      base: stat + aid.weapon + mods.reduce((n, m) => n + m.value, 0) - (proxy ? dutyOf(s, c) : dcOf(s, c)) };
+      base: stat + aid.weapon + mods.reduce((n, m) => n + m.value, 0) - (proxy ? dutyOf(s, c) : dcOf(s, c)),
+      /* How much of the bar is only the easing: a miss by that much is a
+         miss, but never the kind that kills. */
+      slack: proxy ? 0 : Math.max(0, dcOf(s, c) - dutyOf(s, c)) };
   }
 
   /* The chance, 0 to 1, that a check succeeds (win) or kills (die), before
@@ -836,7 +850,7 @@ const Engine = (() => {
       for (let e = 1; e <= faces; e++) {
         const m = d + r.base + (r.aid.echoDie ? e : 0);
         if (d > 1 && (m >= 0 || d >= r.natWin)) win += p / faces;
-        else if (r.fatal != null && m <= -r.fatal && !guarded) die += p / faces;
+        else if (r.fatal != null && m + r.slack <= -r.fatal && !guarded) die += p / faces;
       }
     }
     if (r.reroll) { die *= 1 - win; win += (1 - win) * win; }
@@ -844,10 +858,43 @@ const Engine = (() => {
   }
   const odds = (s, c) => forecast(s, c)?.win ?? null;
 
-  function choose(s, ev, index) {
+  /* What this choice would take that you do not have: true when its wounds
+     (on a failure, or for certain if there is no roll) are more Vitality
+     than you have left. The card says so. */
+  function wouldBleedOut(s, c) {
+    const r = c.check ? setup(s, c, rulesFor(s, c, true)) : null;
+    if (r?.proxy) return false;
+    let fx = c.check ? c.failure?.effects : c.effects;
+    if (!fx) return false;
+    fx = Hooks.reduce("branchFx", fx, structuredClone(s), { ok: c.check ? false : null, c, ev: eventOf(s), out: { notes: [], deltas: [] } });
+    if (r) fx = soaked(s, fx, r.soak, !isCombat(c)).fx;
+    return s.stats.vitality + (fx?.stats?.vitality ?? 0) < 1;
+  }
+  const eventOf = s => EVENTS.find(e => e.id === s.current);
+
+  /* The throw comes first and is kept in s.thrown, so the UI can show a
+     failed die and offer what could still take it back (arsenal.js) before
+     anything has happened. choose() throws by itself when nobody asked. */
+  function throwFor(s, ev, index) {
+    if (s.thrown?.index === index && s.thrown.at === s.eventCount) return s.thrown;
+    const c = ev.choices[index];
+    if (!c.check) return null;
+    return Rng.using(seedAt(s, "throw"), () => {
+      const r = setup(s, c, rulesFor(s, c, true));
+      const t = throwDie(r), echoRoll = r.aid.echoDie ? roll(r.aid.echoDie) : 0;
+      const total = t.die + r.base + echoRoll;
+      return s.thrown = { index, at: s.eventCount, ...t, echoRoll, margin: total,
+        ok: t.die > 1 && (total >= 0 || t.die >= r.natWin), rerolls: !!r.reroll,
+        kills: r.fatal != null && total + r.slack <= -r.fatal && !(t.die > 1 && t.die >= r.natWin) };
+    });
+  }
+
+  /* opts.late: a rule found after the throw (a held second throw). */
+  function choose(s, ev, index, opts = {}) {
+    throwFor(s, ev, index);
     return Rng.using(seedAt(s, "choose"), () => {
-      const out = resolveChoice(s, ev, index);
-      if (out.text) out.text = Hooks.reduce("text", out.text, s);
+      const out = resolveChoice(s, ev, index, opts.late);
+      if (out.text) out.text = told(out.text, s);
       Hooks.emit("choose", s, ev, ev.choices[index], out);
       return out;
     });
@@ -858,21 +905,26 @@ const Engine = (() => {
     return { dice, die: r.best ? Math.max(...dice) : Math.min(...dice) };
   }
 
-  function resolveChoice(s, ev, index) {
+  function resolveChoice(s, ev, index, late) {
     const c = ev.choices[index];
     const out = { text: null, ok: null, deltas: [], notes: [] };
-    const apply = (fx, ok) => out.deltas.push(...applyEffects(s, fx && Hooks.reduce("branchFx", fx, s, { ok, c, ev, out })));
+    const apply = (fx, ok) => {
+      spared = !!out.ok;
+      out.deltas.push(...applyEffects(s, fx && Hooks.reduce("branchFx", fx, s, { ok, c, ev, out })));
+      spared = false;
+    };
 
     if (c.check) {
-      const rules = rulesFor(s, c, false);
+      const rules = [...rulesFor(s, c, false), ...(late ? [late] : [])];
       const r = setup(s, c, rules);
-      const echoRoll = r.aid.echoDie ? roll(r.aid.echoDie) : 0;
+      const first = s.thrown, echoRoll = first.echoRoll;
+      s.thrown = null;
       /* Three pressures raise the bar (dcOf). Rank: a Master is not sent to
          an Awakened's Gates. Era: the longer you live, the worse the world
          you live in. And dcSelf: a personal trial is measured against the
          challenger, so being strong is not the same thing as being safe. */
       const dc = r.proxy ? dutyOf(s, c) : dcOf(s, c);
-      let t = throwDie(r);
+      let t = { dice: first.dice, die: first.die };
       const marginOf = d => d + r.base + echoRoll;
       const passes = d => d > 1 && (marginOf(d) >= 0 || d >= r.natWin);   // a 1 always fails
       if (!passes(t.die) && r.reroll) {
@@ -889,7 +941,7 @@ const Engine = (() => {
       out.rules = rules;
 
       // A catastrophic miss is fatal. This is where the game's lethality lives.
-      if (!out.ok && r.fatal != null && margin <= -r.fatal) {
+      if (!out.ok && r.fatal != null && margin + r.slack <= -r.fatal) {
         out.wouldKill = true;
         const shield = isCombat(c) && !r.proxy ? strongestEcho(s) : null;
         if (r.survive) out.notes.push(r.survive.surviveText ?? `${r.survive.label}: it should have killed you.`);
@@ -930,7 +982,7 @@ const Engine = (() => {
 
   return {
     newRun, draw, choose, choiceAvailable, choiceHidden, applyEffects, harvest, ORIGINS: () => ORIGINS,
-    checkAid, odds, forecast, rulesFor, loseEcho, isOffer, meets, inChapter, addYears: (s, y) => advance(s, y * DAYS_PER_YEAR, true), dcOf, BASE_STATS, clampStat, isCombat, weaponBonus, armorSoak, orgSize, migrate, AID,
+    checkAid, odds, forecast, throwFor, wouldBleedOut, rulesFor, loseEcho, isOffer, meets, inChapter, addYears: (s, y) => advance(s, y * DAYS_PER_YEAR, true), dcOf, BASE_STATS, clampStat, isCombat, weaponBonus, armorSoak, orgSize, migrate, AID,
     soulClass: s => CLASSES[s.soulClass ?? 0],
     maxClassFor,
     rank, years, lifeRemaining, lifespanYears, statDef, shown, eventText, era: eraOf,

@@ -42,6 +42,11 @@
     s => s.org && !s.org.gone ? `${s.org.name[0].toUpperCase() + s.org.name.slice(1)} holds its yearly count, and the number is read out: about ${(s.org.size * 100).toLocaleString("en-US")} people. You catch yourself trying to put faces to it.` : null,
     s => s.house && !s.house.fallen ? `Children of House ${s.house.name} whom you have never met send you letters with your own turns of phrase in them.` : null,
     s => (s.echoes?.length ?? 0) ? `${ECHOES[s.echoes[0]].name} has stood in the same corner for so long that people hang coats near it.` : null,
+    s => s.flags.includes("vance_friend") ? "Teodor Vance has a granddaughter in the service. He brings her to lunch, and moves the salt and the cups around for her, and lets you correct him." : null,
+    s => s.flags.includes("umbrella_shop") ? "The umbrella shop closes. You get a parcel: three umbrellas, and a list of names with two crossed out." : null,
+    s => s.flags.includes("beat_thale") ? "Corvin Thale writes every spring to complain about his side. In the ninth year the letter comes from his daughter." : null,
+    s => s.flags.includes("answered_for_it") ? "Odile Marsh sends the date every year, and nothing else. One year you go with her. She has brought two cups." : null,
+    s => s.org?.second && !s.org.gone ? "{second} has gone grey, and denies it, and has started to sit down for the long meetings." : null,
     s => s.memories.length ? `You take out ${MEMORIES[s.memories[s.memories.length - 1]].name}, clean it, and put it back. It has become a habit with a day of the week.` : null,
     s => s.legacy ? "Someone finds an old account of {past}, and brings it to you to ask if it is true. You say you never met them. It feels like a lie." : null,
     s => s.stats.renown >= 20 ? "A street is named after you. You walk down it once. The bakery is good." : null,
@@ -120,9 +125,17 @@
     if (!ev.scripted) memory.events[ev.id] = memory.life;
     if (ev.variants?.length) {
       const read = memory.texts[ev.id] ?? [], i = s.currentVariant ?? 0;
-      memory.texts[ev.id] = read.includes(i) || read.length > ev.variants.length ? [i] : [...read, i];
+      memory.texts[ev.id] = read.includes(i) ? (read.length > ev.variants.length ? [i] : read) : [...read, i];
     }
     keep();
+  });
+  /* What this player has never read goes first, always. What follows from
+     something they did in this life comes back only once nothing is new. */
+  const known = ev => ev.id in memory.events && (memory.texts[ev.id]?.length ?? 1) >= 1 + (ev.variants?.length ?? 0);
+  Hooks.on("freshEvents", (list, s) => {
+    if (s.seed != null) return list;
+    const unread = list.filter(ev => !known(ev) && !s.seen[ev.id]);
+    return unread.length ? unread : list;
   });
   /* The same scene in another life opens on a text you have not read. */
   Hooks.on("freshTexts", (list, s, ev) => {

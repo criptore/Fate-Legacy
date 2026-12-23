@@ -19,6 +19,7 @@
     sent_others:        ["cq_who_you_sent", 3],
     clan_owned:         ["cq_the_leash", 3],
     defiant:            ["cq_the_answer", 2],
+    broke_contract:     ["cq_the_answer", 2],
     went_quiet:         ["cq_quiet_friends", 3],
     stayed_independent: ["cq_empty_shelves", 3],
     left_them:          ["cq_the_archive", 4],
@@ -31,6 +32,10 @@
       (s.queue ??= []).push({ id, at: s.eventCount + wait });
     }
   });
+
+  /* Two ways to have crossed the clans; the scene names the one you took. */
+  Hooks.on("text", (str, s) => str ? str.replace("{the offence}", s?.flags.includes("broke_contract")
+    ? "You took their money for years, and then you walked out on the contract" : "You said no to them where everybody could hear it") : str);
 
   const AWAKE = { chapter: ["awakened", "ascended", "transcendent", "supreme"] };
   const ev = e => ({ scripted: true, ambient: true, once: true, days: 20, requires: AWAKE, ...e });
@@ -164,8 +169,8 @@ ev({
   choices: [
     { label: "Put the cup down and take my name back.", hint: "Cunning. There is a contract, and she wrote it.",
       check: { stat: "cunning", dc: 15, dcScale: 2 },
-      success: { text: "You have read the contract more carefully than she expects. There is a clause about dying, and you were legally dead for four minutes last spring. Isaura Penn reads it, and reads it again, and laughs out loud, and you are free by dinner time.", effects: { stats: { cunning: 3, willpower: 3 }, flags: { remove: ["clan_owned"], add: ["defiant", "off_the_leash"] } } },
-      failure: { text: "She lets you go. She also lets everybody know the terms: the flat, the essence, the name on the door, all of it back by the end of the week. You walk out owning a coat. But you do walk out.", effects: { stats: { essence: -6, renown: -8, willpower: 2 }, flags: { remove: ["clan_owned"], add: ["defiant", "off_the_leash"] } } } },
+      success: { text: "You have read the contract more carefully than she expects. There is a clause about dying, and you were legally dead for four minutes last spring. Isaura Penn reads it, and reads it again, and laughs out loud, and you are free by dinner time.", effects: { stats: { cunning: 3, willpower: 3 }, flags: { remove: ["clan_owned"], add: ["broke_contract", "off_the_leash"] } } },
+      failure: { text: "She lets you go. She also lets everybody know the terms: the flat, the essence, the name on the door, all of it back by the end of the week. You walk out owning a coat. But you do walk out.", effects: { stats: { essence: -6, renown: -8, willpower: 2 }, flags: { remove: ["clan_owned"], add: ["broke_contract", "off_the_leash"] } } } },
     { label: "Stay. It is warm in here.", effects: { stats: { renown: 5, essence: 4, willpower: -2 } },
       text: "\"I am glad,\" says Isaura Penn, and she is. She sends a better flat. From its windows you can see the southern horizon, and some nights there is a light on it." },
     { label: "Ask for the Seed as a favour, and offer thirty years of service for it.", effects: { years: 30, stats: { renown: 4, cunning: 2, tether: -1 }, flags: { remove: ["clan_owned"] } },
@@ -176,7 +181,7 @@ ev({
   id: "cq_the_answer",
   title: "The Clans Answer",
   requires: { chapter: ["ascended", "transcendent"] },
-  text: "You said no to them where everybody could hear it. For a while nothing happens, and that is how you know that they are doing it properly.\n\nThen, in one week: the citadel cannot find your room. Your supplier has retired. And a Master named Corvin Thale, who has fought eleven duels for the clans and talks about them like dentistry, sends a card with a time and a place on it.",
+  text: "{the offence}. For a while nothing happens, and that is how you know that they are doing it properly.\n\nThen, in one week: the citadel cannot find your room. Your supplier has retired. And a Master named Corvin Thale, who has fought eleven duels for the clans and talks about them like dentistry, sends a card with a time and a place on it.",
   choices: [
     { label: "Meet Corvin Thale.", hint: "Willpower. He has done this eleven times.",
       check: { stat: "willpower", dc: 18, dcScale: 2, fatal: 3, fatalKind: "murdered",

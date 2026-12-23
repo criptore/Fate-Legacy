@@ -252,9 +252,14 @@
   /* A choice that can end your life says so, always. How likely is for
      those who can read the odds. */
   function dangerOf(c) {
-    const die = c.check && S ? Engine.forecast(S, c).die : 0;
-    if (!die) return "";
-    return `<span class="tarot-danger">${seesOdds() ? `Can kill you: ${Math.max(1, Math.round(die * 100))}%` : "Can kill you"}</span>`;
+    if (!S) return "";
+    const { win, die } = c.check ? Engine.forecast(S, c) : { win: 1, die: 0 };
+    const lines = [];
+    if (c.check && win < 0.05) lines.push("Hopeless as you are now");
+    else if (c.check && win <= 0.3) lines.push("A long shot");
+    if (die) lines.push(seesOdds() ? `Can kill you: ${Math.max(1, Math.round(die * 100))}%` : "Can kill you");
+    if (Engine.wouldBleedOut(S, c)) lines.push(c.check ? "Failing would finish you: your wounds are too deep" : "This would finish you: your wounds are too deep");
+    return lines.map(t => `<span class="tarot-danger">${t}</span>`).join("");
   }
   const signed = v => `${v < 0 ? "−" : "+"}${Math.abs(v)}`;
   const cardNotes = c => S ? Hooks.collect("cardNote", S, c) : [];
@@ -338,10 +343,40 @@
     };
     renderHud();
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (S.thrown?.at === S.eventCount && ev.choices[S.thrown.index]) resolve(S.thrown.index);   // reloaded in mid-throw
   }
 
-  function resolve(i) {
-    const out = Engine.choose(S, EV, i);
+  /* The die has fallen on the wrong side, and you hold something that can
+     throw it again: nothing has happened yet, so you are asked. The throw is
+     saved, so reloading the page does not change it. */
+  function askAgain(i, tools) {
+    for (const b of el.choices.querySelectorAll(".tarot")) { b.disabled = true; b.classList.add(+b.dataset.i === i ? "picked" : "spent"); }
+    for (const n of el.choices.querySelectorAll(".ability-bar")) n.remove();
+    const t = S.thrown;
+    el.outcome.className = "outcome fail";
+    el.outcome.innerHTML = `<div class="roll fail"><span class="vortex"><span class="vortex-core">${t.die}</span></span>
+      <span class="roll-txt"><span class="roll-head">The die stops on ${t.die}</span>
+      <span class="roll-line">${t.margin < 0 ? `You needed ${-t.margin} more.` : "A 1 always fails."}${t.kills ? " This one would kill you." : ""} You can still take it back.</span></span></div>`;
+    el.outcome.hidden = false;
+    el.next.innerHTML = "";
+    const add = (label, cls, run) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.onclick = run; el.next.appendChild(b); };
+    for (const x of tools) add(`Throw again: ${x.name}`, "btn btn-primary", () => resolve(i, x.use()));
+    add("Let it stand", "btn", () => resolve(i, null));
+    el.next.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  /* What the die had to show, everything counted. The bar itself moves with
+     your attribute (Engine.dcOf), so quoting it read as "growing buys
+     nothing". */
+  const needed = r => { const n = r.die - r.margin; return n > 10 ? "and no face was high enough" : `${Math.max(2, n)} or more needed`; };
+
+  function resolve(i, late) {
+    if (late === undefined && EV.choices[i].check) {
+      Engine.throwFor(S, EV, i);
+      const held = globalThis.Arsenal?.late(S, EV.choices[i]) ?? [];
+      if (held.length) { Save.write(S); return askAgain(i, held); }
+    }
+    const out = Engine.choose(S, EV, i, { late });
     Save.write(S);
 
     /* The card you took stays, filled red; the others step back. */
@@ -364,17 +399,21 @@
         <span class="vortex"><span class="vortex-core">${r.die}</span></span>
         <span class="roll-txt">
           <span class="roll-head">${escape(name)} check · ${out.ok ? "success" : "failure"}</span>
-          <span class="roll-line">${r.dice?.length > 1 ? `${r.dice.join(" and ")} on the dice, ${r.die} kept` : `${r.die} on the die`}, plus ${escape(source)} ${r.stat}${extra}, against ${r.dc}.</span>
+          <span class="roll-line">${r.dice?.length > 1 ? `${r.dice.join(" and ")} on the dice, ${r.die} kept` : `${r.die} on the die`}, ${needed(r)}. ${escape(source)} ${r.stat}${extra}.</span>
         </span>
       </div>`);
       if (out.soaked) parts.push(`<div class="note">Armor took ${out.soaked} Vitality of it.</div>`);
     }
     for (const n of out.notes ?? []) parts.push(`<div class="note">${escape(n)}</div>`);
     if (out.text) parts.push(`<p class="outcome-text">${escape(out.text).replace(/\n/g, "<br>")}</p>`);
-    if (out.deltas.length) {
-      parts.push(`<div class="deltas">` + out.deltas.map(d => {
+    /* One figure per attribute, in whole points. */
+    const sums = {};
+    for (const d of out.deltas) sums[d.id] = (sums[d.id] ?? 0) + d.d;
+    const deltas = Object.entries(sums).map(([id, d]) => ({ id, d: Math.sign(d) * Math.round(Math.abs(d)) })).filter(d => d.d);
+    if (deltas.length) {
+      parts.push(`<div class="deltas">` + deltas.map(d => {
         const def = Engine.statDef(d.id);
-        const v = Math.round(d.d * 10) / 10;
+        const v = d.d;
         return `<span class="delta ${d.d > 0 ? "up" : "down"}">${def?.short ?? d.id} ${d.d > 0 ? "+" : ""}${v}</span>`;
       }).join("") + `</div>`);
     }
@@ -721,7 +760,9 @@
       <b>Soul Ranks</b> for as long as you can — most lives end early, and
       that is part of the story.</p>
       <p>Your <b>Origin</b> is the difficulty setting: the Outskirts are hard,
-      a Great Clan is gentle.</p>` },
+      a Great Clan is gentle. You also choose a name, spend four points, and may
+      keep an <b>Anchor</b>: one way back to the threshold of a Nightmare that
+      killed you.</p>` },
     { title:"Choices and rolls", body:() => `
       <p>Every event offers choices. Some are plain decisions; others are
       <b>checks</b> against one of your attributes. By default the game
@@ -729,13 +770,26 @@
       from the situation.</p>
       <p class="guide-formula">d10 &nbsp;+&nbsp; attribute &nbsp;≥&nbsp; difficulty</p>
       <p>The result shows the exact roll, e.g. <span class="guide-code">7 + WIL 6 vs 12 — success</span>.
-      Missing <b>badly</b> on a dangerous check can kill you outright.</p>
+      A 1 always fails. Being far too good for a job never makes it certain, but
+      it keeps you alive when you miss. If a miss can kill you, the card says so
+      before you choose.</p>
       <p>Prefer to see the attribute and your odds before choosing? Turn on
       <b>Stat hints</b> from the home screen or the Status page: each card then
       shows what it rolls and its chance of success.</p>
-      <p>Greyed-out choices need something you don't have yet. Difficulty rises
+      <p>Greyed-out choices say what would have opened them. Difficulty rises
       with your rank <i>and</i> with the years you've lived — staying put is
       never perfectly safe.</p>` },
+    { title:"What you have at hand", body:() => `
+      <p>Above the choices, a bar holds what you can spend on a roll. Tap one
+      thing to ready it: each card then shows what it changes. It is only used up
+      when you roll. If you hold something that throws a failed roll again, you
+      are asked after the miss.</p>
+      <p><b>Abilities</b> cost Essence and work best on your Aspect's own
+      attributes. <b>Memories</b> each do one thing, then rest for a few
+      decisions. An <b>Echo</b> can go in your place: you take no wounds, and if
+      it goes badly, you lose the Echo.</p>
+      <p>Inside a Nightmare, every roll you win or lose moves the last one. And
+      wounds take several scenes to close, so arrive in one piece.</p>` },
     { title:"Your attributes", body:() => `
       <p>Your attributes, as the Spell writes them. Each ring fills as the
       number grows, measured against what counts as high for your rank.
@@ -757,7 +811,7 @@
       world thins.</p>
       <p>You carry an <b>Aspect</b> (your power) from the start; survive the
       First Nightmare and the Spell adds a <b>Flaw</b>, its price: a permanent
-      penalty to some attributes, shaped by how you played. Status shows both.
+      penalty to some attributes, shaped by how you played. Each has a rule of its own. Status shows both.
       Later you may gain Memories, Echoes, and more Soul Cores.</p>
       <p><b>Memories</b> give permanent bonuses; in a fight a Weapon also helps
       your roll and Armor softens a failed one. An <b>Echo</b> gives bonuses,
@@ -770,7 +824,10 @@
       and <i>Continue</i> from the home screen.</p>
       <p>When the life ends you'll see how far you got, what you achieved, and
       links to report a bug or leave feedback. Then begin again: every life
-      draws a different Nightmare, Aspect and fate.</p>
+      draws a different Nightmare, Aspect and fate, in a world that remembers the
+      ones before.</p>
+      <p>The <b>life of the day</b>, on the home screen, is the same for everyone.
+      Compare your choices with a friend's.</p>
       <p class="guide-note">This guide is always available from <b>Guide</b> in the
       toolbar or <b>How to play</b> on the home screen.</p>` },
   ];

@@ -85,7 +85,7 @@ Pack.add({
       check:{ stat:"vitality", dc:26, dcScale:4, fatal:5, fatalKind:"war",
         fatalText:"A rival Sovereign comes for your section in person, inside the reach of their own Domain, where they are practically invincible.",
         fatalCause:"Killed on the shoulder of Godgrave, inside another Sovereign's Domain." },
-      success:{ text:"You hold it for forty years. The line does not move, and the people behind it never learn your name, and that is how you know you did it properly.", effects:{ stats:{ renown:14, vitality:-6 }, flags:{ add:["war_saint"] } } },
+      success:{ text:"You hold it for forty years. The line does not move, and the people behind it never learn your name, and that is how you know you did it properly.", effects:{ years:40, stats:{ renown:14, vitality:-6 }, flags:{ add:["war_saint"] } } },
       failure:{ text:"You hold it, barely. The ash on the god's shoulder is a different colour where you stood.", effects:{ stats:{ vitality:-12, renown:6 } } } },
     { label:"Refuse the war, and spend those years at the Gates instead.", effects:{ stats:{ willpower:4, renown:-4 }, flags:{ add:["neutral"] } } },
   ]
