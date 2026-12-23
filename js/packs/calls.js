@@ -169,7 +169,7 @@ call({
 call({
   id:"cl_block",
   title:"Six O'Clock",
-  text:"The whole block has gone bad, eleven floors, and there are orders. At six o'clock they burn it. It's twenty past five.\n\nCaptain Falk shows you the list. Everybody's out except one: flat 9C, Leonie Abt, sixteen, who won't come. She's shouted down that her grandfather can't be moved. The grandfather, says the captain, died on Tuesday.\n\n\"I can't send anybody,\" says the captain. She looks at her watch, and then at you, and then the other way.",
+  text:"The whole block has gone bad, five floors, and there are orders. At six o'clock they burn it. It's twenty past five.\n\nCaptain Falk shows you the list. Everybody's out except one: flat 9C, Leonie Abt, sixteen, who won't come. She's shouted down that her grandfather can't be moved. The grandfather, says the captain, died on Tuesday.\n\n\"I can't send anybody,\" says the captain. She looks at her watch, and then at you, and then the other way.",
   choices:[
     { label:"Go up and get her.", hint:"Vitality. Nine floors, and the stairs are breathing.",
       check: risk("vitality", 6, 5, "You're on the seventh floor when you smell the petrol. The captain has very accurate watches.", "Burned with the block, on the seventh floor, at six o'clock exactly."),
@@ -287,7 +287,7 @@ call({
   id:"th_nadia_again", chapter:"awakened", weight:62, once:true, days:20,
   requires:{ flags:{ all:["th_nadia"] } },
   title:"Eleven Odd Socks",
-  text:"Your doorbell rings at midnight. It's Nadia Brandt, with a bag of washing and blood on her collar. \"Mine's broken,\" she says. \"The machine. I'm fine.\"\n\nShe isn't. She was one of four who went into the {{rift}} on Tanner Street tonight. She's one of one. She sits down on your bathroom floor and starts to put her socks in pairs.",
+  text:"Your doorbell rings at midnight. It's Nadia Kovar, with a bag of washing and blood on her collar. \"Mine's broken,\" she says. \"The machine. I'm fine.\"\n\nShe isn't. She was one of four who went into the {{rift}} on Tanner Street tonight. She's one of one. She sits down on your bathroom floor and starts to put her socks in pairs.",
   choices:[
     { label:"Sit down and help her with the socks.", effects:{ stats:{ tether:3 } },
       text:"There are still eleven. You give the last one a name.\n\nAround four she starts to talk, and you listen, and the machine goes round. She sleeps in your bath with a towel over her. In the morning her brother comes for her, with glue on his fingers. He shakes your hand and gets stuck to it." },
@@ -303,13 +303,13 @@ call({
   id:"th_luka_again", chapter:"awakened", weight:62, once:true, days:14,
   requires:{ flags:{ all:["th_luka"], none:["past_60"] } },
   title:"Tanner Street",
-  text:"The violin in the shop window has a card on it: NOT FOR SALE. The man who comes out to you has glue on his fingers and his sister's chin.\n\n\"You were in the laundrette,\" says Luka Brandt. \"The woman from the kiosk saw you. I've only got one question.\" He wipes his hands for much too long. \"Was she on her own?\"",
+  text:"The violin in the shop window has a card on it: NOT FOR SALE. The man who comes out to you has glue on his fingers and his sister's chin.\n\n\"You were in the laundrette,\" says Luka Kovar. \"The woman from the kiosk saw you. I've only got one question.\" He wipes his hands for much too long. \"Was she on her own?\"",
   choices:[
     { label:"Say, \"At the end, yes.\"", effects:{ stats:{ willpower:3, tether:-1, renown:-1 } },
       text:"He nods. He goes back in and turns the sign round. You're still standing there when the light goes off.\n\nYou get a parcel from him at the end of the winter. It's an odd sock, washed and ironed. There's no letter with it." },
     { label:"Say that somebody was with her.", hint:"Cunning. It was true for part of the night.",
       check: self("cunning", 5),
-      success:{ text:"\"Good,\" says Luka Brandt. \"Good. She'd have talked their ear off.\" He gets out two glasses.\n\nHe plays you the violin that isn't for sale. He mended it for her, she never learned how to play it, and he isn't very good either.", effects:{ stats:{ cunning:2, tether:1 } } },
+      success:{ text:"\"Good,\" says Luka Kovar. \"Good. She'd have talked their ear off.\" He gets out two glasses.\n\nHe plays you the violin that isn't for sale. He mended it for her, she never learned how to play it, and he isn't very good either.", effects:{ stats:{ cunning:2, tether:1 } } },
       failure:{ text:"\"Who?\" he says.\n\nYou can't think of a name. You can think of every name in the world except one that he'd believe. He waits politely until you've stopped talking.", effects:{ stats:{ tether:-2, willpower:1 } } } },
     { label:"Ask him to teach you to mend something.", effects:{ stats:{ tether:2, perception:1 } },
       text:"He looks at your hands. He gives you the worst one in the shop, a child's one that somebody has sat on.\n\nYou come on Thursdays. It takes a year and a half. You tell him about the laundrette in the ninth month, with a clamp in your mouth, and he says, \"I know. Hold that tighter.\"" },

@@ -62,7 +62,7 @@ ev({
       check: { stat: "vitality", dc: 11, dcScale: 2, fatal: 5, fatalKind: "gate",
         fatalText: "It rings that same night. You go in angry at yourself, and you don't look where you're going.",
         fatalCause: "Killed at the first {{rift}} they answered after ignoring one." },
-      success: { text: "It rings that same night. Eleven people walk out of a flooded underpass behind you. Odile Marsh is at the cordon at dawn with two paper cups of tea. She gives you one, and doesn't stay.", effects: { stats: { renown: 5, willpower: 2, vitality: -2 }, flags: { remove: ["shirked"] }, kill: { rank: 1, size: 2 } } },
+      success: { text: "It rings that same night. Five people walk out of a flooded underpass behind you. Odile Marsh is at the cordon at dawn with two paper cups of tea. She gives you one, and doesn't stay.", effects: { stats: { renown: 5, willpower: 2, vitality: -2 }, flags: { remove: ["shirked"] }, kill: { rank: 1, size: 2 } } },
       failure: { text: "It rings that same night. You close it, late and badly, and they carry you past her on a stretcher. She puts the photograph away before you can see her face.", effects: { stats: { vitality: -5, renown: 1 }, flags: { remove: ["shirked"] }, kill: { rank: 1, size: 1 } } } },
   ],
 }),
@@ -82,7 +82,7 @@ ev({
 ev({
   id: "cq_carried_out",
   title: "Somebody You Carried",
-  text: "You don't recognise her. She has to tell you: the district with ninety thousand people in it, the stairwell, the dust. You had her over one shoulder for eleven floors.\n\nHer name is Ines Calloway. She was a tax inspector then. She's {{a r1}} herself now, and she's come to say she's on your side. She says it the way people tell you there's a parking space.\n\n\"I don't mean it as a thank you,\" she says. \"I mean it as a fact you can use.\"",
+  text: "You don't recognise her. She has to tell you: the district with ninety thousand people in it, the stairwell, the dust. You had her over one shoulder for twelve floors.\n\nHer name is Ines Calloway. She was a tax inspector then. She's {{a r1}} herself now, and she's come to say she's on your side. She says it the way people tell you there's a parking space.\n\n\"I don't mean it as a thank you,\" she says. \"I mean it as a fact you can use.\"",
   choices: [
     { label: "Take her with me on the next one.", hint: "Perception. She's new, and she won't say so.",
       check: { stat: "perception", dc: 13, dcScale: 2 },
@@ -216,7 +216,7 @@ ev({
 ev({
   id: "cq_empty_shelves",
   title: "The Price Of Your Own Name",
-  text: "You kept your people independent, and the envoy who took that answer home was as polite as ever.\n\nThis winter {org} can't buy medicine. Nobody refuses. There's a shortage, a form, a flood on the road. {second} lays eleven letters of regret on the table side by side, and every one of them has been folded by the same machine.",
+  text: "You kept your people independent, and the envoy who took that answer home was as polite as ever.\n\nThis winter {org} can't buy medicine. Nobody refuses. There's a shortage, a form, a flood on the road. {second} lays fifteen letters of regret on the table side by side, and every one of them has been folded by the same machine.",
   choices: [
     { label: "Run the medicine in ourselves, at night, past their checkpoints.", hint: "Cunning. Somebody in your company knows a road.",
       check: { stat: "cunning", dc: 14, dcScale: 2 },
@@ -253,7 +253,7 @@ ev({
       success: { text: "The oldest copy is nine hundred years old. The ink is right, the paper is right. In the margin somebody has written: they said they'd come back, and they did. You sit in the reading room until they put the lamps out.", effects: { stats: { perception: 3, essence: 4 } } },
       failure: { text: "Everybody has it from somebody else. You get as far as a great-aunt in a home by the sea, who takes your hand and says, \"You took your time,\" and won't explain, and may only have meant lunch.", effects: { stats: { perception: 1, tether: 1 } } } },
     { label: "Take the other end of the rope.", effects: { stats: { vitality: 2, tether: 2 } },
-      text: "You're asked to leave after eleven minutes for being, in Petra Nwosu's professional opinion, far too good at it. It's the best afternoon of that year." },
+      text: "You're asked to leave after ten minutes for being, in Petra Nwosu's professional opinion, far too good at it. It's the best afternoon of that year." },
   ],
 }),
     ],

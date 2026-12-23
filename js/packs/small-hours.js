@@ -75,7 +75,7 @@
         fatalText:"In. Out. In. You feel it bend. You hear it listening. It has all night, and you have one breath, and you hold it a moment too long.",
         fatalCause:"Killed on the last train, pretending to be asleep." },
       success:{ text:"It bends down until its hair is on your face. It smells of pennies. In, you think. Out.\n\nWhen the noise of the wheels comes back you are alone at the end of the line, everyone else is stretching and yawning, and in your closed fist there is a ticket you did not buy.", effects:{ stats:{ willpower:2 }, memory:"last_ticket" } },
-      failure:{ text:"It knows. It sits down beside you, companionably, and puts something cold into your side, and leaves it there.\n\nThe surgeon takes out eleven inches of ice, in July.", effects:{ stats:{ vitality:-5 } } } },
+      failure:{ text:"It knows. It sits down beside you, companionably, and puts something cold into your side, and leaves it there.\n\nThe surgeon takes out eight inches of ice, in July.", effects:{ stats:{ vitality:-5 } } } },
     { label:"Pull the emergency cord.", hint:"Perception. It is above the third window.",
       check: self("perception", 5),
       success:{ text:"The brakes scream, sixty people wake up at once, and the thing in the aisle covers its ears. It hates that. You had hoped it would.\n\nIt is out of the window before the train has stopped. You pay the fine for improper use.", effects:{ stats:{ perception:2, renown:3 } } },
@@ -97,7 +97,7 @@
       check:{ stat:"vitality", dc:12, dcScale:2, dcEra:2, fatal:7, fatalKind:"gate",
         fatalText:"\"Thank you,\" it says, in your voice.",
         fatalCause:"Killed in an empty flat, by something that asked nicely." },
-      success:{ text:"The wall opens like a mouth, and it is a mouth. You had your blade out already. You are not stupid. You had only hoped.\n\nUnder the floor you find eleven sets of keys, and you take each of them home to the right door.", effects:{ stats:{ renown:2, vitality:-2 }, kill:{ rank:2, size:2 } } },
+      success:{ text:"The wall opens like a mouth, and it is a mouth. You had your blade out already. You are not stupid. You had only hoped.\n\nUnder the floor you find five sets of keys, and you take each of them home to the right door.", effects:{ stats:{ renown:2, vitality:-2 }, kill:{ rank:2, size:2 } } },
       failure:{ text:"It has you up to the elbow before you can move. You leave it the glove, and some of what was in the glove.\n\nThe building is pulled down in the spring. The men who do it wear ear defenders. You insisted.", effects:{ stats:{ vitality:-5 }, kill:{ rank:2, size:1 } } } },
     { label:"Say you are going to fetch help, and come back with a hammer.", effects:{ stats:{ willpower:1, renown:1 }, kill:{ rank:1, size:2 } },
       text:"\"You'll come back?\" says the woman in the wall. You promise.\n\nYou come back with a hammer and six friends. Whatever it was, it had believed you. You find that you think about that more than about the teeth." },
@@ -187,7 +187,7 @@
 {
   id:"sh_property", chapter:"awakened", weight:42, once:true, days:12,
   title:"Lost Property",
-  text:"What people drop when they run is kept in a warehouse by the ring road, on shelves, by date. You have to sign for things. Today you are signing for eleven left shoes.\n\n\"Take something,\" says the man at the counter. \"We're full. Nobody comes for the old ones.\" He waves at a shelf from before you were born.\n\nA violin case. A wedding cake, in a tin. A wristwatch, still going.",
+  text:"What people drop when they run is kept in a warehouse by the ring road, on shelves, by date. You have to sign for things. Today you are signing for fifteen left shoes.\n\n\"Take something,\" says the man at the counter. \"We're full. Nobody comes for the old ones.\" He waves at a shelf from before you were born.\n\nA violin case. A wedding cake, in a tin. A wristwatch, still going.",
   choices:[
     { label:"The watch.", effects:{ memory:"slow_watch" },
       text:"He looks up the ticket. It came out of a pocket, not off a wrist. It loses a minute every hour, and has done for forty years, and it is always right.\n\nYou check it against the station clock and then against the sun. You stop asking it questions after that, and just look at it when you need to know if there is time." },
@@ -262,7 +262,7 @@
     { label:"Leave them. They might be useful.", effects:{ stats:{ vitality:4, tether:-2 } },
       text:"They are. You bite through a chain in October, and a thing's neck in November.\n\nYou learn to laugh with your mouth shut. People think you have become very dignified." },
     { label:"Ask what other people's look like.", effects:{ stats:{ perception:2, tether:1 } },
-      text:"He has eleven of you on his books. He gets out the cards. One has scales, just at the back of the knee. One sheds. One has not needed to breathe since March and is too embarrassed to tell his wife.\n\nHe introduces you, in the waiting room, over the old magazines. You meet on the first Tuesday of the month. It is mostly biscuits." },
+      text:"He has ten of you on his books. He gets out the cards. One has scales, just at the back of the knee. One sheds. One has not needed to breathe since March and is too embarrassed to tell his wife.\n\nHe introduces you, in the waiting room, over the old magazines. You meet on the first Tuesday of the month. It is mostly biscuits." },
   ]
 },
 {

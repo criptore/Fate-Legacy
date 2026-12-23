@@ -96,7 +96,7 @@ st({
       success:{ text:"It goes over backwards with its feet in the air, and then all the others come. You fight in the doorway because it's narrow, and you're still there a week later, and there's nobody left to open it.\n\nYou take the kitchen chair home. It's a good chair.", effects:{ stats:{ renown:7, vitality:-6 }, kill:{ rank:4, size:3 }, flags:{ add:["fy_chair"] } } },
       failure:{ text:"You close it for the tenth time, with your back against it and one arm hanging down. From the other side somebody knocks, softly.\n\n\"The price has gone up,\" it says.", effects:{ stats:{ vitality:-8, renown:2 }, kill:{ rank:4, size:1 } } } },
     { label:"Weigh the bargain first.", requires:{ aspect:["ledger", "verdict"] }, effects:{ stats:{ cunning:3, essence:3, renown:4 }, flags:{ add:["fy_bargain"] } },
-      text:"You hold the offer in your {{gift}} and it's a long way out of balance. You tell it so. It's been cheating people at this door for eleven thousand years and nobody has ever checked.\n\nIt's so embarrassed that it gives you two hundred years, for the name of a dog you once met." },
+      text:"You hold the offer in your {{gift}} and it's a long way out of balance. You tell it so. It's been cheating people at this door for twelve thousand years and nobody has ever checked.\n\nIt's so embarrassed that it gives you two hundred years, for the name of a dog you once met." },
   ],
 }),
 st({
@@ -105,7 +105,7 @@ st({
   text:"There's a girl sitting on your gatepost. She was there yesterday, too. She's seventeen, her name's Runa Abiodun, and she has a sword that's much too long for her.\n\n\"I'm not going to ask,\" she says. \"I asked the others, and they all said no. I'm just going to sit here, and you can say it when you're ready.\"\n\nIt's raining. She has brought sandwiches for a week.",
   choices:[
     { label:"\"Your feet are wrong. Get down, and I'll show you.\"", effects:{ stats:{ tether:4, willpower:1 }, flags:{ add:["fy_runa"] }, years:4 },
-      text:"It takes four years. She breaks eleven of your windows. She never once does what you tell her the first time, and she's always right about one time in five, and you can never tell which.\n\nThe day she leaves, she sits on the gatepost again for a bit. \"I was going to give it one more day,\" she says. \"When you came out. I'd run out of sandwiches.\"" },
+      text:"It takes four years. She breaks fifteen of your windows. She never once does what you tell her the first time, and she's always right about one time in five, and you can never tell which.\n\nThe day she leaves, she sits on the gatepost again for a bit. \"I was going to give it one more day,\" she says. \"When you came out. I'd run out of sandwiches.\"" },
     { label:"Send her into {{a rift}}, and watch what she does.", hint:"Perception. If you've misjudged it, she's seventeen.",
       check: self("perception", 5),
       success:{ text:"She doesn't attack it. She sits on a wall and watches it for two hours, eating a sandwich. Then she gets up and moves a dustbin about a foot to the left.\n\nIt trips over the dustbin. You've lived for centuries and you've never seen anybody do that. You start teaching her on the way home.", effects:{ stats:{ perception:3, tether:3 }, flags:{ add:["fy_runa"] }, years:3 } },
@@ -119,7 +119,7 @@ st({
 st({
   id:"fy_vote", weight:52,
   title:"Three Votes To Three",
-  text:"All the {{r3s}} in the world fit round one table. There are seven of you, and there's a map on it, with a valley in the middle.\n\n{{A rift}} is growing under a village called Low Sarn. You can close it by flooding the valley. It's certain, it's cheap, and nine hundred and twelve people live there. They could be moved. They've said no.\n\nThree hands went up for the water, and three against. Now everybody's looking at you. Lady Aldermere pushes the biscuits towards you, which isn't like her.",
+  text:"All the {{r3s}} in the world fit round one table. There are seven of you, and there's a map on it, with a valley in the middle.\n\n{{A rift}} is growing under a village called Low Sarn. You can close it by flooding the valley. It's certain, it's cheap, and nine hundred and twelve people live there. They could be moved. They've said no.\n\nThree hands went up for the water, and three against. Now everybody's looking at you. Old Sabine Orrell pushes the biscuits towards you, which isn't like her.",
   choices:[
     { label:"Vote for the water.", effects:{ stats:{ renown:3, willpower:2, tether:-4 }, flags:{ add:["fy_sarn_drowned"] } },
       text:"They're carried out, most of them, with their arms folded. The oldest is a man called Ephraim Dace. He has locked his front door, and he gives you the key to look after.\n\nThe water takes nine days to reach the top of the church. The {{rift}} goes out like a match. You were right. You've still got the key." },
@@ -129,7 +129,7 @@ st({
       failure:{ text:"You only get it half shut. You come up and tell them so, standing in the dairy, with your ears bleeding. It'll hold for a while. It won't hold for ever.\n\n\"How long's a while?\" says Ephraim Dace. You say about two hundred years. They look at each other, and somebody starts to laugh.", effects:{ stats:{ renown:3, vitality:-9 }, kill:{ rank:4, size:1 }, flags:{ add:["fy_sarn_half"] } } } },
     { label:"Don't vote. Ask for a year, and go and live there.", hint:"Cunning. They've asked nine hundred and twelve people to leave, and nobody has asked them why not.",
       check: self("cunning", 5),
-      success:{ text:"It's the bells. Every night at nine they ring the changes, forty minutes, and they've done it for six hundred years. The {{rift}} has never once grown between nine and twenty to ten.\n\nSo now they ring them all day. They've had to make a rota. Lady Aldermere takes Thursdays. She's terrible at it.", effects:{ stats:{ cunning:3, tether:4, renown:4 }, flags:{ add:["fy_sarn_saved", "fy_sarn"] }, years:1 } },
+      success:{ text:"It's the bells. Every night at nine they ring the changes, forty minutes, and they've done it for six hundred years. The {{rift}} has never once grown between nine and twenty to ten.\n\nSo now they ring them all day. They've had to make a rota. Sabine Orrell takes Thursdays. She's terrible at it.", effects:{ stats:{ cunning:3, tether:4, renown:4 }, flags:{ add:["fy_sarn_saved", "fy_sarn"] }, years:1 } },
       failure:{ text:"You learn how to shear a sheep, and who isn't speaking to whom. You don't learn anything about the {{rift}}. In the eleventh month it takes the school roof.\n\nThey come to you themselves then, all together, in their good coats. \"We've had the vote,\" says Ephraim Dace. You help them carry the beds.", effects:{ stats:{ tether:2, willpower:-2, renown:1 }, flags:{ add:["fy_sarn_drowned"] }, years:1 } } },
   ],
 }),
@@ -181,7 +181,7 @@ sv({
       success:{ text:"She listens to all of it. Then she picks up a stone, a good one, and looks at it, and puts it in your hand.\n\n\"That's from the bridge,\" she says. \"If you're so sorry, you can start there.\" By the time the rain comes back, there's a wall across the head of the valley, and Low Sarn stays dry.", effects:{ stats:{ willpower:4, tether:4, renown:4 }, flags:{ add:["fy_sarn"] } } },
       failure:{ text:"You tell her that it was certain, and cheap. You hear yourself say it.\n\nShe wipes her hands on her trousers. \"Nine hundred and twelve,\" she says. \"I know all of their names. How many do you know?\" You know one.", effects:{ stats:{ willpower:-3, tether:-3 } } } },
     { label:"Say that you don't know, and help her look.", effects:{ stats:{ tether:1, cunning:1 } },
-      text:"You try eleven doors with her. You keep your hand closed round the key in your pocket, and you walk past number four twice.\n\nIn the end she finds it by herself, from the shape of the step. She sits down on it. \"He'd have liked this,\" she says. In the autumn it rains." },
+      text:"You try ten doors with her. You keep your hand closed round the key in your pocket, and you walk past number four twice.\n\nIn the end she finds it by herself, from the shape of the step. She sits down on it. \"He'd have liked this,\" she says. In the autumn it rains." },
   ],
 }),
 sv({
@@ -199,7 +199,7 @@ sv({
       success:{ text:"It takes a night. In the morning you come up through the dairy floor and there's a queue of people waiting for milk.\n\n\"You can have your hill,\" you tell them. They name the tram stop after you. They spell it wrong.", effects:{ stats:{ renown:8, vitality:-5, essence:3 }, kill:{ rank:5, size:2 } } },
       failure:{ text:"You close it, and the hill falls into the hole, and so does the end of the tram line. The six o'clock tram was on it.\n\nThey put up a stone with fourteen names. They leave a space at the bottom, and it takes you some time to understand that it's for you, and that they mean it kindly.", effects:{ stats:{ renown:2, vitality:-9, willpower:-2 }, kill:{ rank:5, size:1 } } } },
     { label:"Write back: \"Not that hill.\" Give no reason.", effects:{ stats:{ renown:-1, willpower:1 } },
-      text:"They do as they're told. They leave the hill alone, and they put up a small fence round it, and a bench.\n\nIn four hundred years there are eleven stories about why. In the best one, you buried a horse there, and you loved it very much." },
+      text:"They do as they're told. They leave the hill alone, and they put up a small fence round it, and a bench.\n\nIn four hundred years there are seven stories about why. In the best one, you buried a horse there, and you loved it very much." },
   ],
 }),
 sv({
@@ -285,7 +285,7 @@ sc({
       text:"You go up until the towns are three small marks, and the night comes in under you like water. The corn goes back to being as high as corn.\n\nThey can still see you, just. Children are shown where to look. You can't hear what they say any more." },
     { label:"Ask Pim what she'd do.", hint:"Perception. She has obviously thought about it.",
       check: self("perception", 5),
-      success:{ text:"\"A lampshade,\" says Pim.\n\nEverybody laughs, and then nobody does. It takes three towns eleven years. It's made of sails, and it's nine miles across, and it goes round. When it passes over you it tickles. It's the first present that anybody has given you since you were a person.", effects:{ stats:{ perception:3, tether:6, renown:4 }, years:11, flags:{ add:["fy_pim", "fy_lampshade"] } } },
+      success:{ text:"\"A lampshade,\" says Pim.\n\nEverybody laughs, and then nobody does. It takes three towns thirteen years. It's made of sails, and it's nine miles across, and it goes round. When it passes over you it tickles. It's the first present that anybody has given you since you were a person.", effects:{ stats:{ perception:3, tether:6, renown:4 }, years:13, flags:{ add:["fy_pim", "fy_lampshade"] } } },
       failure:{ text:"\"I'd stop,\" says Pim. She doesn't say it to be rude.\n\nShe goes home, and she tells them that you were nice. They learn to sew very thick curtains. You think about it for a hundred years.", effects:{ stats:{ willpower:-3, tether:1 } } } },
   ],
 }),
@@ -365,7 +365,7 @@ sc({
   choices:[
     { label:"Send them down in pairs, holding hands.", hint:"Cunning. In the dark, what matters is knowing which hand is whose.",
       check:{ stat:"cunning", dc:13, dcScale:2, dcEra:2 },
-      success:{ text:"You make them take their gloves off. Six pairs go down. On step eleven somebody shouts, \"I've got three hands here!\" and that's the end of it.\n\nThe headmistress gives them all a gold star. They wear them on their armour. You've seen big men get into fights about it.", effects:{ stats:{ renown:3, cunning:1 }, kill:{ rank:2, size:2 }, org:{ grow:1 } } },
+      success:{ text:"You make them take their gloves off. Six pairs go down. On step six somebody shouts, \"I've got three hands here!\" and that's the end of it.\n\nThe headmistress gives them all a gold star. They wear them on their armour. You've seen big men get into fights about it.", effects:{ stats:{ renown:3, cunning:1 }, kill:{ rank:2, size:2 }, org:{ grow:1 } } },
       failure:{ text:"Six pairs go down. Five pairs come up, and a girl called Nell Garrity, by herself, with her arm still held out to the side.\n\nThe cellar's just a cellar again. They've got gym mats down there now. Nell won't let anybody take her left hand.", effects:{ stats:{ renown:-1, willpower:-1 }, org:{ grow:-1 } } } },
     { label:"Take the cellar door off, and go down on your own.", hint:"Willpower",
       check:{ stat:"willpower", dc:14, dcScale:2, dcEra:2, fatal:6, fatalKind:"gate",
@@ -385,7 +385,7 @@ sc({
   choices:[
     { label:"Take the sober half.", hint:"Perception. They'll all tell you that they're in it.",
       check:{ stat:"perception", dc:14, dcScale:2, dcEra:2 },
-      success:{ text:"You make them stand on one leg and say the alphabet. Eleven pass. The accordion player isn't one of yours at all, but he comes too, and it turns out that the thing in the {{rift}} can't stand it. It backs all the way in with its hands up.\n\nYou're home by midnight. There's still some cake.", effects:{ stats:{ perception:2, renown:3 }, kill:{ rank:2, size:2 }, org:{ grow:1 } } },
+      success:{ text:"You make them stand on one leg and say the alphabet. Eight pass. The accordion player isn't one of yours at all, but he comes too, and it turns out that the thing in the {{rift}} can't stand it. It backs all the way in with its hands up.\n\nYou're home by midnight. There's still some cake.", effects:{ stats:{ perception:2, renown:3 }, kill:{ rank:2, size:2 }, org:{ grow:1 } } },
       failure:{ text:"Somebody lied to you, and you didn't see it. He's a big, cheerful man called Dov. He goes in singing. He's half a second slow.\n\nThey carry him home on the table with the food still on it. Nobody can listen to that song now, and it was a good one.", effects:{ stats:{ willpower:-2, renown:1 }, org:{ grow:-1 } } } },
     { label:"\"Keep dancing. I'll be ten minutes.\"", hint:"Willpower",
       check:{ stat:"willpower", dc:14, dcScale:2, dcEra:2, fatal:6, fatalKind:"gate",

@@ -1371,7 +1371,7 @@ const EVENTS = [
   id:"ms_third", chapter:"ascended", weight:18, cooldown:220, days:250,
   requires:{ stats:{ willpower:{ min:26 }, essence:{ min:22 }, renown:{ min:16 } }, flags:{ none:["clan_owned"] } },
   title:"A Third {{well}}",
-  text:"There are only a few dozen {{r3s}} in the whole world. Each of them can change the outcome of a war by turning up.\n\n{{A well}} is opening, deep enough to hold a Third {{trial}}. If you win it you become one of them: nine hundred years of life, and a new body you can change into at will.\n\nMost people who try are the best {{r2}} anybody has ever met. Most of them don't come back.",
+  text:"There are only six {{r3s}} in the whole world. Each of them can change the outcome of a war by turning up.\n\n{{A well}} is opening, deep enough to hold a Third {{trial}}. If you win it you become one of them: nine hundred years of life, and a new body you can change into at will.\n\nMost people who try are the best {{r2}} anybody has ever met. Most of them don't come back.",
   choices:[
     { label:"Go down into the {{well}}.", hint:"This is very dangerous. There's no way out except winning.", effects:{ nightmare:"third" },
       text:"You leave your keys with a neighbour and tell them it might be a while." },
@@ -1428,7 +1428,7 @@ const EVENTS = [
 {
   id:"tn_resolve", scripted:true, once:true, days:0, fixedTime:true,
   title:"{{A r3}}",
-  text:"It worked. You're {{a r3}}. A third ring closes around the mark on your wrist, and there are only a few dozen people alive who have one.\n\nYou'll live nine hundred years. There's another body waiting inside you, much bigger than this one, and you can feel it but you haven't dared to use it yet. And you don't need {{crossings}} any more: you can step from one world to the other wherever you stand, and take somebody with you.\n\nThe three {{r4s}} spent decades making sure this wouldn't happen. Tonight, somebody has to go and tell them.",
+  text:"It worked. You're {{a r3}}. A third ring closes around the mark on your wrist, and there are only seven people alive who have one.\n\nYou'll live nine hundred years. There's another body waiting inside you, much bigger than this one, and you can feel it but you haven't dared to use it yet. And you don't need {{crossings}} any more: you can step from one world to the other wherever you stand, and take somebody with you.\n\nThe three {{r4s}} spent decades making sure this wouldn't happen. Tonight, somebody has to go and tell them.",
   choices:[
     { label:"Get up. You're {{a r3}} now.", effects:{ rank:1, chapter:"transcendent", stats:{ essence:8, renown:10 }, conquered:true },
       text:"You step home in one stride. It's raining, and you're hungry, and the whole city can feel that you're back." },

@@ -87,7 +87,7 @@
     achievements: {
       qy_list:     { name:"Every Call On The List", desc:"The night dispatcher kept a record of every time you picked up." },
       qy_kid_lead: { name:"The Boy On The Bus", desc:"Someone you pulled off a roof grew up to pull others off theirs." },
-      qy_wall_held:{ name:"Eleven Days", desc:"Built something in your sleep, and lived long enough to learn what it was for." },
+      qy_wall_held:{ name:"Five Days", desc:"Built something in your sleep, and lived long enough to learn what it was for." },
     },
 
     events: [
@@ -110,7 +110,7 @@
 },
 {
   id:"qy_dinner", chapter:"awakened", weight:60, once:true, days:14,
-  requires:{ flags:{ none:["past_40"] } },
+  requires:{ flags:{ none:["past_40", "qy_home_gone"] } },
   title:"A Place At The Table",
   text:"{HomeRole} has laid three places. One for {home}, one for you, and one because she miscounted and did not want to admit it.\n\nShe watches you cut your food. You are holding the knife the way you hold a knife at work, and neither of you mentions it. The neighbours came by earlier to look at you through the window.\n\n\"So,\" says {home}. \"What is it like?\"",
   choices:[
@@ -193,7 +193,7 @@
   choices:[
     { label:"Ask for a cut.", hint:"Cunning. He charges for hot water.",
       check: self("cunning", 5),
-      success:{ text:"You live there free for six years. You do one birthday. You bend a poker for eleven children and one of them asks if you have ever killed a person, and there is cake.", effects:{ stats:{ cunning:3, renown:1, tether:1 } } },
+      success:{ text:"You live there free for six years. You do one birthday. You bend a poker for twelve children and one of them asks if you have ever killed a person, and there is cake.", effects:{ stats:{ cunning:3, renown:1, tether:1 } } },
       failure:{ text:"He agrees at once, which should have warned you. Your share turns out to be paid in hot water.", effects:{ stats:{ cunning:1, vitality:1 } } } },
     { label:"Take the sign down. Things come looking for people like you.", effects:{ stats:{ perception:2 } },
       text:"He argues until you show him the scratches on the outside of your window. You are on the fourth floor.\n\nHe looks at them for some time. Then he takes down the sign, and the next day he takes down himself, to a cousin's in the country. He leaves you the keys." },
@@ -244,7 +244,7 @@
     { label:"Give them a good story.", hint:"Cunning. It does not have to be yours.",
       check: self("cunning", 4),
       success:{ text:"You tell them the one about the bicycle rack, with voices. The crew are laughing. Somebody asks for a picture.\n\nFor a year, strangers shout \"go left!\" at you in the street.", effects:{ stats:{ renown:6, cunning:1 } } },
-      failure:{ text:"You start well. Then you reach the part with the people in it, and you stop, and you do not start again. They let the silence run for eleven seconds before they cut to the weather.\n\nThe letters you get afterwards are the kind you keep.", effects:{ stats:{ renown:3, tether:1 } } } },
+      failure:{ text:"You start well. Then you reach the part with the people in it, and you stop, and you do not start again. They let the silence run for fifteen seconds before they cut to the weather.\n\nThe letters you get afterwards are the kind you keep.", effects:{ stats:{ renown:3, tether:1 } } } },
     { label:"Say: tired. Mostly I feel tired.", effects:{ stats:{ renown:1, tether:2 } },
       text:"She has another question on the card. She looks at it and puts the card down.\n\n\"Me too,\" says the presenter, on live television, to her own evident surprise. You spend three minutes talking about sleep. She sends you a pillow at New Year." },
   ]
@@ -295,14 +295,14 @@
   title:"She Didn't Want To Bother You",
   text:"You hear it from a neighbour. {home} has been ill since the spring. She told everybody not to tell you, because you were busy.\n\nShe is in bed, much smaller, very cross about being found out. {?qy_home_sink:The bent pipe is still on the windowsill, next to the pills.|There is a chair by the bed, with nobody's coat on it.}\n\nThe doctor says a year. There are things {{a house}}'s healers could do that the doctor cannot.",
   choices:[
-    { label:"Go to {{a house}} and ask what they want for it.", effects:{ stats:{ tether:2, renown:-1 }, flags:{ add:["qy_favour", "qy_home_healed"] } },
-      text:"They want nothing, the man says. Nothing now. He writes your name in a book, and blots it, and closes the book.\n\n{home} gets eleven more years and complains about all of them. On the last night she says, \"What did that cost, by the way?\" and you say it was on offer." },
-    { label:"Stop answering calls, and stay with her.", effects:{ stats:{ tether:3, renown:-4, willpower:1 }, flags:{ add:["qy_home_stayed"] } },
+    { label:"Go to {{a house}} and ask what they want for it.", effects:{ stats:{ tether:2, renown:-1 }, flags:{ add:["qy_home_gone", "qy_favour", "qy_home_healed"] } },
+      text:"They want nothing, the man says. Nothing now. He writes your name in a book, and blots it, and closes the book.\n\n{home} gets ten more years and complains about all of them. On the last night she says, \"What did that cost, by the way?\" and you say it was on offer." },
+    { label:"Stop answering calls, and stay with her.", effects:{ stats:{ tether:3, renown:-4, willpower:1 }, flags:{ add:["qy_home_gone", "qy_home_stayed"] } },
       text:"You learn to make the soup she likes. You learn it takes her an hour to do her hair and that she does it anyway. The phone rings in the hall and you let it.\n\nIt is fourteen months, in the end. {?qy_home_truth:\"You rang every time,\" she says, near the last of it. \"I counted.\"|\"It was never paperwork, was it,\" she says, near the last of it.}" },
     { label:"Visit on Sundays, and keep working.", hint:"Willpower. You will have to be in two places.",
       check: self("willpower", 6),
-      success:{ text:"Forty-one Sundays. You miss two. She keeps the newspaper cuttings in a biscuit tin and corrects them in pencil.\n\nYou are there when it happens, because it is a Sunday, and she always did like things done properly.", effects:{ stats:{ willpower:3, renown:2, tether:1 } } },
-      failure:{ text:"It is a Wednesday. You are up to your knees in somebody's cellar when the phone goes, and it is not {clerk}.\n\nYou finish the cellar. You are never sure, afterwards, whether that was the right thing or only the next thing.", effects:{ stats:{ willpower:-2, tether:-2 }, kill:{ rank:1, size:1 } } } },
+      success:{ text:"Forty-one Sundays. You miss two. She keeps the newspaper cuttings in a biscuit tin and corrects them in pencil.\n\nYou are there when it happens, because it is a Sunday, and she always did like things done properly.", effects:{ stats:{ willpower:3, renown:2, tether:1 }, flags:{ add:["qy_home_gone"] } } },
+      failure:{ text:"It is a Wednesday. You are up to your knees in somebody's cellar when the phone goes, and it is not {clerk}.\n\nYou finish the cellar. You are never sure, afterwards, whether that was the right thing or only the next thing.", effects:{ stats:{ willpower:-2, tether:-2 }, flags:{ add:["qy_home_gone"] }, kill:{ rank:1, size:1 } } } },
   ]
 },
 {
@@ -396,7 +396,7 @@
     { label:"Ask what is wrong with the file.", hint:"Cunning. She did not come here to talk about her father.",
       check: self("cunning", 5),
       success:{ text:"She turns three pages. Someone on the board has been selling the locations of {{wells}} to {{a house}}, and signing with your name.\n\nIt takes the two of you a year to prove it. She is merciless, and very funny about it, late at night, with the boxes. When it is over she squares the last file to the edge of the desk.", effects:{ stats:{ cunning:3, renown:4 }, flags:{ add:["qy_merrow_ally"] } } },
-      failure:{ text:"\"Nothing is wrong with the file,\" she says. \"That is what I find so interesting.\"\n\nShe comes back every spring for eleven years and finds nothing, and lets you know each time that she looked.", effects:{ stats:{ renown:-2, perception:2 } } } },
+      failure:{ text:"\"Nothing is wrong with the file,\" she says. \"That is what I find so interesting.\"\n\nShe comes back every spring for seven years and finds nothing, and lets you know each time that she looked.", effects:{ stats:{ renown:-2, perception:2 } } } },
     { label:"Say you meet a lot of people's fathers.", effects:{ stats:{ willpower:1, tether:-2, renown:-2 } },
       text:"She closes the file. She has her father's way of squaring things to an edge.\n\n\"Yes,\" says the inspector. \"I expect you do.\" You lose your licence for the inner districts for six years, on a point of procedure. It is perfectly fair. You check." },
   ]
@@ -447,7 +447,7 @@
 },
 {
   id:"qm_eleven_days", chapter:"ascended", weight:46, once:true, days:20,
-  title:"Eleven Days",
+  title:"Thirteen Days",
   text:"You sit down to rest on a hillside on the third of the month, and when you look up it is the fourteenth.\n\nYour hands are raw. There is mortar under your nails. In front of you, running along the ridge, is a dry stone wall, perfectly straight and as high as your chest, and it was not there on the third.\n\nIt is good work. You have never built a wall in your life.",
   choices:[
     { label:"Follow it, and see what it keeps out.", hint:"Perception. One side is smoother than the other.",
@@ -472,7 +472,7 @@
     { label:"Ask him what he saw.", hint:"Perception. Nobody has, according to the record.",
       check: self("perception", 5),
       success:{ text:"He describes it with his eyes shut, in order, exactly. A colour, a smell, the way the water went flat. Halfway through you take the clerk's pen and start writing.\n\nIt is the first good account anyone has ever given of {{a rift}} about to change its grade. They call it the Brandt sign. They teach it to everyone now. He is let out to teach it.", effects:{ stats:{ perception:4, renown:3 }, flags:{ add:["qy_silas_free", "qy_brandt_sign"] } } },
-      failure:{ text:"\"I saw my mum's kitchen,\" he says. \"I just wanted to be in it.\" He cannot give them anything better. The judge writes that down, and it sounds dreadful, read back.\n\nFifteen years.", effects:{ stats:{ willpower:-1, perception:1 }, flags:{ add:["qy_silas_jailed"] } } } },
+      failure:{ text:"\"I saw my mum's kitchen,\" he says. \"I just wanted to be in it.\" He cannot give them anything better. The judge writes that down, and it sounds dreadful, read back.\n\nFifteen years.", effects:{ stats:{ willpower:-1, perception:1 }, flags:{ add:["qy_silas_jailed", "qy_silas_asked"] } } } },
   ]
 },
 {
@@ -526,7 +526,7 @@
       text:"You stand there feeling foolish for two hours and ten minutes. Then the air in front of the potatoes splits from top to bottom, and you are already swinging.\n\nWhen you come up, with cobwebs in your hair, she has made the thirty-nine an omelette. You hire her on the spot. She asks what the hours are." },
     { label:"Test her. Blindfold, a map, a week.", hint:"Cunning. If it is a trick, find out how it is done.",
       check: self("cunning", 4),
-      success:{ text:"Six out of seven, and the seventh opens on the eighth day. She is embarrassed about it.\n\nIt turns out there are others. A piano tuner. A deaf man in the hills who feels it in his teeth. By the end of the decade you have a room full of them and the city has eleven minutes' warning it never had before.", effects:{ stats:{ cunning:2, renown:5 }, flags:{ add:["qy_cook"] } } },
+      success:{ text:"Six out of seven, and the seventh opens on the eighth day. She is embarrassed about it.\n\nIt turns out there are others. A piano tuner. A deaf man in the hills who feels it in his teeth. By the end of the decade you have a room full of them and the city has six minutes' warning it never had before.", effects:{ stats:{ cunning:2, renown:5 }, flags:{ add:["qy_cook"] } } },
       failure:{ text:"She gets four of seven. You thank her for coming. She puts her coat on.\n\n\"The cellar's still going, mind,\" says Bettany Rusk from the gate. It takes you most of the night, and it costs you the cellar, and she has gone by the time you think to run after her.", effects:{ stats:{ vitality:-4, perception:1 }, kill:{ rank:2, size:1 } } } },
     { label:"Take five of the young ones, and send her home with thanks.", effects:{ stats:{ renown:3 }, org:{ grow:1 }, flags:{ add:["qy_cook_lost"] } },
       text:"They are good, the five. Quick and brave. You lose two of them that winter, at {{a rift}} that opened without warning under a dormitory.\n\nIt is a phrase people use, without warning. You find you have stopped using it." },
@@ -634,10 +634,10 @@
   id:"qs_brandt", chapter:"transcendent", weight:50, once:true, days:60,
   requires:{ flags:{ any:["qy_silas_free", "qy_silas_jailed"], none:["under_220"] } },
   title:"The Brandts Of The Harbour",
-  text:"There are people called Brandt all along the harbour now. {?qy_silas_free:Silas came back here, after the trial, and stayed. For the forty years he had left he slept on the quay, where the {{rift}} had been, with his boots on. It opened again twice. He did not run.|Silas did his years and came back here, and no one would sell him bread, and he stayed. He built the sea wall more or less by himself. There is no plaque.}\n\nThe eldest of them has a kitchen. She has put you in the good chair. \"He used to talk about you,\" she says, \"and we have never agreed about how he meant it.\"",
+  text:"There are people called Brandt all along the harbour now. {?qy_brandt_sign:Silas taught the Brandt sign for forty years, all over the world, with his eyes shut, and then he came back here and stayed. They have got the first page of it on the wall, in your handwriting.|{?qy_silas_free:Silas came back here, after the trial, and stayed. For the forty years he had left he slept on the quay, where the {{rift}} had been, with his boots on. It opened again twice. He did not run.|Silas did his years and came back here, and no one would sell him bread, and he stayed. He built the sea wall more or less by himself. There is no plaque.}}\n\nThe eldest of them has a kitchen. She has put you in the good chair. \"He used to talk about you,\" she says, \"and we have never agreed about how he meant it.\"",
   choices:[
     { label:"Ask what he said.", effects:{ stats:{ willpower:3, tether:2 } },
-      text:"\"{?qy_silas_free:He said, I'd rather they'd said yes. And then he'd laugh, and go off to work|He said, that one was right, God help us all. And then he'd go off to work},\" says the eldest Brandt.\n\nThey all look at you, a whole kitchen of them, sixty people who exist because a boy ran away from a harbour once. Somebody's baby is asleep in the bread bowl." },
+      text:"\"{?qy_silas_asked:He said, that one asked me what I saw. And then he'd laugh, and go off to work|{?qy_brandt_sign:He said, that one asked me what I saw. Nobody else ever did|{?qy_silas_free:He said, I'd rather they'd said yes. And then he'd laugh, and go off to work|He said, that one was right, God help us all. And then he'd go off to work}}},\" says the eldest Brandt.\n\nThey all look at you, a whole kitchen of them, sixty people who exist because a boy ran away from a harbour once. Somebody's baby is asleep in the bread bowl." },
     { label:"Tell them you would say the same thing again.", hint:"Willpower. Would you?",
       check: self("willpower", 5),
       success:{ text:"You say it. You look at each of them while you say it. The eldest lets out her breath.\n\n\"Good,\" she says. \"I couldn't have stood it if you'd been sorry.\" They give you his boots. They are the wrong size, and you keep them by your door for as long as you have one.", effects:{ stats:{ willpower:5, renown:2 } } },

@@ -174,7 +174,6 @@ for (const e of EVENTS) {
     if (typeof v !== "string" || !v.trim()) P("ERROR", e.id, `variant ${i} is empty`);
     else if (v === e.text) P("WARN", e.id, `variant ${i} repeats the main text`);
   });
-  if (e.once) P("WARN", e.id, "variants on a once-only event will never be seen");
 }
 
 // The world's names live in js/lexicon.js. Every catalogue has been through

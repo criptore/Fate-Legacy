@@ -48,7 +48,7 @@
     r0: "The first rank: someone who survived one {{trial}}.",
     r1: "The second rank: someone who came home from the {{noon}}. {{R1s}} are the ones who get called when {{a rift}} opens.",
     r2: "The third rank. {{R2s}} have won a Second {{trial}}, and live for about three hundred years.",
-    r3: "The fourth rank. There are a few dozen {{r3s}} alive. They have a second, much bigger body.",
+    r3: "The fourth rank. There are only seven {{r3s}} alive. They have a second, much bigger body.",
     r4: "The fifth rank. Only three people had reached it before you.",
     r5: "The sixth rank: a small sun that used to be a person.",
     r6: "The seventh and last rank: a real sun.",

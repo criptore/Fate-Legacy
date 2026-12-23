@@ -169,7 +169,7 @@ last({
 }),
 last({
   id:"ln_laundry", born:["town", "tents"],
-  text:"It's one in the morning, and the only other person in the laundrette has a fingerprint on her wrist too. You both see it at the same time. You both pull your sleeves down.\n\nHer name is Nadia Brandt. She's washing everything she owns, so that nobody else has to do it. \"Bet I go before you do,\" she says.",
+  text:"It's one in the morning, and the only other person in the laundrette has a fingerprint on her wrist too. You both see it at the same time. You both pull your sleeves down.\n\nHer name is Nadia Kovar. She's washing everything she owns, so that nobody else has to do it. \"Bet I go before you do,\" she says.",
   choices:[
     { label:"Promise each other to tell the family, if only one of you wakes up.", effects:{ stats:{ tether:1, willpower:1 }, flags:{ add:["ln_promise"] } },
       text:"She has a brother, Luka, who mends violins on Tanner Street. You tell her who you have. You write the addresses on each other's arms, under the mark.\n\nYou lose the bet. She's asleep before the pen is dry." },
@@ -226,7 +226,7 @@ wake({
 }),
 wake({
   id:"wk_baths", title:"The Next Bed",
-  text:"You wake up on the bottom of the swimming pool, with a label on your toe. Of the forty beds, eleven still have somebody in them. You're alive.\n\n{spark}\n\n{?ln_ennis_lives:In the next bed, Ennis is sitting up in his shoes, eating toast. \"One monster,\" he says with his mouth full. \"Something broken. I didn't do anything brave at all.\"|Where the next bed was there's a hole in the tiles, a metre wide and very neatly swept. Somebody has put his shoes together beside it.}",
+  text:"You wake up on the bottom of the swimming pool, with a label on your toe. Of the forty beds, seven still have somebody in them. You're alive.\n\n{spark}\n\n{?ln_ennis_lives:In the next bed, Ennis is sitting up in his shoes, eating toast. \"One monster,\" he says with his mouth full. \"Something broken. I didn't do anything brave at all.\"|Where the next bed was there's a hole in the tiles, a metre wide and very neatly swept. Somebody has put his shoes together beside it.}",
   choices:[
     { label:"Ask him what was broken.", requires:{ flags:{ any:["ln_ennis_lives"] } }, effects:{ stats:{ tether:2, renown:1 }, flags:{ add:["th_ennis"] } },
       text:"\"The clock,\" says Ennis. \"It was the clock, the whole time! Everyone was hiding from the wrong thing.\" He gives you a piece of the toast.\n\nHe's going to be unbearable. In the next days you compare {{prices}}, and argue about whose is worse." },
@@ -265,13 +265,13 @@ wake({
 }),
 wake({
   id:"wk_laundry", title:"One Of The Machines Is Still Going",
-  text:"You wake up with your cheek on a pile of warm washing. The lights are still on, and it's getting light outside. You're alive.\n\n{spark}\n\nNadia Brandt is sitting opposite, with her eyes shut and her hands in her lap. She's breathing, very slowly. There's nothing wrong with the air behind her yet.",
+  text:"You wake up with your cheek on a pile of warm washing. The lights are still on, and it's getting light outside. You're alive.\n\n{spark}\n\nNadia Kovar is sitting opposite, with her eyes shut and her hands in her lap. She's breathing, very slowly. There's nothing wrong with the air behind her yet.",
   choices:[
     { label:"Wait with her, however long it takes.", hint:"Willpower. If she dies, a {{rift}} opens right there.", check: self("willpower", 4),
       success:{ text:"You put coins in the machines so that it stays warm. You wait two days. People come in, look at the two of you, and take their washing somewhere else.\n\nOn the third morning she says, \"Told you I'd go first,\" without opening her eyes. By then you know your {{price}}. She finds hers on the bus home.", effects:{ stats:{ willpower:2, tether:2 }, flags:{ add:["th_nadia"] } } },
       failure:{ text:"You last until the evening. You only close your eyes for a minute. It's a cold draught that wakes you, and the chair in front of you is empty, and the wall behind it is starting to bend.\n\nYou get out. You ring the bell in the street until your hands bleed. You learn your {{price}} that same night.", effects:{ stats:{ vitality:-1, willpower:2, tether:-1 }, flags:{ add:["th_luka"] } } } },
     { label:"Go to Tanner Street and find her brother.", requires:{ flags:{ any:["ln_promise"] } }, effects:{ stats:{ tether:1, renown:1 }, flags:{ add:["th_nadia"] } },
-      text:"The address on your arm has run a bit. Luka Brandt comes to the door with glue on his fingers. You bring him back at a run, and he sits down next to her and tells her off, without stopping, for a day and a half.\n\nShe wakes up to argue. Neither of them ever forgets it. You've found your {{price}} by then." },
+      text:"The address on your arm has run a bit. Luka Kovar comes to the door with glue on his fingers. You bring him back at a run, and he sits down next to her and tells her off, without stopping, for a day and a half.\n\nShe wakes up to argue. Neither of them ever forgets it. You've found your {{price}} by then." },
     { label:"Put her washing in a bag, and leave quietly.", effects:{ stats:{ cunning:2, perception:1 }, flags:{ add:["th_luka"] } },
       text:"You fold the last jumper and put it on top. At the door you look back. One of the machines is still going round, with nothing in it.\n\nYou read about it on Wednesday, four lines, with the name of the street. You know what your {{price}} is by then." },
   ],
