@@ -80,7 +80,7 @@ Pack.add({
       check:{ stat:"perception", dc:15, dcScale:2, dcEra:1, fatal:5, fatalKind:"gate",
         fatalText:"{{A rift}} opens under your camp while everyone's asleep.",
         fatalCause:"Killed trying to take back the region they were born in." },
-      success:{ text:"It takes three years. You find your town, and the street, and then the place where the house was. There's nothing left of it. You put up a flag anyway.", effects:{ stats:{ renown:8, willpower:3, vitality:-3 }, kill:{ rank:2, size:2 }, flags:{ add:["carried_them"] } } },
+      success:{ text:"It takes three years. You find your town, and the street, and then the place where the house was. There's nothing left of it. You put up a flag anyway.", effects:{ stats:{ renown:8, willpower:3, vitality:-3 }, kill:{ rank:2, size:2 }, flags:{ add:["carried_them"] }, years:3 } },
       failure:{ text:"The Army takes back a part of it, and loses a lot of people. It nearly loses you.", effects:{ stats:{ vitality:-7, willpower:2 } } } },
     { label:"Go back to the camp, and teach the children.", effects:{ stats:{ renown:4, tether:3 }, flags:{ add:["went_back_to_camp"] } },
       text:"It's bigger now. You spend a year teaching anyone who will listen how to survive a First {{trial}}. Some of them do." },
@@ -92,7 +92,7 @@ Pack.add({
 
   patch() {
     /* Lineage: a Sworn House is a lesser Legacy Clan, so its own Attribute
-       is the common case and a Great Clan's blood is rare; the camps are like
+       is the common case and a High House's blood is rare; the camps are like
        the outskirts. Without these weights the draw would fall back to 1 for
        every lineage, and divine blood would be common. */
     const W = {

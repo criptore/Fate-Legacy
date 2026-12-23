@@ -1,0 +1,131 @@
+/* =============================================================
+   MODULE — GROUNDWORK
+   The last roll of an Ordeal used to be the same coin flip
+   whatever you had done before it. Now it is built on the days
+   that led there, in two ways:
+
+   - Ground. Every roll you win inside the Ordeal gives +1 to
+     the last one, every roll you lose gives −1 (from −2 to +3).
+   - What it keeps. Getting out on a failed last roll costs a stat for
+     good (SCAR).
+   - What you know. Some endings are easier for someone who did a
+     particular thing earlier. BOONS lists them; the card says so
+     before you choose.
+
+   To keep the Ordeals as dangerous as they were for someone who
+   just gets through, the last roll starts a little harder (STEP),
+   and harder still in the Third, the wall between Champion and Paragon.
+   See docs/content/groundwork.md.
+   ============================================================= */
+(() => {
+  /* event id -> choice index -> { flag: [value, what the card says] } */
+  const BOONS = {
+    fnc_3: { 0: { came_back_for_them: [1, "The silent woman holds the door for you"], outsmarted_it: [1, "You know what the church is"] } },
+    fnt_3: { 0: { walked_toward: [1, "You saw where the water stands still"], came_back_for_them: [1, "The town is awake and watching"] } },
+    fnd_3: { 0: { walked_toward: [1, "He already knows your name"], greedy: [1, "You've read the book"] } },
+    fnm_3: { 0: { outsmarted_it: [1, "You know how it listens"], came_back_for_them: [1, "The corner bed wakes with you"] } },
+    fnk_3: { 0: { outsmarted_it: [1, "You know which link is worn"], came_back_for_them: [1, "It let you come close once"] } },
+    sn1_3: { 0: { warband: [1, "Nine others stand in the road with you"], led: [2, "Seven of them trust your word"] },
+             1: { knows_the_rule: [2, "You know what the lanterns burn"] } },
+    sn2_3: { 0: { knows_the_orchard: [2, "You know how deep the roots go"] },
+             1: { watched: [2, "You know when the rows are empty"] } },
+    sn3_3: { 0: { knows_the_precedent: [1, "You have the case files too"] }, 1: { knows_the_ledger: [1, "You've read the fine print"] },
+             2: { refused_docket: [2, "They have no signature of yours"], blooded: [1, "The bailiffs have seen you fight"] } },
+    sn4_3: { 0: { noon_allies: [1, "The others hold the stairs"] }, 1: { noon_watched: [2, "You watched how it takes them"], noon_blooded: [1, "You have fought one before"] },
+             3: { noon_volunteered: [1, "You know how the lots are drawn"] } },
+    tn1_2: { 0: { spoke: [2, "They have heard your voice"], knows_the_motion: [2, "You know who asked, and why"] }, 1: { spoke: [1, "They have heard your voice"], knows_the_motion: [1, "You know who asked, and why"] }, 2: { knows_the_motion: [1, "You know who asked, and why"] } },
+    tn2_2: { 0: { knows_the_war: [2, "You know what the sleep stopped"] }, 1: { heard_the_keeper: [2, "You listened first"] }, 2: { knows_the_war: [1, "You know which doors it never opens"], heard_the_keeper: [1, "It told you where it stands"] } },
+    tn3_3: { 0: { fleet_council: [2, "Ten thousand captains voted for this"], fleet_shore: [1, "You've seen the shore"] },
+             1: { fleet_calf: [2, "You've killed a young one"], fleet_herd: [1, "You know what it is"] },
+             2: { fleet_allies: [1, "They trust you with the work"] }, 3: { fleet_charts: [2, "You know the way out"] } },
+    qn2_2: { 0: { crown_regent: [2, "One seventh is already yours"] }, 1: { crown_walked: [2, "They know your face"] } },
+    fv_2:  { 0: { fifth_held: [1, "You're still yourself"] }, 1: { fifth_held: [1, "You're still yourself"] }, 2: { fifth_held: [1, "You're still yourself"] } },
+    sx_2:  { 0: { sx_understood: [2, "You know what an ending is for"] }, 1: { sx_forced: [2, "You've ended something here before"] } },
+  };
+
+  /* How much harder the last roll starts, by tier. */
+  const STEP = { first: 1, second: 4, third: 6, fourth: 5, fifth: 4, sixth: 4 };
+
+  /* What the last roll needs on the die before the ground and what you know
+     are counted: [when you are as strong as it gets, when you are not]. It
+     used to run past 12 on a d10, so that nobody could win it however well
+     they had prepared, or down to 2. Growth moves you inside the range;
+     what you did in there takes you below it. */
+  const RANGE = { first: [3, 6], second: [5, 9], third: [8, 10], fourth: [8, 10], fifth: [9, 11], sixth: [9, 11] };
+  Hooks.on("bar", (dc, s, c, have) => {
+    const range = s.currentTrial && RANGE[s.currentTrial.tier], ev = range && Engine.eventById(s.current);
+    if (!ev || !ev.choices.includes(c) || !isLast(ev) || isolated.has(ev.id)) return dc;
+    return have + Math.max(range[0], Math.min(range[1], dc - have));
+  });
+
+  const ends = fx => !!fx && (/_resolve$/.test(fx.goto ?? "") || !!fx.conquered);
+  /* The last scene of an Ordeal: one of its rolls ends it. */
+  const isLast = ev => ev.scripted && ev.choices.some(c => c.check && (ends(c.effects) || ends(c.success?.effects)));
+
+  const isolated = new Set(["qn1_1", "qn1_2"]);   // one crossing, tried twice: nothing comes before it
+
+  Pack.add({ id: "groundwork", patch() {
+    for (const [tier, list] of Object.entries(NIGHTMARES)) for (const n of list) {
+      if (!STEP[tier]) continue;
+      const prefix = n.entry.replace(/_\d+$/, "_");
+      for (const ev of EVENTS) if (ev.id.startsWith(prefix) && isLast(ev) && !isolated.has(ev.id))
+        for (const c of ev.choices) if (c.check) c.check.dc += STEP[tier];
+    }
+    /* The slow road to Paragon skips the Third Ordeal, and had become the
+       safe way through once Willpower outgrew its fixed difficulty: a quarter
+       of all Champions took it. It is a personal trial now. */
+    const slow = Pack.byId("ms_ancient")?.choices[0].check;
+    if (slow) Object.assign(slow, { dcSelf: true, dc: 8 });
+  } });
+
+  function boons(s, c) {
+    const ev = Engine.eventById(s.current);
+    if (!ev || !s.currentTrial) return [];
+    const table = BOONS[ev.id]?.[ev.choices.indexOf(c)] ?? {};
+    return Object.entries(table).filter(([flag]) => s.flags.includes(flag)).map(([, [value, label]]) => ({ value, label }));
+  }
+  function ground(s, c) {
+    const ev = Engine.eventById(s.current);
+    return s.currentTrial && ev && c.check && isLast(ev) && !isolated.has(ev.id) ? s.ground ?? 0 : 0;
+  }
+
+  Hooks.on("checkMods", (s, c) => {
+    const g = ground(s, c);
+    return [...(g ? [{ label: g > 0 ? "Ground gained" : "Ground lost", value: g }] : []), ...boons(s, c)];
+  });
+
+  const signed = v => `${v < 0 ? "−" : "+"}${Math.abs(v)}`;
+  Hooks.on("cardNote", (s, c) => {
+    if (!c.check) return null;
+    const g = ground(s, c);
+    return [...boons(s, c).map(b => `${b.label}: ${signed(b.value)}`),
+            ...(g ? [`${g > 0 ? "Ground gained" : "Ground lost"}: ${signed(g)}`] : [])];
+  });
+
+  Hooks.on("effects", (s, fx) => {
+    if (fx.nightmare) s.ground = 0;
+    if (fx.conquered && s.currentTrial && (s.ground ?? 0) >= 2 && !s.flags.includes("clean_trial")) s.flags.push("clean_trial");
+  });
+  Hooks.on("choose", (s, ev, c, out) => {
+    if (!s.currentTrial || !ev.scripted || out.ok == null || isLast(ev)) return;
+    const before = s.ground ?? 0;
+    s.ground = Math.max(-2, Math.min(3, before + (out.ok ? 1 : -1)));
+    if (!s.dead && s.ground !== before) out.notes.push(out.ok ? "You gained ground. The last roll in here will be easier." : "You lost ground. The last roll in here will be harder.");
+  });
+
+  /* An Ordeal you conquer on a failed last roll keeps something of yours.
+     Without this, "you failed, and became a Champion" read as a roll that did
+     not matter. The mark is permanent and the outcome says so. */
+  const SCAR = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 5 };
+  Hooks.on("branchFx", (fx, s, { ok, c, ev, out }) => {
+    const tier = s.currentTrial?.tier;
+    if (ok !== false || !tier || !isLast(ev) || fx?.death) return fx;
+    const id = c.check.stat, n = SCAR[tier], name = Engine.statDef(id).name;
+    s.scars = [...(s.scars ?? []), { trial: s.currentTrial.name, stat: id, n }];
+    out.notes.push(`You got out, and it kept something: ${name} −${n}, for good.`);
+    return { ...fx, stats: { ...fx?.stats, [id]: (fx?.stats?.[id] ?? 0) - n } };
+  });
+
+  Object.assign(ACHIEVEMENTS, { clean_trial: { name: "Won Before The End", desc: Lexicon.text("Reached the last hour of {{a trial}} with every roll behind you a success.") } });
+  globalThis.Groundwork = { isLast };
+})();

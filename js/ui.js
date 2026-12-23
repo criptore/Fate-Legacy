@@ -7,7 +7,7 @@
   const el = {
     home:$("screen-home"), origin:$("screen-origin"), game:$("screen-game"), end:$("screen-end"),
     originList:$("origin-list"), originStats:$("origin-stats"), originPicked:$("origin-picked"),
-    originDesc:$("origin-desc"), btnBegin:$("btn-begin"),
+    originDesc:$("origin-desc"), createExtra:$("create-extra"), btnBegin:$("btn-begin"),
     btnNew:$("btn-new"), btnContinue:$("btn-continue"), saveInfo:$("home-save-info"),
     hudVortex:$("hud-vortex"), hudAge:$("hud-age"), hudStats:$("hud-stats"),
     sbVortex:$("sb-vortex"), sbAge:$("sb-age"), sbRank:$("sb-rank"), sbSub:$("sb-sub"), sbPips:$("sb-pips"),
@@ -21,6 +21,8 @@
     endTitle:$("end-title"), endCause:$("end-cause"), endRunes:$("end-runes"),
     endAchv:$("end-achv"), endStats:$("end-stats"), endExtra:$("end-extra"), homeExtra:$("home-extra"),
     linkBug:$("link-bug"), linkFeedback:$("link-feedback"),
+    feedback:$("feedback"), fbTitle:$("fb-title"), fbLabel:$("fb-label"), fbText:$("fb-text"),
+    fbSend:$("fb-send"), fbCancel:$("fb-cancel"),
     themeToggle:$("theme-toggle"),
     guide:$("guide"), guideStep:$("guide-step"), guideTitle:$("guide-title"), guideBody:$("guide-body"),
     guideDots:$("guide-dots"), guideSkip:$("guide-skip"), guideBack:$("guide-back"), guideNext:$("guide-next"),
@@ -41,8 +43,8 @@
 
   /* ---------- rings ----------
      Each attribute is a ring gauge, filled to its value against what is
-     high for the current rank (a 20 is a lot for a Sleeper and nothing for
-     a Saint), so the rings stay readable all life long. Body and will burn
+     high for the current rank (a 20 is a lot for a Kindled and nothing for
+     a Paragon), so the rings stay readable all life long. Body and will burn
      red, the senses gold, the soul and the mind cobalt. */
   const RING_COLOR = {
     vitality:"var(--red)", willpower:"var(--red)", perception:"var(--gold)", essence:"var(--blue)",
@@ -63,7 +65,7 @@
     return `<span class="stat" title="${escape(def.name)}: ${escape(def.desc)}">${ringHTML(def, value, size)}<span class="stat-k">${escape(shortName(def))}</span></span>`;
   }
 
-  /* A Flaw's mechanical price, spelled out. Player feedback: the poetic
+  /* A Price's mechanical price, spelled out. Player feedback: the poetic
      desc alone ("You move before you decide to. It has saved you twice...")
      can read like a skill rather than a curse. */
   function statBlock(stats) {
@@ -71,10 +73,10 @@
       `${v > 0 ? "+" : "−"}${Math.abs(v)} ${Engine.statDef(id)?.short ?? id}`).join(", ");
   }
   function flawCost(f) { const b = statBlock(f.stats); return b ? `Cost: ${b}` : ""; }
-  /* Shown only once the Flaw exists: that is when the Aspect's stats apply. */
+  /* Shown only once the Price exists: that is when the Gift's stats apply. */
   function aspectGift(a) { const b = statBlock(a.stats); return b && S && S.flaw ? ` Grants: ${b}.` : ""; }
 
-  /* What a Memory or an Echo actually does (issue #8). Before this the Status
+  /* What a Relic or a Thrall actually does (issue #8). Before this the Status
      page listed name, rank and flavour only, and a tester could not tell
      what owning one was for. The fight rules are in engine.js (checkAid). */
   const A = Engine.AID;
@@ -85,7 +87,8 @@
   };
   function memoryEffect(id) {
     const m = MEMORIES[id];
-    return [statBlock(m.stats), MEMORY_USE[m.type]].filter(Boolean).join(" · ");
+    const use = Arsenal.memoryUse(id);
+    return [statBlock(m.stats), MEMORY_USE[m.type], use && `use it: ${use[0].toLowerCase()}${use.slice(1)}`].filter(Boolean).join(" · ");
   }
   /* The Weaver's Weave devours the lineage you were born with. */
   function lineageBefore(st) {
@@ -113,7 +116,7 @@
   }
   function echoEffect(id) {
     const e = ECHOES[id];
-    return [statBlock(e.stats), e.bound ? `binds ${e.bound} ESS` : ""].filter(Boolean).join(" · ");
+    return [statBlock(e.stats), e.bound ? `binds ${e.bound} ESS` : "", `strength ${Arsenal.powerOf(id)} when sent in your place`].filter(Boolean).join(" · ");
   }
 
   function renderPips(container, rankIndex) {
@@ -167,10 +170,10 @@
     const hud = STATS.filter(d => d.hud);
     el.hudStats.innerHTML = hud.map(d => statHTML(d, S.stats[d.id] ?? 0)).join("");
     el.sbStats.innerHTML = hud.map(d => statHTML(d, S.stats[d.id] ?? 0, "ring-lg")).join("");
-    el.sbRank.textContent = rankLabel();
+    el.sbRank.textContent = S.name ?? rankLabel();
     const origin = Engine.ORIGINS().find(o => o.id === S.origin);
-    el.sbSub.textContent = span == null ? `Age ${age.toLocaleString()} · no limit`
-      : `Age ${age.toLocaleString()} / ${span.toLocaleString()}`;
+    el.sbSub.textContent = (S.name ? `${rankLabel()} · ` : "") + (span == null ? `Age ${age.toLocaleString()} · no limit`
+      : `Age ${age.toLocaleString()} / ${span.toLocaleString()}`);
     el.sbSub.title = origin ? origin.name : "";
     renderPips(el.sbPips, S.rank);
 
@@ -180,7 +183,7 @@
       ? `<span class="label-sc">Last entries</span>` + log.map(e => `<span>Age ${e.y}. ${escape(e.t)}</span>`).join("")
       : "";
 
-    /* Inside a Nightmare the page turns: fingerprint ground, red frame. */
+    /* Inside an Ordeal the page turns: fingerprint ground, red frame. */
     const trial = !S.dead && S.currentTrial;
     document.body.classList.toggle("in-trial", !!trial);
     el.trialBar.hidden = !trial;
@@ -207,7 +210,7 @@
   let showStatHints = false;
   try { showStatHints = localStorage.getItem(HINTS_KEY) === "1"; } catch (e) {}
 
-  /* With stat hints on, a fight also says what your Memories and Echoes
+  /* With stat hints on, a fight also says what your Relics and Thralls
      will add before you commit to it. */
   function aidHint(c) {
     if (!showStatHints || !S) return "";
@@ -238,24 +241,36 @@
     return STATS.some(d => d.name === c.hint) ? c.hint : "";
   }
 
-  /* The odds of passing, with hints on. Passive bonuses count (a Domain, a
-     past life's notes); an Aspect Ability counts once it is armed. Read
-     with S.armed cleared, because arming is spent by the real roll. */
+  /* The odds of passing, with hints on (or for a character who can always
+     read them). Everything passive or armed counts: Engine.forecast asks
+     the same hooks the real roll will, without spending anything. */
+  const seesOdds = () => showStatHints || Hooks.collect("seesOdds", S).some(Boolean);
   function oddsOf(c) {
-    if (!showStatHints || !c.check || !S) return "";
-    const armed = S.armed;
-    S.armed = null;
-    let extra = 0;
-    try { extra = Hooks.collect("checkMods", S, c).reduce((n, m) => n + (m?.value ?? 0), 0); }
-    finally { S.armed = armed; }
-    if (armed) extra += armedBonus(c);
-    return Math.round(Engine.odds(S, c, extra) * 100) + "%";
+    if (!c.check || !S || !seesOdds()) return "";
+    return Math.round(Engine.forecast(S, c).win * 100) + "%";
   }
-  /* What the armed Aspect Ability would add (js/modules/aspect-abilities.js
-     exposes it; without that module, nothing). */
-  function armedBonus(c) {
-    try { return globalThis.AspectAbilities?.bonus?.(S, c) ?? 0; } catch (e) { return 0; }
+
+  /* What you have armed for this roll, card by card: shown whatever the
+     hints toggle says, because it is the answer to "is this worth it?". */
+  function armedOf(c) {
+    if (!c.check || !S) return "";
+    return Engine.rulesFor(S, c, true).filter(r => r.show)
+      .map(r => typeof r.show === "string" ? r.show : `${r.label} ${signed(r.value)}`).join(", ");
   }
+  /* A choice that can end your life says so, always. How likely is for
+     those who can read the odds. */
+  function dangerOf(c) {
+    if (!S) return "";
+    const { win, die } = c.check ? Engine.forecast(S, c) : { win: 1, die: 0 };
+    const lines = [];
+    if (c.check && win < 0.05) lines.push("Hopeless as you are now");
+    else if (c.check && win <= 0.3) lines.push("A long shot");
+    if (die) lines.push(seesOdds() ? `Can kill you: ${Math.max(1, Math.round(die * 100))}%` : "Can kill you");
+    if (Engine.wouldBleedOut(S, c)) lines.push(c.check ? "Failing would finish you: your wounds are too deep" : "This would finish you: your wounds are too deep");
+    return lines.map(t => `<span class="tarot-danger">${t}</span>`).join("");
+  }
+  const signed = v => `${v < 0 ? "−" : "+"}${Math.abs(v)}`;
+  const cardNotes = c => S ? Hooks.collect("cardNote", S, c) : [];
 
   function syncHintToggles() {
     for (const b of document.querySelectorAll(".hint-toggle")) {
@@ -279,10 +294,20 @@
      The one you take turns red and stays up while the outcome is read. */
   function cardHTML(c) {
     const flav = flavourHint(c);
+    if (!Engine.choiceAvailable(S, c)) {
+      const why = Hooks.collect("lockNote", S, c)[0] ?? "You can't choose this";
+      return `<span class="tarot-stat"></span><span class="tarot-label">${escape(c.label)}</span><span class="tarot-lock">${escape(why)}</span><span class="tarot-odds"></span>`;
+    }
     return `<span class="tarot-stat">${escape(statLine(c))}</span>
-      <span class="tarot-label">${escape(c.label)}${flav ? `<span class="tarot-hint">${escape(flav)}</span>` : ""}</span>
+      <span class="tarot-label">${escape(Hooks.reduce("text", c.label, S))}${flav ? `<span class="tarot-hint">${escape(flav)}</span>` : ""}</span>
+      ${cardNotes(c).map(n => `<span class="tarot-note">${escape(n)}</span>`).join("")}
+      <span class="tarot-armed">${escape(armedOf(c))}</span>
+      ${dangerOf(c)}
       <span class="tarot-odds">${escape(oddsOf(c))}</span>`;
   }
+
+  let redrawCards = () => {};
+  addEventListener("fatelegacy:armed", () => redrawCards());
 
   function renderEvent(ev) {
     EV = ev;
@@ -291,7 +316,7 @@
     el.next.innerHTML = "";
     el.chooseHead.hidden = false;
     el.chooseSub.hidden = !showStatHints;
-    el.title.textContent = ev.title ?? "";
+    el.title.textContent = Hooks.reduce("text", ev.title ?? "", S);
     el.text.textContent = Engine.eventText(S, ev) ?? "";
     el.choices.innerHTML = "";
     for (const node of Hooks.collect("choiceBar", S, ev)) el.choices.appendChild(node);
@@ -300,11 +325,12 @@
     cards.className = "cards";
     ev.choices.forEach((c, i) => {
       const ok = Engine.choiceAvailable(S, c);
-      /* A choice written for one Aspect or Flaw is hidden from everyone else,
+      /* A choice written for one Gift or Price is hidden from everyone else,
          not greyed out: there are fourteen of each, and a wall of other
          people's options would bury the ones that are yours. */
       const notMine = (c.requires?.aspect && !c.requires.aspect.includes(S.aspect)) ||
-                      (c.requires?.flaw && !c.requires.flaw.includes(S.flaw));
+                      (c.requires?.flaw && !c.requires.flaw.includes(S.flaw)) ||
+                      Engine.choiceHidden(S, c);
       if (notMine) return;
       const b = document.createElement("button");
       b.type = "button";
@@ -318,19 +344,47 @@
     const n = cards.children.length;
     cards.dataset.n = n >= 5 ? 3 : n;
     el.choices.appendChild(cards);
-    /* Arming an Aspect Ability changes the odds: redraw them. */
-    el.choices.querySelector(".ability-bar")?.addEventListener("click", () => setTimeout(() => {
-      for (const b of cards.querySelectorAll(".tarot")) {
-        const o = b.querySelector(".tarot-odds");
-        if (o) o.textContent = oddsOf(ev.choices[b.dataset.i]);
-      }
-    }));
+    /* Arming anything changes what the cards promise: redraw them. */
+    redrawCards = () => {
+      for (const b of cards.querySelectorAll(".tarot")) b.innerHTML = cardHTML(ev.choices[b.dataset.i]);
+      Save.write(S);
+    };
     renderHud();
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (S.thrown?.at === S.eventCount && ev.choices[S.thrown.index]) resolve(S.thrown.index);   // reloaded in mid-throw
   }
 
-  function resolve(i) {
-    const out = Engine.choose(S, EV, i);
+  /* The die has fallen on the wrong side, and you hold something that can
+     throw it again: nothing has happened yet, so you are asked. The throw is
+     saved, so reloading the page does not change it. */
+  function askAgain(i, tools) {
+    for (const b of el.choices.querySelectorAll(".tarot")) { b.disabled = true; b.classList.add(+b.dataset.i === i ? "picked" : "spent"); }
+    for (const n of el.choices.querySelectorAll(".ability-bar")) n.remove();
+    const t = S.thrown;
+    el.outcome.className = "outcome fail";
+    el.outcome.innerHTML = `<div class="roll fail"><span class="vortex"><span class="vortex-core">${t.die}</span></span>
+      <span class="roll-txt"><span class="roll-head">The die stops on ${t.die}</span>
+      <span class="roll-line">${t.margin < 0 ? `You needed ${-t.margin} more.` : "A 1 always fails."}${t.kills ? " This one would kill you." : ""} You can still take it back.</span></span></div>`;
+    el.outcome.hidden = false;
+    el.next.innerHTML = "";
+    const add = (label, cls, run) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.onclick = run; el.next.appendChild(b); };
+    for (const x of tools) add(`Throw again: ${x.name}`, "btn btn-primary", () => resolve(i, x.use()));
+    add("Let it stand", "btn", () => resolve(i, null));
+    el.next.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  /* What the die had to show, everything counted. The bar itself moves with
+     your attribute (Engine.dcOf), so quoting it read as "growing buys
+     nothing". */
+  const needed = r => { const n = r.die - r.margin; return n > 10 ? "and no face was high enough" : `${Math.max(2, n)} or more needed`; };
+
+  function resolve(i, late) {
+    if (late === undefined && EV.choices[i].check) {
+      Engine.throwFor(S, EV, i);
+      const held = globalThis.Arsenal?.late(S, EV.choices[i]) ?? [];
+      if (held.length) { Save.write(S); return askAgain(i, held); }
+    }
+    const out = Engine.choose(S, EV, i, { late });
     Save.write(S);
 
     /* The card you took stays, filled red; the others step back. */
@@ -339,28 +393,35 @@
       b.onclick = null;
       b.classList.add(+b.dataset.i === i ? "picked" : "spent");
     }
-    el.choices.querySelector(".ability-bar")?.remove();
+    for (const n of el.choices.querySelectorAll(".ability-bar")) n.remove();
+    redrawCards = () => {};
 
     const parts = [];
     if (out.rollInfo) {
       const r = out.rollInfo;
       const name = Engine.statDef(r.statId)?.name ?? r.statId;
       const extra = (r.weapon ? `, Weapon ${r.weapon}` : "") + (r.echoDie ? T(`, {{thrall}} ${r.echoRoll} on a d${r.echoDie}`) : "") +
-        (r.mods ?? []).map(m => `, ${escape(m.label)} ${m.value < 0 ? "−" : "+"}${Math.abs(m.value)}`).join("");
+        (r.mods ?? []).filter(m => m.value).map(m => `, ${escape(m.label)} ${signed(m.value)}`).join("");
+      const source = r.proxy ?? name;
       parts.push(`<div class="roll${out.ok ? "" : " fail"}">
         <span class="vortex"><span class="vortex-core">${r.die}</span></span>
         <span class="roll-txt">
           <span class="roll-head">${escape(name)} check · ${out.ok ? "success" : "failure"}</span>
-          <span class="roll-line">${r.die} on the die, plus ${escape(name)} ${r.stat}${extra}, against ${r.dc}.</span>
+          <span class="roll-line">${r.dice?.length > 1 ? `${r.dice.join(" and ")} on the dice, ${r.die} kept` : `${r.die} on the die`}, ${needed(r)}. ${escape(source)} ${r.stat}${extra}.</span>
         </span>
       </div>`);
       if (out.soaked) parts.push(`<div class="note">Your armour saved you ${out.soaked} Vitality.</div>`);
     }
+    for (const n of out.notes ?? []) parts.push(`<div class="note">${escape(n)}</div>`);
     if (out.text) parts.push(`<p class="outcome-text">${escape(out.text).replace(/\n/g, "<br>")}</p>`);
-    if (out.deltas.length) {
-      parts.push(`<div class="deltas">` + out.deltas.map(d => {
+    /* One figure per attribute, in whole points. */
+    const sums = {};
+    for (const d of out.deltas) sums[d.id] = (sums[d.id] ?? 0) + d.d;
+    const deltas = Object.entries(sums).map(([id, d]) => ({ id, d: Math.sign(d) * Math.round(Math.abs(d)) })).filter(d => d.d);
+    if (deltas.length) {
+      parts.push(`<div class="deltas">` + deltas.map(d => {
         const def = Engine.statDef(d.id);
-        const v = Math.round(d.d * 10) / 10;
+        const v = d.d;
         return `<span class="delta ${d.d > 0 ? "up" : "down"}">${def?.short ?? d.id} ${d.d > 0 ? "+" : ""}${v}</span>`;
       }).join("") + `</div>`);
     }
@@ -375,16 +436,81 @@
     next.textContent = S.dead ? "…" : "Continue";
     next.onclick = step;
     el.next.appendChild(next);
+    if (EV.choices[i].effects?.awardFlaw) reveal(next, parts.join(""));
     renderHud();
     (el.outcome.hidden ? next : el.outcome).scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
+  /* What the First Ordeal made of you, one thing at a time: a column of
+     numbers is no way to find out that your Gift is one of the rarest. */
+  function reveal(next, rest) {
+    const a = ASPECTS.find(x => x.id === S.aspect), f = FLAWS.find(x => x.id === S.flaw);
+    const rule = t => t ? `<span class="reveal-rule">${escape(t)}</span>` : "";
+    const line = (kicker, name, text, extra) => `<div class="reveal"><span class="reveal-kicker">${escape(kicker)}</span>
+      <b class="reveal-name">${escape(name)}</b><span class="reveal-text">${escape(text ?? "")}</span>${extra ?? ""}</div>`;
+    const cards = [
+      a && line(T("Your {{gift}}"), a.name, a.desc, rule(globalThis.Natures?.aspect(a.id))),
+      line("How strong it is", gradeName(S.aspectRank), ASPECT_RANKS.find(r => r.id === S.aspectRank)?.note),
+      ...S.memories.map(id => line(T("You kept {{a relic}}"), MEMORIES[id].name, MEMORIES[id].desc)),
+      ...(S.echoes ?? []).map(id => line(T("{{A thrall}} came home with you"), ECHOES[id].name, ECHOES[id].desc)),
+      f && line(T("Your {{price}}"), f.name, f.desc, rule(globalThis.Natures?.flaw(f.id))),
+    ].filter(Boolean);
+    let shown = 0;
+    const turn = () => {
+      el.outcome.insertAdjacentHTML("beforeend", cards[shown++]);
+      if (shown === cards.length) {
+        el.outcome.insertAdjacentHTML("beforeend", rest.slice(rest.lastIndexOf('<div class="deltas">')));
+        next.textContent = "Continue"; next.onclick = step;
+      }
+      el.outcome.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    el.outcome.innerHTML = ""; el.outcome.hidden = false;
+    next.textContent = "Read on"; next.onclick = turn;
+    turn();
+  }
+
   function step() {
-    if (S.dead) return end();
+    if (S.dead) return over();
     const ev = Engine.draw(S);
     Save.write(S);
-    if (!ev || S.dead) return end();
+    if (!ev || S.dead) return over();
     renderEvent(ev);
+  }
+
+  /* The life is over, unless a module has something to say about it first
+     (js/modules/anchor.js): a last question, answered on the same screen. */
+  function over() {
+    const ask = Hooks.collect("lastChance", S)[0];
+    if (!ask) return end();
+    document.body.classList.remove("in-trial");
+    el.trialBar.hidden = true;
+    el.kicker.textContent = ask.kicker ?? "";
+    el.title.textContent = ask.title;
+    el.text.textContent = ask.text;
+    el.outcome.hidden = true;
+    el.next.innerHTML = "";
+    el.chooseHead.hidden = false;
+    el.chooseSub.hidden = true;
+    el.choices.innerHTML = "";
+    const cards = document.createElement("div");
+    cards.className = "cards";
+    cards.dataset.n = ask.choices.length;
+    for (const c of ask.choices) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tarot";
+      b.innerHTML = `<span class="tarot-stat"></span><span class="tarot-label">${escape(c.label)}</span><span class="tarot-note">${escape(c.note ?? "")}</span>`;
+      b.onclick = () => {
+        const back = c.run();          // the state to go on with, or nothing
+        if (!back) return end();
+        S = back;
+        Save.write(S);
+        step();
+      };
+      cards.appendChild(b);
+    }
+    el.choices.appendChild(cards);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   /* ---------- end ---------- */
@@ -416,16 +542,15 @@
      talks to the GitHub API or holds any credential. That also means it
      needs the player to have (and log into) a GitHub account; there is no
      way to collect anonymous feedback from a static site without one. */
-  function feedbackURL(kind) {
+  function feedbackURL(kind, words) {
     const r = Engine.rank(S);
     const origin = Engine.ORIGINS().find(o => o.id === S.origin);
     const aspect = S.aspect && ASPECTS.find(a => a.id === S.aspect);
     const flaw = S.flaw && FLAWS.find(f => f.id === S.flaw);
     const lineage = S.lineage && LINEAGES.find(l => l.id === S.lineage);
     const lines = [
-      kind === "bug"
-        ? "**What happened?**\n(describe here — what you expected vs what you saw)\n"
-        : "**Your thoughts?**\n(what worked, what didn't, what you'd want more of)\n",
+      `**${kind === "bug" ? "What happened" : "Thoughts"}**`,
+      words + "\n",
       "---",
       `- Final rank: ${r.name}`,
       `- Cause: ${S.cause ?? "—"}`,
@@ -439,10 +564,40 @@
       `- Decisions made: ${S.eventCount ?? S.history.length}`,
       kind === "bug" ? `- Browser: ${navigator.userAgent}` : null,
     ].filter(Boolean).join("\n");
-    const title = kind === "bug" ? "[Bug] " : "[Feedback] ";
+    const first = words.split("\n")[0];
+    const title = (kind === "bug" ? "[Bug] " : "[Feedback] ") + (first.length > 70 ? first.slice(0, 67) + "..." : first);
     const params = new URLSearchParams({ labels: kind, title, body: lines });
     return `${REPO_URL}/issues/new?${params.toString()}`;
   }
+
+  /* Asked for here, before GitHub opens. The pre-filled issue used to carry a
+     placeholder line instead, and people submitted it as it was, so reports
+     arrived with a full life summary and no message (issue #51). */
+  const MIN_WORDS = 10;   // characters; enough to rule out an empty report
+  let feedbackKind = "feedback";
+  function openFeedback(kind) {
+    feedbackKind = kind;
+    el.fbTitle.textContent = kind === "bug" ? "Report a bug" : "Leave feedback";
+    el.fbLabel.textContent = kind === "bug" ? "What did you expect, and what happened instead?"
+      : "What worked, what didn't, what would you want more of?";
+    el.fbSend.disabled = el.fbText.value.trim().length < MIN_WORDS;
+    el.feedback.hidden = false;
+    el.fbText.focus();
+  }
+  const closeFeedback = () => { el.feedback.hidden = true; };
+  el.fbText.oninput = () => { el.fbSend.disabled = el.fbText.value.trim().length < MIN_WORDS; };
+  el.fbSend.onclick = () => {
+    const words = el.fbText.value.trim();
+    if (words.length < MIN_WORDS) return;
+    window.open(feedbackURL(feedbackKind, words), "_blank", "noopener");
+    el.fbText.value = "";
+    closeFeedback();
+  };
+  el.fbCancel.onclick = closeFeedback;
+  el.feedback.onclick = e => { if (e.target === el.feedback) closeFeedback(); };
+  addEventListener("keydown", e => { if (e.key === "Escape" && !el.feedback.hidden) closeFeedback(); });
+  el.linkBug.onclick = () => openFeedback("bug");
+  el.linkFeedback.onclick = () => openFeedback("feedback");
 
   const ORDINAL = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"];
   const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
@@ -456,7 +611,7 @@
       chain:T("Killed by the {{disaster}}"), age:"Died of old age", wounds:"Died of their wounds",
       ascension:"Died on the climb" };
     const finalRankLabel = rankLabel();
-    el.endRankName.textContent = finalRankLabel;
+    el.endRankName.textContent = S.name ? `${S.name} · ${finalRankLabel}` : finalRankLabel;
     renderPips(el.endRankPips, S.rank);
     el.endTitle.textContent = Hooks.reduce("endTitle", KIND[S.causeKind] ?? "Dead", S);
     const born = S.chronicle?.[0]?.y;
@@ -504,10 +659,7 @@
     el.endStats.innerHTML = tiles.map(([k, v, wide]) =>
       `<div class="stat-tile${wide ? " wide" : ""}"><b>${escape(k)}</b><span>${escape(String(v))}</span></div>`).join("");
     el.endExtra.innerHTML = "";
-    for (const node of Hooks.collect("endExtra", S)) el.endExtra.appendChild(node);
-
-    el.linkBug.href = feedbackURL("bug");
-    el.linkFeedback.href = feedbackURL("feedback");
+    for (const node of [...Hooks.collect("endExtraTop", S), ...Hooks.collect("endExtra", S)]) el.endExtra.appendChild(node);
 
     Save.clear();
   }
@@ -528,21 +680,21 @@
     /* Left: who you are. */
     let id = `<section class="fiche-id">
       <div class="fiche-visual" aria-hidden="true"></div>
-      <h2 class="fiche-name">${escape(rankLabel())}</h2>
-      <span class="fiche-sub">Age ${Engine.years(S).toLocaleString()}${org ? ` · ${escape(org.name)}` : ""}</span>
+      <h2 class="fiche-name">${escape(S.name ?? rankLabel())}</h2>
+      <span class="fiche-sub">${S.name ? escape(rankLabel()) + " · " : ""}Age ${Engine.years(S).toLocaleString()}${org ? ` · ${escape(org.name)}` : ""}</span>
       <p class="fiche-note">${span == null ? "You won't die of old age." : `You could live to ${span.toLocaleString()}.`}
         ${cl.cores} ${escape(T(cl.cores > 1 ? "{{Cores}}" : "{{Core}}"))}.</p>
     </section>`;
 
-    /* Middle: attributes as rings, then the Aspect and its Flaw. */
+    /* Middle: attributes as rings, then the Gift and its Price. */
     let nature = `<section class="fiche-col"><h3 class="section-title">Attributes</h3>`;
     nature += STATS.map(d => `<div class="nature-row">${ringHTML(d, S.stats[d.id] ?? 0, "ring-xl")}
       <span><span class="nature-k">${escape(d.name)}</span><span class="nature-note">${escape(d.desc)}</span></span></div>`).join("");
     nature += `<div class="fiche-pair">
       <div class="fiche-box"><span class="kicker">${T("{{Gift}}")}${S.aspectRank && S.aspectRank !== "Dormant" ? ` · ${escape(gradeName(S.aspectRank))} grade` : ""}</span>
-        <b>${a ? escape(a.name) : "—"}</b><span>${a ? escape(a.desc + aspectGift(a)) : T("You find out in your First {{trial}}")}</span></div>
+        <b>${a ? escape(a.name) : "—"}</b><span>${a ? escape(a.desc + aspectGift(a)) : T("You find out in your First {{trial}}")}</span>${a && f ? `<span class="fiche-rule">${escape(Natures.aspect(a.id))}</span>` : ""}</div>
       <div class="fiche-box price"><span class="kicker">${T("{{Price}}")}</span>
-        <b>${f ? escape(f.name) : "—"}</b><span>${f ? escape(`${f.desc} ${flawCost(f)}.`) : T("You find out after your First {{trial}}")}</span></div>
+        <b>${f ? escape(f.name) : "—"}</b><span>${f ? escape(`${f.desc} ${flawCost(f)}.`) : T("You find out after your First {{trial}}")}</span>${f ? `<span class="fiche-rule">${escape(Natures.flaw(f.id))}</span>` : ""}</div>
     </div></section>`;
 
     /* Right: what you carry, then the rest of the page. */
@@ -554,7 +706,7 @@
     }).join("") : `<p class="fiche-empty">None yet.</p>`;
     carry += `<h3 class="section-title">${T("{{Thralls}}")}</h3>`;
     if (S.echoes && S.echoes.length) {
-      carry += `<p class="sheet-note">${T(`{{A thrall}} fights next to you: +d${A.echoDie} in a fight. If a fight would kill you, your strongest {{thrall}} dies in your place.`)}</p>`;
+      carry += `<p class="sheet-note">${T(`{{A thrall}} fights next to you: +d${A.echoDie} in a fight. If a fight would kill you, your strongest {{thrall}} dies in your place. You can also send one to fight instead of you.`)}</p>`;
       carry += S.echoes.map(e => `<div class="relic echo"><i></i><span><b>${escape(ECHOES[e].name)} · ${escape(gradeName(ECHOES[e].rank))}</b><span>${escape(`${ECHOES[e].desc} ${echoEffect(e)}.`)}</span></span></div>`).join("");
     } else carry += `<p class="fiche-empty">None yet.</p>`;
 
@@ -615,18 +767,32 @@
       place with something wrong in it. <b>Find out what, and end it</b>, and you
       come home stronger. Fail, and you die.</p>
       <p>Each game is <b>one life</b>. Many are short. Where you're born sets the
-      difficulty: the {{slums}} are hard, {{a house}} is gentle.</p>` },
+      difficulty: the {{slums}} are hard, {{a house}} is gentle.</p>
+      <p>Before you start, you also pick a name and spend four points. You can
+      keep an <b>Anchor</b> too: if {{a trial}} kills you, it takes you back to
+      the start of it, once.</p>` },
     { title:"Choices and rolls", body:() => `
       <p>Some choices just happen. Others are a <b>roll</b> that uses one of
       your attributes. The game doesn't tell you which one, so do what your
       character would do.</p>
       <p class="guide-formula">d10 &nbsp;+&nbsp; attribute &nbsp;≥&nbsp; difficulty</p>
-      <p>You see the exact roll afterwards. In a dangerous situation, missing
-      <b>by a lot</b> can kill you.</p>
+      <p>You see the exact roll afterwards. A 1 always fails, however strong you
+      are. If a miss can kill you, the card says so before you choose.</p>
       <p>Would you rather see your odds first? Turn on <b>Stat hints</b> on the
       home screen or the Status page.</p>
-      <p>Grey choices need something you don't have yet. Rolls get harder with
-      your rank and with your age, so doing nothing isn't safe either.</p>` },
+      <p>Grey choices tell you what would have opened them. Rolls get harder
+      with your rank and with your age, so doing nothing isn't safe either.</p>` },
+    { title:"What you have at hand", body:() => `
+      <p>The bar above the choices holds everything you can spend on a roll. Tap
+      one thing to get it ready, and each card shows what it would change. You
+      only use it up when you roll.</p>
+      <p><b>{{Powers}}</b> cost Essence, and work best on your {{gift}}'s own
+      attributes. A <b>{{relic}}</b> does one thing, then rests for a few
+      decisions. {{A thrall}} can go in your place: you don't get hurt, but if it
+      goes badly, you lose the {{thrall}}.</p>
+      <p>Inside {{a trial}}, every roll you win makes the last one easier, and
+      every roll you lose makes it harder. Wounds take several scenes to heal,
+      so try to go in healthy.</p>` },
     { title:"Your attributes", body:() => `
       <p>A ring fills up as the number grows. A full ring means that it's high
       for your rank. After each choice, gains are gold and losses are red.</p>
@@ -646,7 +812,8 @@
       faster, and your <b>Tether</b> to the {{homeside}} gets thinner.</p>
       <p>Your <b>{{gift}}</b> is your power. After your First {{trial}} you also
       get a <b>{{price}}</b>, a weakness that stays with you for life. It
-      depends on how you behaved in there.</p>
+      depends on how you behaved in there. Each has a rule of its own, and the
+      Status page explains both.</p>
       <p><b>{{Relics}}</b> are objects you bring back. They raise your
       attributes, and weapons and armour help you in fights.
       <b>{{Thralls}}</b> are copies of things you killed. They fight next to you
@@ -659,6 +826,8 @@
       <p>When a life ends you'll see its whole story, and you can report a bug or
       leave feedback. Then start again: the next {{trial}} will be a different
       one, and somebody might remember you.</p>
+      <p>The <b>life of the day</b>, on the home screen, is the same for everybody.
+      Play it and compare with a friend.</p>
       <p class="guide-note">You can read this again any time: <b>Guide</b> in the
       game, or <b>How to play</b> on the home screen.</p>` },
   ];
@@ -732,6 +901,7 @@
         <span><span class="nature-k">${escape(d.name)}${m ? `<span class="nature-mod${m < 0 ? " down" : ""}">${m > 0 ? "+" : "−"}${Math.abs(m)}</span>` : ""}</span>
         <span class="nature-note">${escape(d.desc)}</span></span></div>`;
     }).join("");
+    Hooks.emit("originPicked", picked);
     el.originPicked.textContent = picked.name;
     el.originDesc.textContent = picked.desc;
   }
@@ -752,6 +922,8 @@
       b.ondblclick = () => startNew(o.id);
       el.originList.appendChild(b);
     }
+    el.createExtra.innerHTML = "";
+    for (const node of Hooks.collect("create")) el.createExtra.appendChild(node);
     pickOrigin(picked?.id ?? "citadel");
   }
   el.btnBegin.onclick = () => startNew(picked.id);
@@ -763,16 +935,23 @@
     try { window.goatcounter?.count?.({ path, title: title ?? path, event: true }); } catch (e) {}
   }
 
-  function startNew(originId) {
-    S = Engine.newRun(originId);
-    track(`life-start/${originId}`, "Life started");
+  function startNew(originId, opts) {
+    S = Engine.newRun(originId, opts ?? Hooks.reduce("birth", {}, originId));
+    track(`life-start/${S.seed ? "daily" : originId}`, "Life started");
     show("game");
     step();
   }
 
+  /* For modules with their own way in (js/modules/daily.js). */
+  addEventListener("fatelegacy:begin", e => {
+    if (Save.read() && !confirm("Start a new life? Your current one is lost.")) return;
+    startNew(e.detail.origin, e.detail.opts);
+  });
+
   function resume(state) {
     S = Engine.migrate(state);
     show("game");
+    if (S.dead) return over();
     const ev = S.current && Engine.eventById(S.current);
     if (ev) renderEvent(ev); else step();
   }
@@ -828,11 +1007,14 @@
 
   function boot() {
     const box = Save.read();
-    if (box && box.state && !box.state.dead) {
+    /* A tab closed between the last roll and the last question. */
+    const open = box?.state && (!box.state.dead || Hooks.collect("lastChance", box.state).length);
+    if (open) {
       el.btnContinue.hidden = false;
       el.btnContinue.onclick = () => resume(box.state);
       const r = RANKS[box.state.rank];
-      el.saveInfo.textContent = `A life in progress: ${box.state.rank === 0 && box.state.chapter === "aspirant" ? T("{{Novice}}") : r.common}, age ${Math.floor(box.state.ageDays / Engine.DAYS_PER_YEAR).toLocaleString()}.`;
+      const label = box.state.rank === 0 && box.state.chapter === "aspirant" ? T("{{Novice}}") : r.common;
+      el.saveInfo.textContent = `${box.state.name ? `${box.state.name}: a` : "A"} life in progress. ${label}, age ${Math.floor(box.state.ageDays / Engine.DAYS_PER_YEAR).toLocaleString()}.`;
     } else {
       el.btnContinue.hidden = true;
       el.saveInfo.textContent = "";

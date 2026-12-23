@@ -42,10 +42,11 @@
 
   /* ---------- recording a finished life ---------- */
   Hooks.on("death", s => {
-    if (s.hallId) return;
+    if (s.hallId || s.seed != null) return;   // the daily life leaves no legend
     s.hallId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     const entry = {
       id: s.hallId, at: Date.now(), words: Lexicon.NOW,
+      name: s.name ?? null, byname: s.byname && !s.byname.secret ? s.byname.name : null,
       origin: s.origin, rank: s.rank, age: Engine.years(s),
       aspect: ASPECTS.find(a => a.id === s.aspect)?.name ?? null,
       cause: s.cause, kind: s.causeKind,
@@ -54,6 +55,7 @@
       trial: s.causeKind === "nightmare" && s.currentTrial && s.currentTrial.tier !== "first"
         ? { id: s.currentTrial.id, name: s.currentTrial.name } : null,
       org: s.org && !s.org.gone ? { name: s.org.name, kind: s.org.kind, size: s.org.size } : null,
+      house: globalThis.Houses?.entry(s) ?? null,
       epithet: globalThis.Chronicle?.epithet(s) ?? null,
       heir: s.legacy?.id ?? null,
     };
@@ -63,6 +65,7 @@
 
   /* ---------- the next life hears of it ---------- */
   Hooks.on("newRun", s => {
+    if (s.seed != null) return;
     const recent = read().slice(0, 10).filter(e => e.rank >= 1 || e.trial);
     if (!recent.length) return;
     const best = recent.sort((a, b) => notability(b) - notability(a))[0];
@@ -82,7 +85,7 @@
     beyond: "stepped over the edge of the {{farside}}" });
 
   const article = w => /^[AEIOU]/.test(w) ? "an" : "a";
-  const pastName = e => e.epithet ? `the ${rankCommon(e.rank)} remembered as ${e.epithet}` : `${article(rankCommon(e.rank))} ${rankCommon(e.rank)}`;
+  const pastName = e => e.name ? `${e.name}, ${e.byname ? `called ${e.byname}` : `the ${rankCommon(e.rank)} remembered as ${e.epithet ?? "nobody in particular"}`}` : e.epithet ? `the ${rankCommon(e.rank)} remembered as ${e.epithet}` : `${article(rankCommon(e.rank))} ${rankCommon(e.rank)}`;
 
   /* Past lives happened in this world, so the firsts that the texts count have
      to include them: three Archons before the player, and nobody back from a
@@ -148,7 +151,7 @@
     const deepest = Math.max(...list.map(e => e.rank));
     const rows = list.slice(0, 8).map(e => `
       <li><b>${esc(RANKS[e.rank].name)}</b>
-        <span>${esc(e.epithet ? `Remembered as ${e.epithet}. ` : "")}${esc(originName(e.origin))}, ${e.age} years${e.aspect ? `, ${esc(e.aspect)}` : ""}.
+        <span>${e.name ? `<strong>${esc(e.name)}</strong>${e.byname ? `, ${esc(e.byname)}` : ""}. ` : ""}${esc(e.epithet && e.epithet !== e.byname ? `Remembered as ${e.epithet}. ` : "")}${esc(originName(e.origin))}, ${e.age} years${e.aspect ? `, ${esc(e.aspect)}` : ""}.
         <i>${esc(e.cause)}</i></span></li>`).join("");
     home.innerHTML = `<section class="hall">
       <h3 class="section-title">Hall of Past Lives</h3>
@@ -188,7 +191,9 @@
     ? `<div class="sheet-section">Who came before</div><div class="sheet-line"><span>${esc(rankCommon(S.legacy.rank))}</span><span>${esc(originName(S.legacy.origin))}, ${S.legacy.age} years. ${esc(S.legacy.cause)}${S.legacyNotes ? " · you carry their notes" : ""}</span></div>`
     : null);
 
-  globalThis.LegacyHall = { read, setHall: list => { override = list; }, notability };
+  /* A death taken back (js/modules/anchor.js) never happened here. */
+  const forget = id => { write(read().filter(e => e.id !== id)); render(); };
+  globalThis.LegacyHall = { read, forget, setHall: list => { override = list; }, notability };
 
   Pack.add({
     id: "legacy",

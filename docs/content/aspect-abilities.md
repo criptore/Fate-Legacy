@@ -19,9 +19,15 @@ one to arm it, then pick a choice:
 | Champion | +4 | +1 | 2 |
 | Paragon | +6 | +1 | 4 |
 
-- **Personal trials** (`dcSelf`) take only +1. They measure you, and your Gift is
-  already part of you.
-- **Names.** Each of the 14 Gifts has its own four names.
+- **Personal trials** (`dcSelf`) take about half the bonus on the Gift's own
+  attributes (+1, +2, +2, +3): they measure you, and your Gift is already
+  part of you. Until v0.6.1 they took +1 whatever the tier while the button
+  still advertised +6, so a Paragon paid 4 Essence for +1 without being told.
+  The button now shows what the Power adds to the choices on screen, and
+  every choice card shows its own number while a Power is armed.
+- **Names.** Each of the 14 Gifts has its own four names (Shadow: *Out of
+  the Light*, *Second Silhouette*, *Where The Light Isn't*, *The Long Dusk*; Iron:
+  *Hard Grain*, *Forge Stance*, *Unbending*, *Living Bulwark*...).
 - **Where it shows.** The Status page lists your Powers, and the end screen
   counts how many times you used them.
 

@@ -44,14 +44,21 @@ home screen and the in-game toolbar.
 ## Features
 
 - Seven ranks, from a marked teenager to a sun
-- 5 Origins, 14 Gifts, 14 Prices and 10 Bloodlines
-- 16 hand-written Ordeals, and 5 regions of the Underday
-- Choices that only appear for your own Gift or Price, and Powers you can use on
-  a roll
-- Relics and Thralls that help in a fight, and a Thrall can die in your place
+- 5 Origins, 14 Gifts, 14 Prices and 10 Bloodlines, and every Gift and Price has
+  a rule of its own, with choices only it can make
+- A name, four starting points, and an optional Anchor: one way back to the start
+  of the Ordeal that killed you
+- 16 hand-written Ordeals, and 5 regions of the Underday. The last roll of an
+  Ordeal depends on what you did before it
+- What you refuse comes back later, with a name and a face
+- Relics you can use, Thralls you can send in your place, and signs you can
+  learn, all in one bar above the choices
 - Rivals, who climb at the same time as you
-- Your own company to found and run
+- Your own company to found and run, and a house your next character can be born
+  into
 - A Hall of Past Lives: your next character grows up hearing about the last one
+- A life of the day, the same for everyone, to compare with friends
+- 27 endings to find, a picture of each life to keep or share, and optional sound
 - Achievements and a full life summary on the end screen
 - Autosave, offline play (install it from your browser's "Add to Home
   Screen"), and a day mode
@@ -59,7 +66,7 @@ home screen and the in-game toolbar.
 ## Planned
 
 - More Ordeals, especially for the high ranks
-- More scenes for the years between two Ordeals
+- More Origins, and more choices for each Gift and Price
 
 Open work is tracked on the [Issues](https://github.com/criptore/Fate-Legacy/issues) page.
 

@@ -45,8 +45,8 @@
 <link rel="icon" href="data:," />
 <link rel="preload" href="fonts/jacquard-24-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/crimson-pro-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/tokens.css?v=0.7.0" />
-<link rel="stylesheet" href="css/main.css?v=0.7.0" />
+<link rel="stylesheet" href="css/tokens.css?v=0.8.0" />
+<link rel="stylesheet" href="css/main.css?v=0.8.0" />
 <!-- Anonymous visit counter (GoatCounter): no cookies, no personal data,
      nothing stored in the browser. It counts page views, plus two events
      sent from js/ui.js (a life started, a life ended and how far it got),
@@ -69,6 +69,7 @@
         <button class="btn" id="btn-new">New Life</button>
         <button class="btn btn-ghost btn-guide" id="btn-guide-home" type="button">How to play</button>
         <button class="btn btn-ghost btn-guide hint-toggle" type="button" aria-pressed="false">Stat hints: off</button>
+        <button class="btn btn-ghost btn-guide sound-toggle" type="button" aria-pressed="false">Sound: off</button>
       </div>
       <p class="fineprint" id="home-save-info"></p>
       <div id="home-extra"></div>
@@ -97,6 +98,7 @@
         </div>
         <div class="nature-list" id="origin-stats"></div>
         <p class="create-desc" id="origin-desc"></p>
+        <div id="create-extra" class="create-extra"></div>
         <button class="btn btn-primary" id="btn-begin" type="button">Begin this life</button>
       </section>
     </div>
@@ -179,10 +181,10 @@
           <button class="btn btn-primary" id="btn-again">Begin Again</button>
         </div>
         <div class="feedback-row">
-          <a class="btn" id="link-bug" target="_blank" rel="noopener">Report a bug ↗</a>
-          <a class="btn" id="link-feedback" target="_blank" rel="noopener">Leave feedback ↗</a>
+          <button class="btn" id="link-bug" type="button">Report a bug</button>
+          <button class="btn" id="link-feedback" type="button">Leave feedback</button>
         </div>
-        <p class="feedback-note">Opens GitHub in a new tab, with this run's details pre-filled. Nothing is sent unless you submit it there. You'll need a (free) GitHub account.</p>
+        <p class="feedback-note">Write your message first; GitHub then opens in a new tab with it and this run's details filled in. Nothing is sent unless you submit it there (free account needed).</p>
         <div class="end-rings" id="end-runes"></div>
       </section>
       <section class="end-record">
@@ -203,8 +205,23 @@
       <div id="sheet-body"></div>
       <div class="sheet-actions">
         <button class="btn hint-toggle" type="button" aria-pressed="false">Stat hints: off</button>
+        <button class="btn sound-toggle" type="button" aria-pressed="false">Sound: off</button>
         <button class="btn theme-switch" type="button">Day mode: off</button>
         <button class="btn btn-primary" id="btn-sheet-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEEDBACK: the message is written here first, so a report never
+       reaches GitHub empty (issue #51). -->
+  <div class="sheet-backdrop dialog" id="feedback" hidden>
+    <div class="sheet framed" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+      <h2 class="guide-title" id="fb-title"></h2>
+      <label class="fb-label" id="fb-label" for="fb-text"></label>
+      <textarea class="field" id="fb-text" rows="6" maxlength="3000"></textarea>
+      <div class="sheet-actions">
+        <button class="btn" id="fb-cancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="fb-send" type="button" disabled>Continue on GitHub ↗</button>
       </div>
     </div>
   </div>
@@ -227,50 +244,87 @@
   </div>
 </div>
 
-<script src="js/hooks.js?v=0.7.0"></script>
-<script src="js/lexicon.js?v=0.7.0"></script>
-<script src="js/data.js?v=0.7.0"></script>
+<script src="js/hooks.js?v=0.8.0"></script>
+<script src="js/lexicon.js?v=0.8.0"></script>
+<script src="js/data.js?v=0.8.0"></script>
 <!-- CONTENT PACKS. Each slot below belongs to exactly one pull request,
      which replaces its own comment with a <script> tag. Keep the blank
      lines: they are what lets several packs merge without conflicts. -->
-<script src="js/packs/noon-tribute.js?v=0.7.0"></script>
+<script src="js/packs/noon-tribute.js?v=0.8.0"></script>
 
-<script src="js/packs/fleet-never-lands.js?v=0.7.0"></script>
+<script src="js/packs/fleet-never-lands.js?v=0.8.0"></script>
 
-<script src="js/packs/crown-nobody-wears.js?v=0.7.0"></script>
+<script src="js/packs/crown-nobody-wears.js?v=0.8.0"></script>
 
-<script src="js/packs/fifth-nightmare.js?v=0.7.0"></script>
+<script src="js/packs/fifth-nightmare.js?v=0.8.0"></script>
 
-<script src="js/packs/sixth-nightmare.js?v=0.7.0"></script>
+<script src="js/packs/sixth-nightmare.js?v=0.8.0"></script>
 
-<script src="js/packs/hanging-forest.js?v=0.7.0"></script>
+<script src="js/packs/hanging-forest.js?v=0.8.0"></script>
 
-<script src="js/packs/high-rank-events.js?v=0.7.0"></script>
+<script src="js/packs/high-rank-events.js?v=0.8.0"></script>
 
-<script src="js/packs/divine-era.js?v=0.7.0"></script>
+<script src="js/packs/divine-era.js?v=0.8.0"></script>
 
-<script src="js/packs/new-origins.js?v=0.7.0"></script>
+<script src="js/packs/new-origins.js?v=0.8.0"></script>
 
 <!-- slot:pack-spare-1 -->
 
-<!-- slot:pack-spare-2 -->
+<script src="js/packs/consequences.js?v=0.8.0"></script>
 
-<script src="js/save.js?v=0.7.0"></script>
-<script src="js/engine.js?v=0.7.0"></script>
+<script src="js/save.js?v=0.8.0"></script>
+<script src="js/engine.js?v=0.8.0"></script>
 <!-- MODULES (features built on Hooks). Same rule: one slot per PR. -->
-<script src="js/modules/aspect-abilities.js?v=0.7.0"></script>
+<!-- arsenal first: the others add to its bar. -->
+<script src="js/modules/arsenal.js?v=0.8.0"></script>
 
-<script src="js/modules/rival.js?v=0.7.0"></script>
+<script src="js/modules/aspect-abilities.js?v=0.8.0"></script>
 
-<script src="js/modules/chronicle.js?v=0.7.0"></script>
+<script src="js/modules/natures.js?v=0.8.0"></script>
 
-<script src="js/modules/legacy.js?v=0.7.0"></script>
+<script src="js/modules/groundwork.js?v=0.8.0"></script>
 
-<script src="js/modules/openings.js?v=0.7.0"></script>
+<script src="js/modules/ageing.js?v=0.8.0"></script>
+
+<script src="js/modules/pacing.js?v=0.8.0"></script>
+
+<script src="js/modules/locks.js?v=0.8.0"></script>
+
+<script src="js/modules/rival.js?v=0.8.0"></script>
+
+<script src="js/modules/chronicle.js?v=0.8.0"></script>
+
+<script src="js/modules/legacy.js?v=0.8.0"></script>
+
+<script src="js/modules/beginnings.js?v=0.8.0"></script>
+
+<script src="js/modules/anchor.js?v=0.8.0"></script>
+
+<script src="js/modules/daily.js?v=0.8.0"></script>
+
+<script src="js/packs/bynames.js?v=0.8.0"></script>
+
+<script src="js/packs/overreach.js?v=0.8.0"></script>
+
+<script src="js/packs/craft.js?v=0.8.0"></script>
+
+<script src="js/packs/sorcery.js?v=0.8.0"></script>
+
+<script src="js/packs/houses.js?v=0.8.0"></script>
+
+<script src="js/packs/standing.js?v=0.8.0"></script>
+
+<script src="js/modules/endings.js?v=0.8.0"></script>
+
+<script src="js/modules/end-card.js?v=0.8.0"></script>
+
+<script src="js/modules/sound.js?v=0.8.0"></script>
+
+<script src="js/modules/openings.js?v=0.8.0"></script>
 
 <!-- slot:module-spare-2 -->
 
-<script src="js/ui.js?v=0.7.0"></script>
+<script src="js/ui.js?v=0.8.0"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   addEventListener("load", function () { navigator.serviceWorker.register("sw.js"); });

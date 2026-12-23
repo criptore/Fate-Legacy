@@ -28,7 +28,7 @@ order.
    ```
 
 2. In `index.html`, replace **your own** `<!-- slot:<id> -->` line with
-   `<script src="js/packs/<id>.js?v=0.7.0"></script>`. Leave the blank lines
+   `<script src="js/packs/<id>.js?v=0.8.0"></script>`. Leave the blank lines
    around it. If there is no slot for you, take a `*-spare-*` one.
 3. Write `docs/content/<id>.md`: what it adds, and its numbers. Names
    of the world are tokens, see [lexicon.md](../lexicon.md).

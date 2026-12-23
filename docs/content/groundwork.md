@@ -1,0 +1,20 @@
+# The last roll of an Ordeal
+
+`js/modules/groundwork.js`. The last roll used to ignore everything before it.
+
+- **Ground.** Each success inside an Ordeal gains ground and each failure
+  loses it (`s.ground`, −2 to +3). It is added to the last roll.
+- **What you know.** Some endings are easier for someone who did a particular
+  thing earlier (`BOONS`).
+- **STEP and RANGE.** The last roll starts harder (`STEP`), but what it needs on
+  the die, before ground and knowledge, always stays inside a range by tier:
+  5 to 9 in a Second Ordeal, 8 to 10 in a Third. Growing moves you inside the
+  range, what you did in there takes you below it. Before that, a Third could
+  need a 12 on a d10 however well you had prepared.
+- **What it keeps.** Conquering on a failed last roll costs a stat for good
+  (`SCAR`), and the outcome says so.
+
+Every last scene keeps at least two choices open to everyone.
+
+The road to Paragon without a Third Ordeal (`ms_ancient`) is a personal trial
+now: with a fixed difficulty it had become the safe way.

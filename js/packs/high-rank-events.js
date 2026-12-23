@@ -74,7 +74,7 @@ Pack.add({
       check:{ stat:"vitality", dc:26, dcScale:4, fatal:5, fatalKind:"war",
         fatalText:"The other {{r4}} comes in person, and they've brought their whole {{realm}} with them.",
         fatalCause:"Killed by another {{r4}} on the shoulder of {{deadsun}}." },
-      success:{ text:"You hold it for forty years. It doesn't move by a metre. The people behind you grow up, get married, and forget that there's a war on.", effects:{ stats:{ renown:14, vitality:-6 }, flags:{ add:["war_saint"] } } },
+      success:{ text:"You hold it for forty years. It doesn't move by a metre. The people behind you grow up, get married, and forget that there's a war on.", effects:{ years:40, stats:{ renown:14, vitality:-6 }, flags:{ add:["war_saint"] } } },
       failure:{ text:"You hold it, only just. The ash is a different colour where you were standing.", effects:{ stats:{ vitality:-12, renown:6 } } } },
     { label:"Refuse both sides, and go and close {{rifts}} instead.", effects:{ stats:{ willpower:4, renown:-4 }, flags:{ add:["neutral"] } },
       text:"You close thirty-one of them while they fight over a dead thing's bones. Both sides send you angry letters." },

@@ -38,7 +38,7 @@
   }
 
   function create(s) {
-    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const pick = a => a[Math.floor(Rng.next() * a.length)];
     const others = ASPECTS.filter(a => a.id !== s.aspect);
     s.rival = { name: pick(NAMES), aspect: pick(others).name, background: Lexicon.text(pick(BACKGROUNDS)),
                 rank: 1, standing: -1, alive: true, fate: null };
@@ -55,7 +55,7 @@
   /* fx.rival: { standing:+n, kill:true, spare:true, die:"text" } */
   Hooks.on("effects", (s, fx, deltas) => {
     const r = s.rival;
-    if (r && fx.rank && r.alive && r.rank <= s.rank && Math.random() < 0.6) r.rank = Math.min(r.rank + 1, CAP);
+    if (r && fx.rank && r.alive && r.rank <= s.rank && Rng.next() < 0.6) r.rank = Math.min(r.rank + 1, CAP);
     if (!fx.rival || !r) return;
     if (fx.rival.standing) r.standing = Math.max(-3, Math.min(3, r.standing + fx.rival.standing));
     if (fx.rival.climb && r.alive) r.rank = Math.min(r.rank + 1, CAP);
