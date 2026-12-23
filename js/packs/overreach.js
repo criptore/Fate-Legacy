@@ -11,7 +11,7 @@
 (() => {
   const PENALTY = 2;
   Hooks.on("effects", (s, fx) => { if (fx.overreach) s.overreach = fx.nightmare; });
-  Hooks.on("checkMods", s => s.overreach && s.currentTrial?.tier === s.overreach ? { label: "Too deep, too soon", value: -PENALTY } : null);
+  Hooks.on("checkMods", s => s.overreach && s.currentTrial?.tier === s.overreach ? { label: "Too deep, too soon", say: "You came in here before you were ready", value: -PENALTY } : null);
   Hooks.on("cardNote", (s, c) => c.effects?.overreach ? `Every roll in there is at −${PENALTY}. Conquer it and you skip a rank`
     : s.overreach && s.currentTrial && c.check ? `Too deep, too soon: −${PENALTY}` : null);
   /* The Ordeal's own ending promotes by one, from where it expects you to

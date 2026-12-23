@@ -58,7 +58,28 @@
     const h = s?.house ?? s?.bornTo;
     return str && s ? str.replace(/\{house\}/g, h?.name ?? surname(s)).replace(/\{heir\}/g, h?.heir ?? "your heir") : str;
   });
-  Hooks.on("checkMods", (s, c) => standing(s) && c.check.stat === VIRTUE[s.house.virtue].stat ? { label: `House ${s.house.name}`, value: 1 } : null);
+  /* What the children of the house are told about whoever founded it: true
+     things, out of the record of that life. */
+  const LEFT_BY = {
+    age: "They died of old age, in their own bed",
+    laid_down: "One day they retired, moved to the coast, and never came back",
+    nightmare: Lexicon.text("They went into {{a trial}} and never came out. The family still lights a lamp by the door every night"),
+    gate: Lexicon.text("They were killed at {{a rift}}. There's a photograph of the street in the hall"),
+  };
+  Hooks.on("text", (str, s) => {
+    const f = s?.bornTo?.founder;
+    if (!str || !/\{founder/.test(str)) return str;
+    const first = (f?.name ?? "the founder").split(" ")[0], rank = RANKS[f?.rank ?? 1].common;
+    return str.replace(/\{founder\}/g, f?.name ?? "The founder").replace(/\{founderFirst\}/g, first)
+      .replace(/\{founderFacts\}/g, `${f?.byname ? `People called them ${f.byname}. ` : ""}They were ${/^[AEIOU]/.test(rank) ? "an" : "a"} ${rank}, and they lived to be ${f?.age ?? "very old"}. ${LEFT_BY[f?.kind] ?? "Nobody will tell you how they died until you're older"}.`)
+      .replace(/\{founderRule\}/g, RULE[s.bornTo.virtue]);
+  });
+  const RULE = {
+    blade: "Nobody eats until everyone is home.",
+    book: "If you don't know, say so. Then go and find out.",
+    table: "Always set one more chair than you need.",
+  };
+  Hooks.on("checkMods", (s, c) => standing(s) && c.check.stat === VIRTUE[s.house.virtue].stat ? { label: `House ${s.house.name}`, say: `House ${s.house.name} taught you this`, value: 1 } : null);
   Hooks.on("cardNote", (s, c) => {
     const h = c.effects?.house;
     if (h?.found) return `+1 on every ${Engine.statDef(VIRTUE[h.found].stat).name} roll while the house stands`;
@@ -82,7 +103,8 @@
     const h = e.house, v = VIRTUE[h.virtue];
     const o = { id: "heir", name: `House ${h.name}`,
       desc: `The house ${e.name ?? "somebody you were"} founded. ${v.says}${h.vault && MEMORIES[h.vault] ? ` ${MEMORIES[h.vault].name} is waiting for you in the vault.` : ""}`,
-      stats: v.stats, flags: ["heir"], deviation: 0, house: h };
+      stats: v.stats, flags: ["heir"], deviation: 0, house: h,
+      founder: { name: e.name ?? null, byname: e.byname ?? null, rank: e.rank, age: e.age, kind: e.kind } };
     if (i >= 0) ORIGINS[i] = o; else ORIGINS.push(o);
   }
   Hooks.on("death", register);   // legacy.js, loaded earlier, has written the entry
@@ -90,7 +112,8 @@
   Hooks.on("newRun", s => {
     const o = s.origin === "heir" && ORIGINS.find(x => x.id === "heir");
     if (!o) return;
-    s.bornTo = { ...o.house };
+    s.bornTo = { ...o.house, founder: o.founder };
+    s.pending = "he_first";
     if (o.house.vault && MEMORIES[o.house.vault]) Engine.applyEffects(s, { memory: o.house.vault });
   });
   globalThis.Houses = { register, entry: s => standing(s) ? { ...s.house } : null };
@@ -163,6 +186,19 @@ beat({
       text: "\"Things get stolen,\" you tell {heir}, \"but nobody steals a shelf.\" The children use it as a den. You decide that this was what it was for." },
   ],
 }),
+{
+  id: "he_first", scripted: true, ambient: true, once: true, days: 0, fixedTime: true,
+  title: "The House You Were Born In",
+  text: "On your sixth birthday your family stands you on a chair in front of the big painting in the hall, and tells you who it is.\n\nIt's {founder}, who founded House {house}. {founderFacts}\n\n{founderFirst}'s one rule for the family is carved into the frame: \"{founderRule}\"\n\nYou're allowed to ask one question. Every child in the family gets one, and your great-aunt Perpetua writes it down in a book.",
+  choices: [
+    { label: "\"Were they frightened?\"", effects: { stats: { willpower: 1 } },
+      text: "The hall goes quiet. \"All the time,\" says Perpetua, and she writes it down. Later you look through the book. Your mother asked the same thing when she was six, and she got the same answer." },
+    { label: "\"What are they looking at?\"", effects: { stats: { perception: 1 } },
+      text: "Everybody turns round to look. They've walked past that painting every day of their lives, and nobody knows. Perpetua says it's the first new question in eleven years, and you get the biggest piece of cake." },
+    { label: "\"Do I have to be like that?\"", effects: { stats: { cunning: 1 } },
+      text: "\"No,\" says Perpetua, and lifts you down off the chair. \"But people will expect it. Learn to nod and do what you like.\"" },
+  ],
+},
 {
   id: "he_portrait", chapter: "awakened", once: true, weight: 40, days: 10,
   requires: { flags: { all: ["heir"] }, house: false },

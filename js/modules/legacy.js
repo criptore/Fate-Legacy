@@ -132,7 +132,7 @@
   Hooks.on("effects", (s, fx) => { if (fx.legacyNotes && s.legacy?.trial) s.legacyNotes = s.legacy.trial.id; });
 
   Hooks.on("checkMods", s =>
-    s.legacyNotes && s.currentTrial?.id === s.legacyNotes ? { label: "Their notes", value: 3 } : null);
+    s.legacyNotes && s.currentTrial?.id === s.legacyNotes ? { label: "You read the notes they left", value: 3 } : null);
 
   /* Winning the Ordeal that killed the one before you. */
   Hooks.on("choose", s => {

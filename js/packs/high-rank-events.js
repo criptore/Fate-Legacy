@@ -153,7 +153,11 @@ Pack.add({
     });
     /* +1 per Bastion on a dangerous check. */
     Hooks.on("checkMods", (s, c) =>
-      s.rank >= 4 && s.domain > 0 && Engine.isCombat(c) ? { label:Lexicon.text("{{Realm}}"), value:s.domain } : null);
+      s.rank >= 4 && s.domain > 0 && Engine.isCombat(c) ? { label:Lexicon.text("You're standing in your own {{realm}}"), value:s.domain } : null);
+    /* What you have built is not offered again, and a choice marked `only` is
+       hidden, not greyed out, until its flag is there. */
+    Hooks.on("hideChoice", (s, c) => (!!c.effects?.flags?.add?.includes("built_refuge") && s.flags.includes("built_refuge"))
+      || (!!c.only && !s.flags.includes(c.only)));
     Hooks.on("sheet", S => S.domain ? Lexicon.text(`<div class="sheet-section">{{Realm}}</div><div class="sheet-line"><span>{{Forts}}</span><span>${S.domain} · +${S.domain} in a fight</span></div>`) : null);
     Hooks.on("endTiles", S => S.domain ? [[Lexicon.text("{{Realm}}"), Lexicon.text(`${S.domain} {{${S.domain > 1 ? "forts" : "fort"}}}`)]] : null);
   },

@@ -64,7 +64,7 @@
       meta(ev) {
         const g = ev.choices.filter(c => c.check && Engine.choiceAvailable(s, c)).map(c => gain(s, t, c));
         const lo = Math.min(...g), hi = Math.max(...g);
-        return `${Lexicon.text(t.label)} · ${lo === hi ? `+${lo}` : `+${lo} to +${hi}`} here · ${t.cost} ESS`;
+        return `${Lexicon.text(t.label)} · ${lo === hi ? `+${lo}` : `+${lo} to +${hi}`} here · ${t.cost} Essence`;
       },
       fits: () => true,
       rule(c) {
@@ -83,7 +83,7 @@
     const list = unlocked(S);
     if (!list.length) return null;
     return Lexicon.text(`<div class="sheet-section">{{Powers}}</div>`) + list.map(t =>
-      Lexicon.text(`<div class="sheet-line"><span>${t.name}</span><span>${t.label} · +${t.bonus} on your {{gift}}'s attributes, +${t.trial} in a personal trial, +1 on anything else · ${t.cost} ESS</span></div>`)).join("");
+      Lexicon.text(`<div class="sheet-line"><span>${t.name}</span><span>${t.label} · +${t.bonus} on your {{gift}}'s attributes, +${t.trial} in a personal trial, +1 on anything else · ${t.cost} Essence</span></div>`)).join("");
   });
 
   Hooks.on("endTiles", S => S.abilityUses ? [[Lexicon.text("{{Powers}} used"), S.abilityUses]] : null);
