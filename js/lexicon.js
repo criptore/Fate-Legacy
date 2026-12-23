@@ -133,7 +133,15 @@ const Lexicon = (() => {
     [/Dormant \(Sleeper\)|Sleeper|Dormant/g, "r0"], [/Ascended \(Master\)|Master|Ascended/g, "r2"],
     [/Transcendent \(Saint\)|Saint|Transcendent/g, "r3"], [/Supreme \(Sovereign\)|Sovereign|Supreme/g, "r4"],
     [/Sacred \(Spirit\)|Spirit|Sacred/g, "r5"], [/Divine/g, "r6"], [/Awakened/g, "r1"],
-  ].map(([re, k]) => [re, one[k] ?? many[k]]);
+  ].map(([re, k]) => {
+    /* the word, with the article before it and the plural after it */
+    const plural = !(k in one), key = plural ? k : k + "s";
+    return [new RegExp(`(\\b[Aa]n? )?(?:${re.source})(s\\b)?`, re.flags), (m, ...g) => {
+      const [art, s] = g;
+      const word = plural || s ? many[key] : one[k];
+      return art ? art[0] + (/^[aeiou]/i.test(word) ? "n " : " ") + word : word;
+    }];
+  });
   const modernize = str => typeof str === "string" ? BEFORE.reduce((t, [re, to]) => t.replace(re, to), str) : str;
 
   const trialNow = t => {
