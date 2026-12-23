@@ -31,6 +31,37 @@
   Pack.add({
     id: "firsts",
     events: [
+/* ================= THE PEOPLE YOU MET ON BLACK NOON ================= */
+{
+  id:"lt_percy", chapter:"awakened", weight:260, once:true, days:30, fixedTime:true,
+  requires:{ flags:{ all:["rb_percy"] } },
+  title:"Percy Attwater Can't Sleep",
+  text:"He's rung you from a phone box. He's got the number written on his hand.\n\n\"They've been ever so kind,\" says Percy Attwater. \"They've given me a room. It's got a tap.\" You can hear traffic. \"Only it's the church. It goes every quarter of an hour. I'm under the bed at the moment. Well, I was. I'm in a phone box.\"\n\nHis mother isn't in Canal Street. There's a shop there now that sells beds.",
+  choices:[
+    { label:"Go round there with a ladder and a blanket.", effects:{ stats:{ tether:3, renown:-1 } },
+      text:"It's two in the morning, and you're on the roof of a church with a man of fifty-eight, tying a blanket round a bell. He shows you the knot. It's a good knot.\n\nThe vicar comes out in his pyjamas. He looks up at you both for a while. \"I've wanted to do that for years,\" he says." },
+    { label:"Take him to a place where there are no bells at all.", effects:{ stats:{ perception:1, tether:2 } },
+      text:"There's a lighthouse. The keeper needs somebody for the nights. Percy walks round it twice, looking up.\n\n\"Does it make a noise?\" he says. It doesn't. It only goes round.\n\nHe writes to you every {{noon}}. He tells you how many ships went by, and what he has named them." },
+    { label:"\"It gets easier, Percy.\"", hint:"You've got a call in four hours. You're so tired.", effects:{ stats:{ willpower:1, tether:-3 } },
+      text:"\"Does it?\" he says. \"Oh, good.\" He thanks you for your time. He says it twice.\n\nWhen the next {{noon}} comes he's sitting on the steps of the town hall with a rucksack, asking the soldiers if they take volunteers. They don't. He's there again the year after." },
+  ],
+},
+{
+  id:"lt_dilys", chapter:"awakened", weight:260, once:true, days:30, fixedTime:true,
+  requires:{ flags:{ all:["hv_ines"] } },
+  title:"Fifty-Two Kilos",
+  text:"Somebody's sitting on your front step with a school bag. It's Dilys Rook. She's got very good at sitting still.\n\n\"I've got the exam on Friday,\" she says. \"For the licence. If I pass, I'll have to go out when they ring, like you. If I don't, I can go and do hairdressing. My mum wants me to do hairdressing.\" She shows you her hands. They aren't shaking. \"I'm really good,\" she says. \"That's what's wrong.\"\n\nThe label's still on her coat. She has never managed to get the knot undone.",
+  choices:[
+    { label:"Teach her everything you know before Friday.", effects:{ stats:{ renown:2, willpower:1, tether:-1 } },
+      text:"She passes. She's the best they've had in nine years. Her mother comes to the ceremony, and claps, and doesn't look at you.\n\nDilys Rook gets a phone, and a flat, and a number. Now there are two people you listen out for on the radio." },
+    { label:"Tell her to fail it.", effects:{ stats:{ tether:3, renown:-2 } },
+      text:"\"They'll know,\" she says. \"Yes,\" you say.\n\nShe gets four out of a hundred. She has to try quite hard. She cuts your hair for the rest of your life, for nothing, and she's terrible at it. Every time there's a siren in the street the scissors stop, and then they start again." },
+    { label:"Have a go at the knot.", hint:"Perception. It's been three months. Nobody else has got it undone.",
+      check:self("perception", 5),
+      success:{ text:"It takes you until it's dark. She does her homework on the step. Then the string just falls off, as if it had only wanted somebody to be patient.\n\nThere's something written on the back of the label. It says NOT YET. She reads it, and puts it in her bag, next to the ruler, and goes to pass her exam.", effects:{ stats:{ perception:2, tether:2 } } },
+      failure:{ text:"You break two fingernails and a fork. \"It's all right,\" says Dilys Rook. \"I sort of like it, now.\"\n\nShe passes. On her first call out she wears that coat. The other {{r1s}} read the label, and laugh, until she gets to work.", effects:{ stats:{ tether:1, renown:1 } } } },
+  ],
+},
 /* ================= THE FIRST TIME YOUR PRICE BITES ================= */
 price("sleepless", {
   title:"Ten Past Four",

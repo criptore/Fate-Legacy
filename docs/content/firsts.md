@@ -14,3 +14,8 @@
   `sh_bridge`).
 
 There are seven Paragons in the world, the player included, everywhere.
+
+`lt_percy` and `lt_dilys` bring back two people met on Black Noon: Percy
+Attwater (`rb_2`, the Ruined Belfry) and Dilys Rook (`hv_2`, the Harvest
+Vaults). Those two middle scenes used to be the same scene as `sg_2`, a
+stranger about to do something reckless.

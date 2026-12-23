@@ -151,7 +151,7 @@ call({
   choices:[
     { label:"Knock back.", hint:"Perception. You'll know from the answer. You think you'll know.",
       check: self("perception", 5),
-      success:{ text:"You knock five times, with a gap. Whoever it is knocks twice, to finish it off. Shave and a haircut. No monster ever did that.\n\nHe's the verger. His name's Hob Tansley. He'd gone in to look for the candles. He thinks that it's still that Sunday. You bring him up on your rope, and he can't get over the price of candles.", effects:{ stats:{ perception:3, renown:4, tether:2 } } },
+      success:{ text:"You knock five times, with a gap. Whoever it is knocks twice, to finish it off. Shave and a haircut. No monster ever did that.\n\nHe's the verger. His name's Alby Tansley. He'd gone in to look for the candles. He thinks that it's still that Sunday. You bring him up on your rope, and he can't get over the price of candles.", effects:{ stats:{ perception:3, renown:4, tether:2 } } },
       failure:{ text:"Three knocks, it answers. Always three. You can't tell. You listen until your air's nearly gone, and you can't tell.\n\nYou close the {{rift}} and go up. You tell them everything. They send a diver down on Monday, and he comes up very fast, and he gives up diving.", effects:{ stats:{ willpower:-2, perception:1 }, kill:{ rank:2, size:1 } } } },
     { label:"Open the door.", hint:"Vitality. If it's air, it'll come out all at once. If it isn't air, so will that.",
       check: hard("vitality", 4, 5, "It had learned to knock by listening to the bell.", "Killed at the bottom of Lake Asher, opening a door."),

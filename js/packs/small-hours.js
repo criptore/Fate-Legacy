@@ -381,7 +381,7 @@
       success:{ text:"Behind it, in the dry, on shelves, are four hundred things. They have all been dusted. A clay pipe. A plait of hair. A wooden leg. A letter that was never opened.\n\nYou carry them up to the square, and people come and stand and look. Nobody takes anything away. In the autumn, the river, which it had been holding back with its shoulder, comes up through the town.", effects:{ stats:{ renown:3, vitality:-4, tether:-1 }, kill:{ rank:3, size:3 } } },
       failure:{ text:"It holds you under with one finger, not very hard, until you stop. Then it sets you on the bank and turns you on your side.\n\n\"Next year,\" it says, \"you may be on the list.\" The boy has put his bear beside you, for company.", effects:{ stats:{ vitality:-7, willpower:1 } } } },
     { label:"Ask what it would miss.", effects:{ stats:{ cunning:2, tether:2 } },
-      text:"Nobody has ever asked. It thinks about it with its chin on the parapet, until the moon has gone right across.\n\n\"This, probably,\" it says. \"People coming down in the evening to tell me about something.\"\n\nThe town talks it over. There is a new list now. You take a chair, and something to eat, and you stay about an hour. Wim's bear sits on a ledge, facing the water, in a little oilskin coat." },
+      text:"It has to think about that one, with its chin on the parapet, until the moon has gone right across.\n\n\"This, probably,\" it says. \"People coming down in the evening to tell me about something.\"\n\nThe town talks it over. There is a new list now. You take a chair, and something to eat, and you stay about an hour. Wim's bear sits on a ledge, facing the water, in a little oilskin coat." },
   ]
 },
     ],
