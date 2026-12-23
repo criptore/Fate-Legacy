@@ -115,7 +115,7 @@
   id:"rv_meet", once:true, weight:6, days:5,
   requires:{ chapter:["awakened"] },
   title:"Someone Else Who Made It",
-  text:"Someone is waiting for you behind the police tape. It takes you a moment to remember the face. It was the winter you became {{a r1}}, on the last stretch before the {{crossing}}. They were a few steps ahead of you.\n\nTheir name is {rival}: {rivalBackground}. Their {{gift}} is {rivalAspect}. They've been asking people about you.\n\n\"I got there first,\" they say. \"At the end. I just wanted you to know.\"",
+  text:"Someone's waiting for you behind the police tape. You don't know the face. They know yours.\n\n\"The night you woke up,\" they say. \"There were two of us on that last stretch before the {{crossing}}. You were running. You never looked up.\" Their name's {rival}: {rivalBackground}. Their {{gift}} is {rivalAspect}.\n\n\"I got there first,\" says {rival}. \"I just wanted you to know that there was somebody to beat.\"",
   choices:[
     { label:"Shake their hand. They did get there first.", effects:{ stats:{ renown:1 }, rival:{ standing:2 } },
       text:"They look at your hand as if it might be a trick. Then they shake it. \"All right,\" {rival} says." },

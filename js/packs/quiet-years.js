@@ -48,9 +48,21 @@
     set("qy_kid_grown", s.cast?.busAge != null && y - s.cast.busAge >= 7);
   }
 
+  /* The first text that names {home} also says who she is, unless it already
+     does. A card can be drawn twice on screen, so that text is remembered. */
+  function introduce(str, c) {
+    if (!/\{home\}/.test(str)) return str;
+    const key = str.slice(0, 80);
+    if (c.homeTold && c.homeTold !== key) return str;
+    c.homeTold = key;
+    if (/\{homeRole\}/i.test(str)) return str;
+    return str.replace(/\{home\}(?!')([.,;:?!]?)/, (_, end) => `{home}, {homeRole}${end || ","}`);
+  }
+
   function fill(str, s) {
     if (!str || !s || str.indexOf("{") < 0) return str;
     const c = cast(s), cap = t => t[0].toUpperCase() + t.slice(1);
+    str = introduce(str, c);
     return str
       .replace(/\{home\}/g, c.home).replace(/\{homeRole\}/g, c.homeRole).replace(/\{HomeRole\}/g, cap(c.homeRole))
       .replace(/\{mateFirst\}/g, c.mate.split(" ")[0]).replace(/\{mate\}/g, c.mate)

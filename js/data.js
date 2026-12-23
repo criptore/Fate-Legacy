@@ -1464,10 +1464,6 @@ const EVENTS = [
   requires:{ chapter:["ascended", "transcendent", "supreme"], org:{ min:1 } },
   title:"People Want To Join",
   text:"There's a girl on your doorstep with a cage in her arms. Her name's Birdie Malone, she's {{a r1}} since Tuesday, and she has walked from the coast. In the cage there's a goose. The goose bites.\n\n\"You're the one who takes people,\" she says. Behind her there are eleven more, sitting along the wall with their bags on their knees. She has brought everyone she met on the way.",
-  variants:[
-    "Four {{r1s}} come to see you together. There were nine of them. They've still got the van, with nine names painted on the door, and they've parked it so that you can't read it.\n\n\"All of us, or none,\" says the oldest, a man called Isidor Kemp. He's holding his cap in front of him. \"We don't split up. We've done that.\"",
-    "There's a new face at breakfast. There's another one doing the dishes. Your quartermaster, Bruna Oke, finds something very interesting to look at in her tea.\n\n\"They only needed somewhere for the night,\" she says. You count. There are fourteen of them. One has already got his own mug.",
-  ],
   choices:[
     { label:"Take anyone who's ready to answer a call.", effects:{ stats:{ renown:2 }, org:{ grow:2 } },
       text:"You have to buy more plates. In the first week one of them sets fire to the shed, and another one, who hasn't said a word since she came, puts it out with her bare hands and goes back to bed.\n\nThey all use your name now." },
@@ -1514,10 +1510,6 @@ const EVENTS = [
   requires:{ chapter:["ascended", "transcendent", "supreme"], org:{ min:1 } },
   title:"Send Your People",
   text:"{{A rift}} has opened under the fish market, and it's on the street that your company promised to look after. You signed the paper. There's a photograph of you all signing it, over the bar.\n\nCosmo has got his boots on already. He's nineteen, he has cut himself shaving, and he's trying to look as if he does this every day. The others are looking at you.",
-  variants:[
-    "The school on Harbour Street is yours to protect, and it has been quiet for six years. This morning the whole of the cellar went dark, and it's coming up the stairs one step every hour. There are fourteen steps. It's on nine.\n\nYour people are standing in the playground with their swords, among the hopscotch, waiting for you to say something.",
-    "It's the night of your company's own party. There's an accordion. Then the lights dip, and dip again, and Cosmo comes in from the yard and says something in your ear.\n\nThe {{rift}} is two streets away. The others have stopped dancing. Half of them have had a drink, and all of them have reached for their coats.",
-  ],
   choices:[
     { label:"Send a team, and give the orders from outside.", hint:"Cunning",
       check:{ stat:"cunning", dc:13, dcScale:2, dcEra:2 },
