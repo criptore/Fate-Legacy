@@ -722,7 +722,7 @@
     h += l ? line(l.name, l.desc + lineageBefore(S)) : line("—", "None");
     if (S.org) {
       h += `<div class="sheet-section">Your company</div>`;
-      h += line(S.org.name, orgLine(S.org));
+      h += line(S.org.name[0].toUpperCase() + S.org.name.slice(1), orgLine(S.org));
     }
     h += Hooks.collect("sheet", S).join("");
     carry += `<div class="sheet-section">Record</div>${h}</section>`;
