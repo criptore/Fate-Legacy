@@ -979,12 +979,12 @@ const EVENTS = [
       failure:{ text:"The mayor notices. She's very kind about it, and very loud. By the time the cake comes round the whole table knows, and two of them are writing it down.", effects:{ stats:{ renown:-4 }, flags:{ add:["flaw_known"] } } } },
     { label:"Spend years building your life around it.", hint:"Willpower",
       check:{ stat:"willpower", dc:14, dcScale:2, dcEra:2 },
-      success:{ text:"You tell the mayor, because she asked, and you find that it can be said out loud. So you start to arrange things around it: where you sit, when you sleep, who has your key.\n\nIt's still as big as ever. But you know where it is now, like a table in a dark room.", effects:{ stats:{ willpower:4, essence:2 }, flags:{ add:["flaw_worked"] }, days:60 } },
+      success:{ text:"You tell the mayor, because she asked, and you find that it can be said out loud. So you start to arrange things around it: where you sit, when you sleep, who has your key.\n\nIt's still as big as ever. But you know where it is now, like a table in a dark room.", effects:{ stats:{ willpower:4, essence:2 }, flags:{ add:["flaw_worked"] }, years:10 } },
       failure:{ text:"You make lists. You make rules. By the summer you've got forty rules, and it has found its way round thirty-nine of them.", effects:{ stats:{ willpower:-1, vitality:-2 } } } },
-    /* One choice per Flaw, shown only to its holder (issue #3): the Flaw
+    /* One choice per Price, shown only to its holder (issue #3): the Price
        becomes something you can work with, not only a penalty. */
     { label:"Take the night watches that nobody wants.", requires:{ flaw:["sleepless"] },
-      effects:{ stats:{ renown:3, vitality:-2 }, flags:{ add:["flaw_used"] } }, text:"You never sleep properly anyway. After three years of night watches, half the district knows your name." },
+      effects:{ stats:{ renown:3, vitality:-2 }, flags:{ add:["flaw_used"] }, years:3 }, text:"You never sleep properly anyway. After three years of night watches, half the district knows your name." },
     { label:"Visit the person who still has a hold on you.", requires:{ flaw:["tether"] },
       effects:{ stats:{ willpower:3, tether:2, essence:-1 }, flags:{ add:["flaw_used"] } }, text:"You sit in their kitchen all afternoon. You will never be free of each other. You notice that you've stopped minding." },
     { label:"Go hunting until your {{core}} is full, for once.", requires:{ flaw:["hunger"] },
@@ -1018,7 +1018,7 @@ const EVENTS = [
     { label:"Stop trying to settle down. Take calls anywhere.", requires:{ flaw:["unhoused"] },
       effects:{ stats:{ renown:3, tether:-2 }, flags:{ add:["flaw_used"] } }, text:"You can't stay in one place, so you don't. Every district on the coast has met you once." },
     { label:"Train your reflexes until they make good choices.", requires:{ flaw:["first"] },
-      effects:{ stats:{ perception:2, vitality:1, willpower:1 }, flags:{ add:["flaw_used"] } }, text:"You'll always move before you think. After two years of drills, you usually move the right way." },
+      effects:{ stats:{ perception:2, vitality:1, willpower:1 }, flags:{ add:["flaw_used"] }, years:2 }, text:"You'll always move before you think. After two years of drills, you usually move the right way." },
     { label:"Push your {{gift}} as far as it goes, and see what it's hiding.", requires:{ flaw:["unspent"] }, hint:"Essence",
       check:{ stat:"essence", dc:13, dcScale:2, dcEra:2 },
       success:{ text:"It's still holding something back. But you've seen how much, and that's a comfort.", effects:{ stats:{ essence:3, willpower:1 }, flags:{ add:["flaw_used"] } } },
@@ -1186,6 +1186,12 @@ const EVENTS = [
         fatalCause:"Killed trying to burn the Iron Orchard." },
       success:{ text:"It takes eleven days. You carry wood, you feed the fire, and you don't sleep. On the eleventh day the first tree splits down the middle.", effects:{ stats:{ vitality:-6, willpower:4, renown:4 }, kill:{ rank:2, size:1 }, goto:"sn_resolve" } },
       failure:{ text:"Only half of it burns. That's enough to end the {{trial}}. But you've been in the smoke for eleven days. Your lungs are ruined, and one of your hands will never close properly again.", effects:{ stats:{ vitality:-8 }, goto:"sn_resolve" } } },
+    { label:"Walk in with empty hands, and pick the smallest knife on the first tree.", hint:"Perception. Somebody planted this tree, so somebody must have used it.",
+      check:{ stat:"perception", dc:4, dcSelf:true, fatal:3, fatalKind:"nightmare",
+        fatalText:"You pick the wrong one. It was awake, and so were the ones next to it.",
+        fatalCause:"Killed under the first tree of the Iron Orchard, reaching for a knife." },
+      success:{ text:"It's a kitchen knife, a small one, for cutting apples. It comes off in your hand with one turn.\n\nThe tree has been growing weapons for so long that it forgot people could need one for something else. It lets go of everything it's holding. For a whole minute it rains iron, and nothing touches you.", effects:{ stats:{ perception:4, renown:5 }, kill:{ rank:2, size:1 }, goto:"sn_resolve" } },
+      failure:{ text:"The one you take isn't ripe, and the whole row swings round to look at you. You run, with the knife in your hand and the blades coming down behind you. When you carry it out past the last tree, the {{trial}} ends. You're bleeding from everywhere.", effects:{ stats:{ vitality:-7, perception:1 }, goto:"sn_resolve" } } },
   ]
 },
 {
@@ -1334,8 +1340,8 @@ const EVENTS = [
       check:{ stat:"cunning", dc:16, fatal:5, fatalKind:"murdered",
         fatalText:"You thought you were hiding it well. They've been watching people hide things since before you were born.",
         fatalCause:"Killed on the orders of the three {{r4s}}. The papers blamed {{a rift}}." },
-      success:{ text:"For forty years you pretend to be weaker than you are, and it works. When you finally move, nobody important is watching.", effects:{ stats:{ cunning:5, renown:-6 }, flags:{ add:["went_quiet"] }, days:120 } },
-      failure:{ text:"They find out. For eleven years nothing happens. Then everything goes wrong in one month, and it takes you decades to rebuild.", effects:{ stats:{ renown:-10, vitality:-4 } } } },
+      success:{ text:"For forty years you pretend to be weaker than you are, and it works. When you finally move, nobody important is watching.", effects:{ stats:{ cunning:5, renown:-6 }, flags:{ add:["went_quiet"] }, years:40 } },
+      failure:{ text:"They find out. For eleven years nothing happens. Then everything goes wrong in one month, and it takes you decades to rebuild.", effects:{ stats:{ renown:-10, vitality:-4 }, years:11 } } },
     { label:"Say no in public, so everyone hears it.",
       effects:{ stats:{ renown:6, willpower:3 }, flags:{ add:["defiant","watched"] } },
       text:"You read his offer out loud in the square, with his name at the end. People will remember that. So will he." },
@@ -1405,6 +1411,18 @@ const EVENTS = [
         fatalCause:"Took a seat in the Assembly of Mouths. Still arguing." },
       success:{ text:"\"It isn't for anything,\" you say. \"It's just a place. People live there.\"\n\nYou wait for somebody to disagree. Nobody does. One after another, eleven thousand mouths close, and they stay closed.\n\nOutside the windows, the land stops changing.", effects:{ stats:{ willpower:6, renown:12 }, memory:"assembly_tooth", echo:"mouth", flags:{ add:["answered"] }, goto:"tn_resolve" } },
       failure:{ effects:{ death:{ kind:"nightmare", text:"They took your answer seriously for fifteen minutes. Then somebody disagreed. You have a seat in the Assembly of Mouths now, and you're still arguing." } } } },
+    { label:"Sit in the chairman's empty seat and refuse to hold a vote.", hint:"Cunning. A meeting needs somebody to run it.",
+      check:{ stat:"cunning", dc:7, dcSelf:true, fatal:2, fatalKind:"nightmare",
+        fatalText:"There was a reason nobody sat there. It's under the cushion, and it has teeth.",
+        fatalCause:"Eaten by the chairman's seat, in the Assembly of Mouths." },
+      success:{ text:"Nobody has sat there for centuries. You ring the little bell, thank the last speaker, and say the meeting is over until a date you've just made up.\n\nEleven thousand mouths look for the rule that says you can't. There isn't one. They leave row by row, still arguing, and the last one holds the door for you.", effects:{ stats:{ cunning:6, renown:10 }, memory:"assembly_tooth", flags:{ add:["answered"] }, goto:"tn_resolve" } },
+      failure:{ effects:{ death:{ kind:"nightmare", text:"Thrown out by the Assembly of Mouths. It was the first thing they had ever all agreed on." } } } },
+    { label:"Read out the names of everybody who tried to answer before you.", requires:{ flags:{ all:["knows_the_motion"] } }, hint:"Perception. They were people once, and you know where each of them sits.",
+      check:{ stat:"perception", dc:7, dcSelf:true, fatal:2, fatalKind:"nightmare",
+        fatalText:"You get one name wrong, and its owner hears you.",
+        fatalCause:"Shouted down in the Assembly of Mouths, four hundred names into the list." },
+      success:{ text:"You go from bench to bench. When a mouth hears its own name it stops talking, and tries to remember what it came here for. By the third day the hall is full of people blinking at each other. Nobody can tell you what the argument was about.", effects:{ stats:{ perception:6, willpower:3, renown:12 }, echo:"mouth", flags:{ add:["answered"] }, goto:"tn_resolve" } },
+      failure:{ effects:{ death:{ kind:"nightmare", text:"Ran out of names in the Assembly of Mouths, with half the benches still talking." } } } },
   ]
 },
 {
@@ -1594,6 +1612,12 @@ const EVENTS = [
         fatalCause:"Lost in the Dark Between. No body was ever found." },
       success:{ text:"You walk. You don't count. One day the light is right in front of you, and it's an old man sitting on nothing, and he looks up. You hold out your hand, and he takes it.\n\nIt has never happened here before. Behind him, all the other lights begin to move.\n\nYou come back as {{a r4}}, with a power nobody has a word for. There have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ essence:14, renown:20, willpower:8 }, flags:{ add:["fourth"] }, conquered:true } },
       failure:{ text:"You walk until you can't, and the light is as far away as when you started. You're still alive. There's no way back, there never was, so you get up again.", effects:{ stats:{ willpower:3, tether:-4 }, goto:"qn1_2" } } },
+    { label:"Stay where you are and make a noise.", hint:"Essence. Nobody here has ever called to anybody.",
+      check:{ stat:"essence", dc:9, dcSelf:true, fatal:2, fatalKind:"nightmare",
+        fatalText:"You burn everything you have to make one sound. Somebody will hear it, a few centuries from now.",
+        fatalCause:"Burned out in the Dark Between, calling for somebody." },
+      success:{ text:"You hit your own {{core}} like a bell, and you wait. You wait for a very long time. Then, from very far away, something small does the same thing back.\n\nNow you know which way to walk, and so do they. You meet halfway.\n\nYou come back as {{a r4}}, with a power nobody has a word for. There have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ essence:8, renown:20, perception:8 }, flags:{ add:["fourth"] }, conquered:true } },
+      failure:{ text:"You call until you have almost nothing left to call with. Nobody answers. When you turn round, the way you came in is gone. You'll have to walk.", effects:{ stats:{ essence:-4, tether:-4 }, goto:"qn1_2" } } },
   ]
 },
 /* Until v0.4.0 a failed crossing sent the player home alive and at the same
@@ -1981,6 +2005,12 @@ const EVENTS = [
         fatalCause:"Killed ten steps from the judge's chair in the Court of Debts." },
       success:{ text:"It takes most of a day and it gets you every scar you'll ever need. You pull the page out from under him, and the courthouse folds up like a box.", effects:{ stats:{ vitality:-6, renown:6 }, kill:{ rank:2, size:1 }, goto:"sn_resolve" } },
       failure:{ text:"You reach the chair on your knees. Somebody else tears the page. It counts.", effects:{ stats:{ vitality:-8 }, goto:"sn_resolve" } } },
+    { label:"Ask the judge if anybody owes him something.", hint:"Perception. In six hundred years, nobody has asked him that.",
+      check:{ stat:"perception", dc:4, dcSelf:true, fatal:3, fatalKind:"nightmare",
+        fatalText:"He starts to answer. The bailiffs have never heard him say anything that wasn't a number, and it scares them.",
+        fatalCause:"Killed by the bailiffs of the Court of Debts, for asking the judge a question." },
+      success:{ text:"He puts down his pen. It takes him until evening to remember. In the first year he lent a chair to his cousin, and it never came back.\n\nYou pay him for the chair, out of your own pocket, and he signs for it with a shaking hand. That was the first page. Nothing else in the building was ever a real debt.", effects:{ stats:{ perception:4, renown:6, essence:-1 }, flags:{ add:["struck_ledger"] }, goto:"sn_resolve" } },
+      failure:{ text:"He tries to remember, and he can't, and he starts to cry. Without him the court stops working, and it comes down with you inside.", effects:{ stats:{ vitality:-7, perception:1 }, goto:"sn_resolve" } } },
   ]
 },
 
@@ -2265,7 +2295,7 @@ const EVENTS = [
       text:"You do it in the desert, with four witnesses. One of them quits the next day." },
     { label:"Pretend you're nothing special.", hint:"Cunning",
       check:{ stat:"cunning", dc:15, dcScale:2, dcEra:2 },
-      success:{ text:"For forty years you make sure to be a little disappointing in public. They all lose interest.", effects:{ stats:{ cunning:4, willpower:2 }, flags:{ add:["went_quiet"] } } },
+      success:{ text:"For forty years you make sure to be a little disappointing in public. They all lose interest.", effects:{ stats:{ cunning:4, willpower:2 }, flags:{ add:["went_quiet"] }, years:40 } },
       failure:{ text:"They notice what you keep refusing to do, and they work it out from there.", effects:{ stats:{ renown:5, cunning:-1 } } } },
   ]
 },
@@ -2354,7 +2384,7 @@ const EVENTS = [
       check:{ stat:"perception", dc:20, dcScale:4, fatal:5, fatalKind:"gate",
         fatalText:"You wait until the last bus has crossed the line. That was a promise. Then it catches up with you.",
         fatalCause:"Killed behind the last bus out of a dying province." },
-      success:{ text:"You move forty million people in eleven years. Behind them the land is dead, and it'll still be dead in a thousand years. But they aren't.", effects:{ stats:{ renown:8, willpower:5, vitality:-4 }, flags:{ add:["carried_them"] } } },
+      success:{ text:"You move forty million people in eleven years. Behind them the land is dead, and it'll still be dead in a thousand years. But they aren't.", effects:{ years:11, stats:{ renown:8, willpower:5, vitality:-4 }, flags:{ add:["carried_them"] } } },
       failure:{ text:"You save most of them. Somebody gives you the exact number. You didn't ask for it.", effects:{ stats:{ vitality:-9, renown:-4 } } } },
   ]
 },

@@ -9,6 +9,8 @@ python3 -m http.server 8080     # then open http://localhost:8080
 node tools/validate.js          # after any content change
 node tools/sim.js random citadel 8000    # policy origin n
 node tools/sim.js climber citadel 8000   # or: skilled
+node tools/sim.js climber+tools citadel 4000   # also uses Powers, Relics, Thralls
+node tools/odds.js               # do the odds on the cards match the dice?
 node tools/audit.js             # optional, see below
 ```
 
@@ -32,6 +34,7 @@ tools/load.js       loads every script index.html loads (packs and modules too)
 tools/validate.js   event-graph checker; run after every content change
 tools/audit.js      optional semantic audit (needs an API key, see below)
 tools/sim.js        balance harness (see balance.md)
+tools/odds.js       compares the odds shown with thousands of real rolls
 ```
 
 `data.js` is the only file a writer needs to touch. Before writing anything
@@ -118,6 +121,7 @@ registered with `Pack.add` or `Hooks.on`, and loaded through its own slot in
              // becomes visible only to certain runs
              aspect:["shadow"], flaw:["hunger"], lineage:["valor","song"],
              aspectRank:["Sacred","Divine"], soulClass:{ min:1 },
+             fragments:{ min:8 }, house:true, signs:true,
              org:{ min:1 },                 // size of your organization
              chapter:["ascended","transcendent"] },  // for an event with no `chapter`
   title:"...", text:"...",
@@ -137,6 +141,7 @@ registered with `Pack.add` or `Hooks.on`, and loaded through its own slot in
     failure:{ text:"...", effects:{...} },
     effects:{ stats:{essence:2}, flags:{add:["x"]}, rank:1, appraisal:2,
               kill:{rank:2, size:2}, memory:"id", echo:"id", awardFlaw:true,
+              later:{ id:"other_event", in:3 },   // comes back in 3 scenes
               org:{ found:"company", kind:"order", grow:1, sworn:true },
               nightmare:"second",   // stages a random scenario from that tier
               conquered:true,       // ONLY on the resolution node's success
@@ -147,6 +152,22 @@ registered with `Pack.add` or `Hooks.on`, and loaded through its own slot in
   }]
 }
 ```
+
+**Easing.** A check you are far too good for stops at about 60% (`dcOf`): beyond
+that, one point in eight still counts, up to 80%. Tools, Gifts and mods are
+added after it. Whether a miss kills is measured against the plain bar, so
+being strong costs you wounds, not your life. A 1 always fails. At most 2.5
+Vitality heals per scene. A success never takes your last point of Vitality.
+Cards say when they can kill you, when a failure's wounds would, and when a
+roll is hopeless.
+
+**The throw comes first.** `Engine.throwFor` throws and stores the die in
+`s.thrown`; `Engine.choose` then applies it. Choices whose text says how long
+they took carry `years:n`, so the age on screen agrees.
+
+**Two kinds of scripted event.** With `scripted:true` alone, an event is part of
+a chain and every choice must lead on. Add `ambient:true` for a scene that is
+queued (`later`) and then lets life go on.
 
 **Dangerous checks.** A check with `fatal` whose `fatalKind` is `gate`,
 `nightmare`, `dream_realm`, `war`, `chain` or `murdered`, and which is not `dcSelf`, is a
@@ -174,6 +195,17 @@ the character lives through, give it a matching `years:` (issue #46). Time
 inside an Ordeal and figures of speech ("you will be doing the arithmetic
 on that for a century") are exempt.
 
+**Well offers wait in decisions, not days.** Any ambient event with a choice
+that enters an Ordeal is an offer, and the engine keeps six decisions
+between two showings of the same one (`OFFER_GAP`, or `gap:n` on the event).
+At high ranks a cooldown in days ran out after two events, and players were
+asked the same question four times in a row.
+
+**Roll rules.** A feature that changes how a check is rolled (two dice, a
+reroll, something fighting in your place) returns rules from the `rollRules`
+hook; the list is above `rulesFor` in `engine.js`. `Engine.forecast` reads the
+same rules, so the odds on the cards always match the roll.
+
 **`once` on an offer is a trap.** If an event offers a "not yet" choice, it
 must not be `once:true`, or "not yet" means never and the life is stranded at
 its rank. Use a `cooldown` and a flag for the permanent refusal instead (see
@@ -188,14 +220,14 @@ in-game. Most were added after the thing they check actually happened:
    the ambient pool and quietly makes a whole act unreachable.
 2. **Every chapter needs at least one repeatable event**, or its pool
    starves, unless every event in it always leads onward, which is what the
-   two-event Aspirant act does.
+   two-event Marked act does.
 3. **`goto` must live inside `effects`.** `success:{ goto:… }` beside
    `effects` parses fine and is silently ignored, because the engine only
    ever reads `branch.effects`. This caught three dead ends.
-4. **A Flaw's `affinity` flags must be grantable before the Flaw is
-   awarded.** `awardFlaw` fires once, on the First Nightmare's resolution, so
+4. **A Price's `affinity` flags must be grantable before the Price is
+   awarded.** `awardFlaw` fires once, on the First Ordeal's resolution, so
    a flag first granted in Act III can never steer the draw. This caught
-   three flags that were granted nowhere at all, which made three Flaws
+   three flags that were granted nowhere at all, which made three Prices
    unreachable by behaviour.
 5. **No `fatal:1` on an integer stat that also has a `failure` branch.** A
    miss means margin ≤ -1, and so does the fatal threshold, so every miss
@@ -204,12 +236,12 @@ in-game. Most were added after the thing they check actually happened:
 6. **No `dcSelf` + `fatal` on a recurring event.** `dcSelf` measures you
    against your own stat, so the death chance is fixed however strong you
    get; on a repeating event that is certain death over a long lifespan.
-   This caught two events that were killing every Saint in the game before
+   This caught two events that were killing every Paragon in the game before
    the Fourth Door could come up.
 7. **Every choice cannot be gated behind `requires`**: a node where they all
    are leaves the player nothing to click.
 8. **Catalogue integrity**: `memory`, `echo`, `lineage`, `aspect`, `flaw` and
-   `aspectRank` ids must exist, Memories and Echoes must carry a `rank` on
+   `aspectRank` ids must exist, Relics and Thralls must carry a `rank` on
    the Soul Rank ladder, and anything in a catalogue that no choice ever
    awards is reported as dead content.
 

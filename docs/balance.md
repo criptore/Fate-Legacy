@@ -10,8 +10,9 @@ whole lifespan without ever playing a boring year.
 **2. Almost nobody dies of old age.** Lifespan exists, and rising ranks buy
 centuries of it, but it is not what kills you. You die in an Ordeal, at a
 Breach, in the Underday, or at the hands of another Warden. Under random
-play, about **2%** of lives end of the years (see below; an earlier version
-had ~86%).
+play, about one life in six ends of the years (see below; an early version had
+~86%): a player who refuses every Well now runs out of time instead of meeting
+the same Breach until it kills them.
 
 ## Simulation
 
@@ -23,6 +24,52 @@ policies, because they answer three different questions:
   personal trials, and therefore declines most of them.
 - `climber`: plays to *rank up*, and takes the trials anyway. This is the
   rank ceiling; `skilled` is not, because optimal survival means not climbing.
+
+```
+random, 6000 lives
+   furthest: Kindled 30.4%  Warden 52.9%  Champion 12.9%  Paragon 3.1%  Archon 0.6%  Luminary 0.0%
+   cause:    ordeal 48.9%  breach 20.7%  age 16.2%  wounds 5.3%
+
+random, ash wards, 4000 lives
+   furthest: Kindled 27.9%  Warden 58.4%  Champion 10.5%  Paragon 2.5%  Archon 0.5%
+   cause:    ordeal 37.6%  breach 24.7%  wounds 15.9%  age 12.5%
+
+skilled, 4000 lives
+   furthest: Kindled 4.0%  Warden 32.3%  Champion 41.2%  Paragon 13.6%  Archon 6.9%  Luminary 1.2%  Daystar 0.6%
+   cause:    ordeal 69.7%  wounds 10.0%  breach 7.8%  age 4.2%
+
+climber, 4000 lives
+   furthest: Kindled 4.0%  Warden 33.4%  Champion 41.9%  Paragon 12.6%  Archon 6.2%  Luminary 1.3%  Daystar 0.4%
+   cause:    ordeal 70.1%  wounds 10.2%  breach 7.1%  age 4.5%
+
+climber, using tools, 1500 lives
+   furthest: Kindled 3.2%  Warden 14.9%  Champion 35.0%  Paragon 14.4%  Archon 14.2%  Luminary 7.7%  Daystar 10.4%
+   cause:    ordeal 68.4%  wounds 9.8%  age 5.3%
+```
+
+(v0.8.0, Bastion origin unless said.) `climber+tools` also arms Powers,
+Relics, Thralls and signs whenever that improves its odds, which it knows
+exactly: it is the ceiling for a player who never makes a mistake. Lives still
+going after 4,000 decisions are not listed under a cause.
+
+What moved since v0.6, and why:
+
+- **Fewer Breaches, more Ordeals.** A rank now holds six to nine new scenes
+  before the next Well instead of the same Breach again and again, so Ordeals
+  are what kills climbers.
+- **Fewer certain rolls.** Nine rolls in ten used to pass on a 2 or better. The
+  best choice in ordinary life now sits between 60% and 90%, and wounds take
+  several scenes to heal.
+- **No more hopeless endings.** The last roll of a Third Ordeal was 12% at
+  best on average, whatever you had done. It is 35 to 40% now, and most of the
+  difference comes from the rolls and discoveries before it (`RANGE` in
+  `js/modules/groundwork.js`).
+- **Paragon is still rare**, and playing well with what you carry is what gets
+  you there.
+
+`node tools/odds.js` checks that the odds shown match the dice.
+
+## Before v0.8.0
 
 ```
 random  play, 8000 runs   furthest rank: Kindled 28.5%  Warden 49.0%
@@ -69,7 +116,7 @@ Chance of being born with each, 200 000 draws per origin:
 
 ```
             War    Beast  Storm  Sun    Heart  Shadow   any of them at birth
-outskirts   0.20%  0.19%  0.20%  0.15%  0.08%  0.11%    0.9%
+ash wards   0.20%  0.19%  0.20%  0.15%  0.08%  0.11%    0.9%
 citadel     1.02%  0.95%  0.99%  0.20%  0.16%  0.11%    3.4%
 clan       19.8%  20.0%  17.7%   0.59%  0.31%  0.13%   58.5%
 ```
@@ -80,7 +127,7 @@ lowest-weight event in the game. 100 000 random-play lives per origin:
 
 ```
             event appears   Hand gained   (random play)
-outskirts   0.016%          0.007%
+ash wards   0.016%          0.007%
 citadel     0.044%          0.024%
 clan        0.103%          0.062%
 ```

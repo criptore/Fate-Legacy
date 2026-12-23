@@ -68,7 +68,7 @@
   Hooks.on("newRun", s => {
     s.chronicle = [];
     const o = ORIGINS.find(x => x.id === s.origin);
-    write(s, `Born${o ? `: ${o.name}` : ""}.${s.lineage && s.lineage !== "none" ? ` ${lineageName(s.lineage)}.` : ""}`);
+    write(s, `${s.name ? `${s.name}, born` : "Born"}${o ? `: ${o.name}` : ""}.${s.lineage && s.lineage !== "none" ? ` ${lineageName(s.lineage)}.` : ""}`);
     s._chron = snap(s);
   });
 
@@ -93,6 +93,7 @@
     murdered: "the Betrayed", woven: "Who Became Light", beyond: "Who Stepped Over The Edge" };
 
   function epithet(s) {
+    if (s.byname && !s.byname.secret) return s.byname.name;
     if (BY_KIND[s.causeKind] && s.rank >= 1) return BY_KIND[s.causeKind];
     if ((s.echoesLost ?? 0) >= 2) return "the Many-Times Spared";
     if ((s.trials ?? []).length >= 4) return Lexicon.text("Breaker of {{Trials}}");
@@ -104,7 +105,7 @@
 
   function asText(s) {
     const r = RANKS[s.rank];
-    const head = [`FATE LEGACY — A CHRONICLE`, `${r.name}. Remembered as: ${epithet(s)}`, ""];
+    const head = [`FATE LEGACY — A CHRONICLE`, `${s.name ? `${s.name}. ` : ""}${r.name}. Remembered as: ${epithet(s)}`, ""];
     const lines = (s.chronicle ?? []).map(e => `Age ${String(e.y).padStart(5)}  ${e.t}`);
     return head.concat(lines).join("\n") + "\n";
   }

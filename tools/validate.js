@@ -67,14 +67,14 @@ for (const e of EVENTS) {
     }
     // A scripted node is part of a chain. If a choice inside one has no way
     // onward, the chain breaks and the player falls back to the ambient pool.
-    if (e.scripted) {
+    if (e.scripted && !e.ambient) {      // ambient: put in front of you by a module, then life goes on
       const leads = ex.some(x => ["goto", "chapter", "rank", "nightmare", "solstice"].includes(x.kind));
       const kills = ex.every(x => x.kind === "death" || x.kind === "fatal") && ex.length > 0;
       if (!leads && !kills) P("ERROR", e.id, `choice ${i} ("${String(c.label).slice(0, 40)}") is a dead end inside a scripted chain`);
       // A check with success/failure branches must lead onward on BOTH sides.
       if (c.check && !c.effects?.goto && !c.effects?.chapter && !c.effects?.rank && !c.effects?.nightmare) {
         const sOK = c.success?.effects && (c.success.effects.goto || c.success.effects.chapter || c.success.effects.rank);
-        // A failure that kills is a way out too: a Nightmare ends in conquest or death.
+        // A failure that kills is a way out too: an Ordeal ends in conquest or death.
         const fOK = c.failure?.effects && (c.failure.effects.goto || c.failure.effects.chapter || c.failure.effects.rank || c.failure.effects.death);
         if (!sOK || !fOK) P("ERROR", e.id, `choice ${i} has a check whose ${!sOK ? "success" : "failure"} branch leads nowhere`);
       }
@@ -86,17 +86,17 @@ for (const e of EVENTS) {
   });
 }
 
-// A Flaw's `affinity` flags are what tie it to the player's behaviour. A flag
-// that no choice ever grants is dead weight: that Flaw can only ever be drawn
-// on its base weight, which breaks "Flaws are never random".
+// A Price's `affinity` flags are what tie it to the player's behaviour. A flag
+// that no choice ever grants is dead weight: that Price can only ever be drawn
+// on its base weight, which breaks "Prices are never random".
 const granted = new Set();
 for (const e of EVENTS) for (const c of e.choices || [])
   for (const fx of [c.effects, c.success?.effects, c.failure?.effects]) for (const f of fx?.flags?.add || []) granted.add(f);
 
 // Sharper version of the same rule. `awardFlaw` fires once, on the First
-// Nightmare's resolution node, so a flag the player cannot possibly hold by
-// then is inert for the Flaw draw no matter how many later events grant it.
-// This walks forward from the Aspirant act through the First Nightmares and
+// Ordeal's resolution node, so a flag the player cannot possibly hold by
+// then is inert for the Price draw no matter how many later events grant it.
+// This walks forward from the Marked act through the First Ordeals and
 // collects only what is reachable before that point.
 function flagsGrantedBeforeFlaw() {
   const queue = EVENTS.filter(e => e.chapter === "aspirant").map(e => e.id);
@@ -110,8 +110,8 @@ function flagsGrantedBeforeFlaw() {
         if (!fx) continue;
         for (const f of fx.flags?.add || []) out.add(f);
         if (fx.goto) queue.push(fx.goto);
-        // the only chapter hop that still precedes the Flaw is into a First
-        // Nightmare; `chapter` transitions all land after it, so stop there.
+        // the only chapter hop that still precedes the Price is into a First
+        // Ordeal; `chapter` transitions all land after it, so stop there.
         if (fx.nightmare === "first") for (const n of NIGHTMARES.first) queue.push(n.entry);
       }
   }
@@ -121,7 +121,7 @@ const earlyFlags = flagsGrantedBeforeFlaw();
 for (const f of ctx.FLAWS) for (const tag of f.affinity || []) {
   if (!granted.has(tag)) P("ERROR", f.id, `affinity flag "${tag}" is never granted by any choice`);
   else if (!earlyFlags.has(tag))
-    P("ERROR", f.id, `affinity flag "${tag}" is only reachable after the Flaw is awarded, so it can never steer the draw`);
+    P("ERROR", f.id, `affinity flag "${tag}" is only reachable after the Price is awarded, so it can never steer the draw`);
 }
 
 // Catalogue integrity for the things effects can name.
@@ -156,7 +156,7 @@ for (const e of EVENTS)
 // point for a once-in-a-life personal trial, but on a RECURRING event it
 // compounds to certain death over a long lifespan, and silently caps how far
 // any run can get. This caught st_war and sv_chain, which between them were
-// killing every Saint before the Fourth Nightmare could come up.
+// killing every Paragon before the Fourth Ordeal could come up.
 for (const e of EVENTS) {
   if (e.once || e.scripted) continue;
   for (const [i, c] of (e.choices || []).entries())
@@ -201,9 +201,9 @@ for (const e of EVENTS) for (const [i, c] of (e.choices || []).entries()) {
   if (!c.check && !c.text && !quiet) P("WARN", e.id, `choice ${i} ("${c.label.slice(0, 40)}") has no result text`);
 }
 
-// A Memory or Echo that no choice ever awards is dead content: it exists in
+// A Relic or Thrall that no choice ever awards is dead content: it exists in
 // the catalogue, shows up in no run, and quietly rots out of sync with the
-// rest of the file. This caught six unreachable Echoes the first time it ran.
+// rest of the file. This caught six unreachable Thralls the first time it ran.
 const awarded = { memory:new Set(), echo:new Set() };
 for (const e of EVENTS) for (const c of e.choices || [])
   for (const fx of [c.effects, c.success?.effects, c.failure?.effects]) {
@@ -252,7 +252,7 @@ for (const ch of chapters) {
   if (repeatable.length) continue;
   // ...unless every event in the chapter always leads somewhere else, in
   // which case the pool is never drawn from twice and cannot starve. The
-  // Aspirant act is exactly this: a two-event chain into the First Nightmare.
+  // Marked act is exactly this: a two-event chain into the First Ordeal.
   const transient = EVENTS.filter(e => e.chapter === ch)
     .every(e => (e.choices || []).every(c => exits(c).length));
   if (!transient) P("WARN", ch, "chapter has no repeatable event — its pool will starve");
