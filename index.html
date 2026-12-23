@@ -226,19 +226,16 @@
     </div>
   </div>
 
-  <!-- GUIDE: shown once on first launch, reopenable from Home / the toolbar.
-       Pages are built in ui.js from STATS/RANKS, so they never drift from
-       the actual numbers. -->
+  <!-- GUIDE: one page on first launch. Reopened from Home or the toolbar, it
+       also has the details, built in ui.js from STATS/RANKS so that they
+       never drift from the actual numbers. -->
   <div class="sheet-backdrop" id="guide" hidden>
     <div class="sheet guide framed" role="dialog" aria-modal="true" aria-labelledby="guide-title">
-      <h3 id="guide-step" class="kicker"></h3>
+      <h3 class="kicker">How to play</h3>
       <h2 class="guide-title" id="guide-title"></h2>
       <div class="guide-body" id="guide-body"></div>
-      <div class="guide-dots" id="guide-dots"></div>
       <div class="guide-nav">
-        <button class="btn btn-ghost" id="guide-skip" type="button">Skip</button>
-        <button class="btn btn-ghost" id="guide-back" type="button">Back</button>
-        <button class="btn btn-primary" id="guide-next" type="button">Next</button>
+        <button class="btn btn-primary" id="guide-close" type="button"></button>
       </div>
     </div>
   </div>
@@ -327,7 +324,9 @@
 
 <script src="js/modules/openings.js?v=0.8.0"></script>
 
-<!-- slot:module-spare-2 -->
+<script src="js/modules/glossary.js?v=0.8.0"></script>
+
+<!-- slot:module-spare-3 -->
 
 <script src="js/ui.js?v=0.8.0"></script>
 <script>

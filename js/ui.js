@@ -24,8 +24,7 @@
     feedback:$("feedback"), fbTitle:$("fb-title"), fbLabel:$("fb-label"), fbText:$("fb-text"),
     fbSend:$("fb-send"), fbCancel:$("fb-cancel"),
     themeToggle:$("theme-toggle"),
-    guide:$("guide"), guideStep:$("guide-step"), guideTitle:$("guide-title"), guideBody:$("guide-body"),
-    guideDots:$("guide-dots"), guideSkip:$("guide-skip"), guideBack:$("guide-back"), guideNext:$("guide-next"),
+    guide:$("guide"), guideTitle:$("guide-title"), guideBody:$("guide-body"), guideClose:$("guide-close"),
   };
 
   /* Names of the world, filled into {{tokens}} (js/lexicon.js). */
@@ -317,7 +316,7 @@
     el.chooseHead.hidden = false;
     el.chooseSub.hidden = !showStatHints;
     el.title.textContent = Hooks.reduce("text", ev.title ?? "", S);
-    el.text.textContent = Engine.eventText(S, ev) ?? "";
+    el.text.innerHTML = Glossary.mark(escape(Engine.eventText(S, ev) ?? ""));
     el.choices.innerHTML = "";
     for (const node of Hooks.collect("choiceBar", S, ev)) el.choices.appendChild(node);
 
@@ -413,7 +412,7 @@
       if (out.soaked) parts.push(`<div class="note">Your armour saved you ${out.soaked} Vitality.</div>`);
     }
     for (const n of out.notes ?? []) parts.push(`<div class="note">${escape(n)}</div>`);
-    if (out.text) parts.push(`<p class="outcome-text">${escape(out.text).replace(/\n/g, "<br>")}</p>`);
+    if (out.text) parts.push(`<p class="outcome-text">${Glossary.mark(escape(out.text)).replace(/\n/g, "<br>")}</p>`);
     /* One figure per attribute, in whole points. */
     const sums = {};
     for (const d of out.deltas) sums[d.id] = (sums[d.id] ?? 0) + d.d;
@@ -752,105 +751,80 @@
   }
 
   /* ---------- guide ----------
-     First-launch primer, asked for in player feedback: the stat system was
-     liked but hard to read. Shown once (flag kept outside the save, like the
-     theme, so finishing or abandoning a life never re-triggers it) and
-     reopenable from Home and the in-game toolbar. Stat and rank text is
-     generated from STATS/RANKS so the guide cannot drift from the data. */
+     One page on first launch (flag kept outside the save, like the theme, so
+     finishing or abandoning a life never re-triggers it): enough to make a
+     first choice, and no more. Playtesters skipped the six pages it used to
+     have. Reopened from Home or the toolbar, the same page has the details
+     folded under it. Stat and rank text is generated from STATS/RANKS so the
+     guide cannot drift from the data. */
   const GUIDE_KEY = "fatelegacy.guideSeen";
-  const GUIDE = [
-    { title:"The {{caller}} chose you", body:() => `
-      <p>Once, the sun went out at midday. It came back nine minutes later, and
-      since then the <b>{{caller}}</b> puts a mark on people: a fingerprint on
-      the wrist. This week it's your turn.</p>
-      <p>People with a mark fall asleep and wake up in {{a trial}}, a strange
-      place with something wrong in it. <b>Find out what, and end it</b>, and you
-      come home stronger. Fail, and you die.</p>
-      <p>Each game is <b>one life</b>. Many are short. Where you're born sets the
-      difficulty: the {{slums}} are hard, {{a house}} is gentle.</p>
-      <p>Before you start, you also pick a name and spend four points. You can
-      keep an <b>Anchor</b> too: if {{a trial}} kills you, it takes you back to
-      the start of it, once.</p>` },
-    { title:"Choices and rolls", body:() => `
-      <p>Some choices just happen. Others are a <b>roll</b> that uses one of
-      your attributes. The game doesn't tell you which one, so do what your
-      character would do.</p>
+  const GUIDE = () => `
+    <p>Once, the sun went out at midday. Since then the <b>{{caller}}</b> puts a
+    mark on people. This week it's your turn: you'll fall asleep and wake up in
+    <b>{{a trial}}</b>, a strange place with something wrong in it. Find out
+    what, and end it, and you come home stronger. Fail, and you die.</p>
+    <p>Read the scene and pick a card. Some choices are a <b>roll</b>: a ten-sided
+    die plus one of your attributes. If a miss can kill you, the card says so.</p>
+    <p>One game is <b>one life</b>. Many are short, and the next one is
+    different.</p>
+    <p class="guide-note">Tap an <span class="term-look">underlined word</span> to
+    see what it means. The game saves by itself.</p>`;
+  const GUIDE_MORE = [
+    { title:"Rolls", body:() => `
       <p class="guide-formula">d10 &nbsp;+&nbsp; attribute &nbsp;≥&nbsp; difficulty</p>
       <p>You see the exact roll afterwards. A 1 always fails, however strong you
-      are. If a miss can kill you, the card says so before you choose.</p>
-      <p>Would you rather see your odds first? Turn on <b>Stat hints</b> on the
-      home screen or the Status page.</p>
-      <p>Grey choices tell you what would have opened them. Rolls get harder
-      with your rank and with your age, so doing nothing isn't safe either.</p>` },
+      are. The game doesn't tell you which attribute a choice uses, so do what
+      your character would do. To see your odds first, turn on <b>Stat hints</b>
+      on the home screen or the Status page.</p>
+      <p>Grey choices tell you what would have opened them. Rolls get harder with
+      your rank and your age. Inside {{a trial}}, every roll you win makes the
+      last one easier, and every roll you lose makes it harder.</p>` },
     { title:"What you have at hand", body:() => `
       <p>The bar above the choices holds everything you can spend on a roll. Tap
       one thing to get it ready, and each card shows what it would change. You
       only use it up when you roll.</p>
       <p><b>{{Powers}}</b> cost Essence, and work best on your {{gift}}'s own
       attributes. A <b>{{relic}}</b> does one thing, then rests for a few
-      decisions. {{A thrall}} can go in your place: you don't get hurt, but if it
-      goes badly, you lose the {{thrall}}.</p>
-      <p>Inside {{a trial}}, every roll you win makes the last one easier, and
-      every roll you lose makes it harder. Wounds take several scenes to heal,
-      so try to go in healthy.</p>` },
+      decisions. {{A thrall}} fights next to you (+d${Engine.AID.echoDie}), and it
+      can go in your place: you don't get hurt, but if it goes badly, you lose
+      the {{thrall}}.</p>` },
     { title:"Your attributes", body:() => `
-      <p>A ring fills up as the number grows. A full ring means that it's high
-      for your rank. After each choice, gains are gold and losses are red.</p>
       <div class="guide-runes">${STATS.map(d => `
         <div class="guide-rune">
           ${ringHTML(d, Engine.BASE_STATS[d.id] ?? 0, "", 0)}
           <span><b>${escape(d.name)}</b> <span class="guide-code">${escape(d.short)}</span><br>${escape(d.desc)}</span>
         </div>`).join("")}
       </div>
-      <p class="guide-note">The top of the screen shows ${STATS.filter(d => d.hud).map(d => escape(d.short)).join(", ")}.
-      <b>Status</b> shows all of them.</p>` },
-    { title:"Rank, {{gift}} and {{price}}", body:() => `
+      <p>A ring fills up as the number grows. A full ring means that it's high for
+      your rank. Wounds take several scenes to heal.</p>` },
+    { title:"Ranks and age", body:() => `
       <p>There are seven <b>ranks</b>: ${RANKS.map(r => escape(r.common)).join(" → ")}.
       You climb by surviving bigger {{trials}}.</p>
       <p>The red <b>rings</b> around your age show how much life you have left.
-      Each rank lives much longer than the one before. The years also go by
-      faster, and your <b>Tether</b> to the {{homeside}} gets thinner.</p>
-      <p>Your <b>{{gift}}</b> is your power. After your First {{trial}} you also
-      get a <b>{{price}}</b>, a weakness that stays with you for life. It
-      depends on how you behaved in there. Each has a rule of its own, and the
-      Status page explains both.</p>
-      <p><b>{{Relics}}</b> are objects you bring back. They raise your
-      attributes, and weapons and armour help you in fights.
-      <b>{{Thralls}}</b> are copies of things you killed. They fight next to you
-      (+d${Engine.AID.echoDie}), and one can die in your place.</p>` },
-    { title:"Status, saves, the end", body:() => `
-      <p><b>Status</b> (bottom of the screen, or on the left on a computer) shows
-      who you are and everything you carry.</p>
-      <p>The game <b>saves by itself</b> after every choice. Close the tab, and
-      press <i>Continue</i> on the home screen when you come back.</p>
-      <p>When a life ends you'll see its whole story, and you can report a bug or
-      leave feedback. Then start again: the next {{trial}} will be a different
-      one, and somebody might remember you.</p>
+      Each rank lives much longer than the one before, and the years go by
+      faster.</p>
+      <p>After your First {{trial}} you have a <b>{{gift}}</b> and a
+      <b>{{price}}</b>. Each has a rule of its own, and the Status page explains
+      both.</p>` },
+    { title:"Starting a life", body:() => `
+      <p>Where you're born sets the difficulty: the {{slums}} are hard,
+      {{a house}} is gentle. You also pick a name and spend four points. If you
+      keep an <b>Anchor</b> and {{a trial}} kills you, you can go back to the
+      start of it, once.</p>
       <p>The <b>life of the day</b>, on the home screen, is the same for everybody.
-      Play it and compare with a friend.</p>
-      <p class="guide-note">You can read this again any time: <b>Guide</b> in the
-      game, or <b>How to play</b> on the home screen.</p>` },
+      Play it and compare with a friend.</p>` },
+    { title:"What the words mean", body:() => `<dl class="guide-words">${Glossary.list().map(([name, line]) =>
+      `<dt>${escape(name)}</dt><dd>${escape(line)}</dd>`).join("")}</dl>` },
   ];
-  let guidePage = 0;
 
-  function renderGuide() {
-    const p = GUIDE[guidePage], last = guidePage === GUIDE.length - 1;
-    el.guideStep.textContent = `How to play · ${guidePage + 1} / ${GUIDE.length}`;
-    el.guideTitle.textContent = T(p.title);
-    el.guideBody.innerHTML = T(p.body());
-    el.guideDots.innerHTML = GUIDE.map((_, i) => `<i class="${i === guidePage ? "on" : ""}"></i>`).join("");
-    el.guideBack.hidden = guidePage === 0;
-    el.guideSkip.hidden = last;
-    el.guideNext.textContent = last ? "Begin" : "Next";
-    el.guideBody.scrollTop = 0;
-    el.guide.querySelector(".sheet").scrollTop = 0;
-  }
-
-  function openGuide() {
-    guidePage = 0;
-    renderGuide();
+  function openGuide(first) {
+    el.guideTitle.textContent = T("The {{caller}} chose you");
+    el.guideBody.innerHTML = T(GUIDE()) + (first === true ? "" : GUIDE_MORE.map(p =>
+      `<details class="found"><summary>${T(p.title)}</summary>${T(p.body())}</details>`).join(""));
+    el.guideClose.textContent = first === true ? "Begin" : "Close";
     el.guide.hidden = false;
-    el.guideNext.focus();
+    el.guideBody.scrollTop = 0;
+    el.guideClose.focus();
   }
 
   function closeGuide() {
@@ -858,19 +832,9 @@
     try { localStorage.setItem(GUIDE_KEY, "1"); } catch (e) {}
   }
 
-  el.guideNext.onclick = () => {
-    if (guidePage === GUIDE.length - 1) return closeGuide();
-    guidePage++; renderGuide();
-  };
-  el.guideBack.onclick = () => { if (guidePage > 0) { guidePage--; renderGuide(); } };
-  el.guideSkip.onclick = closeGuide;
+  el.guideClose.onclick = closeGuide;
   el.guide.onclick = e => { if (e.target === el.guide) closeGuide(); };
-  addEventListener("keydown", e => {
-    if (el.guide.hidden) return;
-    if (e.key === "Escape") closeGuide();
-    else if (e.key === "ArrowRight") el.guideNext.click();
-    else if (e.key === "ArrowLeft") el.guideBack.click();
-  });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !el.guide.hidden) closeGuide(); });
   $("btn-guide-home").onclick = openGuide;
   $("btn-guide-game").onclick = openGuide;
 
@@ -1025,5 +989,5 @@
 
   let guideSeen = false;
   try { guideSeen = localStorage.getItem(GUIDE_KEY) === "1"; } catch (e) {}
-  if (!guideSeen) openGuide();
+  if (!guideSeen) openGuide(true);
 })();
