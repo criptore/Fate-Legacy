@@ -21,6 +21,14 @@
   Hooks.on("rollRules", (s, c) => org(s)?.craft === "shield" && Engine.isCombat(c) ? { label: org(s).name, soak: 2 } : null);
   Hooks.on("checkMods", (s, c) => org(s)?.craft === "archive" && s.currentTrial && ["perception", "cunning"].includes(c.check.stat) ? { label: "The archive", value: 1 } : null);
   Hooks.on("restTime", (n, s) => org(s)?.craft === "workshop" ? n - 2 : n);
+  /* Who you send matters, not only how well you plan it. */
+  const SENT = { org_gate: 0 };
+  Hooks.on("checkMods", (s, c) => {
+    const ev = org(s) && s.current in SENT && Engine.eventById(s.current);
+    if (!ev || ev.choices[SENT[s.current]] !== c) return null;
+    const v = Math.max(-2, Math.min(4, Math.floor(s.org.size / 2) - 2 + (s.org.craft === "shield" ? 1 : 0)));
+    return v ? { label: v > 0 ? "Your people" : "Too few people", value: v, show: `${v > 0 ? "your people" : "too few people"} ${v > 0 ? "+" : "−"}${Math.abs(v)}` } : null;
+  });
   Hooks.on("sheet", s => org(s)?.craft ? `<div class="sheet-line"><span>Known for</span><span>${CRAFT[s.org.craft]}. Second: ${second(s)}.</span></div>` : null);
 
   const LED = { chapter: ["awakened", "ascended", "transcendent", "supreme"] };

@@ -10,7 +10,7 @@ whole lifespan without ever playing a boring year.
 **2. Almost nobody dies of old age.** Lifespan exists, and rising ranks buy
 centuries of it, but it is not what kills you. You die in an Ordeal, at a
 Breach, in the Underday, or at the hands of another Warden. Under random
-play, about one life in six ends of the years (see below; an early version had
+play, more than one life in four ends of the years (see below; an early version had
 ~86%): a player who refuses every Well now runs out of time instead of meeting
 the same Breach until it kills them.
 
@@ -26,25 +26,25 @@ policies, because they answer three different questions:
   rank ceiling; `skilled` is not, because optimal survival means not climbing.
 
 ```
-random, 6000 lives
-   furthest: Kindled 30.4%  Warden 52.9%  Champion 12.9%  Paragon 3.1%  Archon 0.6%  Luminary 0.0%
-   cause:    ordeal 48.9%  breach 20.7%  age 16.2%  wounds 5.3%
+random, 5000 lives
+   furthest: Kindled 30.5%  Warden 52.2%  Champion 13.2%  Paragon 3.5%  Archon 0.3%  Luminary 0.0%
+   cause:    ordeal 48.5%  age 28.6%  breach 10.1%  underday 5.1%
 
 random, ash wards, 4000 lives
-   furthest: Kindled 27.9%  Warden 58.4%  Champion 10.5%  Paragon 2.5%  Archon 0.5%
-   cause:    ordeal 37.6%  breach 24.7%  wounds 15.9%  age 12.5%
+   furthest: Kindled 28.4%  Warden 56.8%  Champion 11.9%  Paragon 2.4%  Archon 0.3%  Luminary 0.0%
+   cause:    ordeal 38.9%  age 23.7%  breach 14.5%  wounds 12.9%
 
-skilled, 4000 lives
-   furthest: Kindled 4.0%  Warden 32.3%  Champion 41.2%  Paragon 13.6%  Archon 6.9%  Luminary 1.2%  Daystar 0.6%
-   cause:    ordeal 69.7%  wounds 10.0%  breach 7.8%  age 4.2%
+skilled, 3000 lives
+   furthest: Kindled 4.2%  Warden 27.1%  Champion 44.2%  Paragon 14.8%  Archon 7.2%  Luminary 1.4%  Daystar 0.8%
+   cause:    ordeal 70.0%  wounds 8.7%  breach 7.9%  age 4.7%
 
-climber, 4000 lives
-   furthest: Kindled 4.0%  Warden 33.4%  Champion 41.9%  Paragon 12.6%  Archon 6.2%  Luminary 1.3%  Daystar 0.4%
-   cause:    ordeal 70.1%  wounds 10.2%  breach 7.1%  age 4.5%
+climber, 3000 lives
+   furthest: Kindled 4.2%  Warden 27.9%  Champion 44.0%  Paragon 14.9%  Archon 7.3%  Luminary 1.1%  Daystar 0.3%
+   cause:    ordeal 70.0%  breach 8.2%  wounds 8.2%  age 4.9%
 
-climber, using tools, 1500 lives
-   furthest: Kindled 3.2%  Warden 14.9%  Champion 35.0%  Paragon 14.4%  Archon 14.2%  Luminary 7.7%  Daystar 10.4%
-   cause:    ordeal 68.4%  wounds 9.8%  age 5.3%
+climber, using tools, 1200 lives
+   furthest: Kindled 3.5%  Warden 11.5%  Champion 34.5%  Paragon 16.3%  Archon 15.0%  Luminary 7.0%  Daystar 11.9%
+   cause:    ordeal 68.0%  wounds 8.2%  breach 4.4%
 ```
 
 (v0.8.0, Bastion origin unless said.) `climber+tools` also arms Powers,
@@ -55,14 +55,14 @@ going after 4,000 decisions are not listed under a cause.
 What moved since v0.6, and why:
 
 - **Fewer Breaches, more Ordeals.** A rank now holds six to nine new scenes
-  before the next Well instead of the same Breach again and again, so Ordeals
-  are what kills climbers.
+  before the next Well instead of the same Breach again and again, and a
+  recurring scene comes once per rank, so Ordeals are what kills climbers.
 - **Fewer certain rolls.** Nine rolls in ten used to pass on a 2 or better. The
   best choice in ordinary life now sits between 60% and 90%, and wounds take
   several scenes to heal.
 - **No more hopeless endings.** The last roll of a Third Ordeal was 12% at
-  best on average, whatever you had done. It is 35 to 40% now, and most of the
-  difference comes from the rolls and discoveries before it (`RANGE` in
+  best on average, whatever you had done. It is about 30% on average now, and around
+  40% for whoever won the rolls before it and found something out (`RANGE` in
   `js/modules/groundwork.js`).
 - **Paragon is still rare**, and playing well with what you carry is what gets
   you there.

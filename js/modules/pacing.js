@@ -19,7 +19,7 @@
 (() => {
   /* ---------- the years between ---------- */
   const ID = "quiet_years";
-  const CHAPTER_OF = { awakened: 1, ascended: 1, transcendent: 1, supreme: 1, sacred: 1 };
+  const CHAPTER_OF = { awakened: 1, ascended: 1, transcendent: 1, supreme: 1, sacred: 1, divine: 1 };
 
   function nextOffer(s) {
     return EVENTS.find(e => Engine.isOffer(e) && !e.requires?.overreach && (e.chapter === s.chapter || e.requires?.chapter?.includes(s.chapter)) &&
@@ -30,11 +30,11 @@
   }
   const span = s => Engine.lifespanYears(s) ?? 40000;
   /* Each empty stretch is longer than the last: nothing new is coming. */
-  const base = s => Math.max(2, Math.round(span(s) * 0.05 * (1 + (s.quiet?.[s.chapter] ?? 0))));
+  const base = s => Math.max(2, Math.round(span(s) * 0.05 * (1 + Math.min(20, s.quiet?.[s.chapter] ?? 0))));
   const searchYears = s => Math.max(2, Math.round(span(s) * 0.03)) + Math.round(missing(s, nextOffer(s)).reduce((n, [, d]) => n + d, 0) * span(s) * 0.006);
   const say = n => n.toLocaleString("en-US") + (n === 1 ? " year" : " years");
 
-  Hooks.on("wornOut", s => CHAPTER_OF[s.chapter] && s.history[s.history.length - 1] !== ID ? ID : null);
+  Hooks.on("wornOut", s => CHAPTER_OF[s.chapter] ? ID : null);
 
   /* What happened meanwhile, out of what this life actually contains. */
   const MEANWHILE = [

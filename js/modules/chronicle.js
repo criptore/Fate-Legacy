@@ -90,7 +90,7 @@
   const BY_STAT = { vitality: "the Unbroken", willpower: "the Unbending", cunning: "the Quiet Knife",
     perception: "Who Saw It Coming", essence: "the Bottomless", renown: "the Well-Known" };
   const BY_KIND = { age: "Who Outlived Everyone", hollow: "the Empty House", lost: "Who Never Came Back",
-    murdered: "the Betrayed", woven: "Who Became Light", beyond: "Who Stepped Over The Edge" };
+    murdered: "the Betrayed", laid_down: "Who Walked Away", woven: "Who Became Light", beyond: "Who Stepped Over The Edge" };
 
   function epithet(s) {
     if (s.byname && !s.byname.secret) return s.byname.name;

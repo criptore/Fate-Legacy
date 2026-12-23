@@ -20,13 +20,13 @@
     s.anchor = JSON.stringify(rest);
   });
 
-  const here = s => s.anchor && !s.anchorUsed && s.dead && s.currentTrial;
+  const here = s => s.anchor && !s.anchorUsed && s.dead && s.currentTrial && s.causeKind !== "laid_down";
 
   function back(s) {
     const was = JSON.parse(s.anchor);
     globalThis.LegacyHall?.forget(s.hallId);
     was.anchorUsed = s.currentTrial.name;
-    (was.chronicle ??= []).push({ y: Engine.years(was), t: `Died in ${s.currentTrial.name}, and came back to its threshold. The Anchor is gone.` });
+    (was.chronicle ??= []).push({ y: Engine.years(was), t: `Died in ${s.currentTrial.name}, and went back to the start of it. The Anchor is used up.` });
     return was;
   }
 
@@ -35,12 +35,25 @@
     title: "The Anchor Holds",
     text: `${s.cause}\n\nThat's how you died. You remember all of it.\n\nBut you left an Anchor at the entrance, and it's still there. You can follow it back, once.`,
     choices: [
-      { label: "Follow it back to the threshold.", note: "Once in a life. The record will say so.", run: () => back(s) },
+      { label: "Go back to the start of it.", note: "You can only do this once in a life. Your life story will mention it.", run: () => back(s) },
       { label: "Let go. This was the end.", run: () => null },
     ],
   } : null);
 
+  /* Said at every step of an Ordeal: two players died believing that they
+     had one. */
+  Hooks.on("choiceBar", s => {
+    if (!s.currentTrial) return null;
+    const line = document.createElement("p");
+    line.className = "anchor-line";
+    line.textContent = s.anchorUsed ? "You've used your Anchor. If you die here, your life is over."
+      : s.anchor ? "You have an Anchor. If you die here, you can go back to the start of this once."
+      : s.anchorKept ? "Your Anchor doesn't work here. If you die here, your life is over."
+      : "You have no Anchor. If you die here, your life is over.";
+    return line;
+  });
+
   Hooks.on("sheet", s => s.anchorKept
-    ? `<div class="sheet-section">Anchor</div><div class="sheet-line"><span>${s.anchorUsed ? "Spent" : "Holding"}</span><span>${s.anchorUsed ? Lexicon.text("You came back from one {{trial}} already.") : Lexicon.text("If {{a trial}} kills you, you can go back to its threshold, once.")}</span></div>` : null);
+    ? `<div class="sheet-section">Anchor</div><div class="sheet-line"><span>${s.anchorUsed ? "Spent" : "Holding"}</span><span>${s.anchorUsed ? Lexicon.text("You came back from one {{trial}} already.") : Lexicon.text("If {{a trial}} kills you, you can go back to the start of it, once.")}</span></div>` : null);
   Hooks.on("endTiles", s => s.anchorUsed ? [["Anchor", "Came back once"]] : null);
 })();

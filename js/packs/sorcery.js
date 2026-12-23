@@ -23,7 +23,7 @@
     const g = SIGNS[id], left = Arsenal.restLeft(s, `sign:${id}`), poor = s.stats.essence < COST;
     return { id: `sign:${id}`, group: "Signs", name: g.name, meta: () => `${g.what}. Costs ${COST} Essence`,
       why: left ? Arsenal.resting(left) : poor ? `Needs ${COST} Essence` : null,
-      fits: c => id !== "ward" || c.check.fatal != null,
+      fits: c => id !== "ward" || c.check.fatal != null && !c.failure?.effects?.death,
       rule: () => ({ ...g.rule, spent(s2, out) {
         s2.stats.essence = Engine.clampStat("essence", s2.stats.essence - COST, s2);
         out.deltas.push({ id: "essence", d: -COST });

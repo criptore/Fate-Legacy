@@ -82,7 +82,7 @@
     murdered: "was murdered by another {{r1}}", war: "was killed in the war of the {{houses}}",
     chain: "died in the {{disaster}}", age: "died of old age, which almost nobody does",
     wounds: "died of their wounds", woven: "became light",
-    beyond: "stepped over the edge of the {{farside}}" });
+    beyond: "stepped over the edge of the {{farside}}", laid_down: "stopped one day, and walked away" });
 
   const article = w => /^[AEIOU]/.test(w) ? "an" : "a";
   const pastName = e => e.name ? `${e.name}, ${e.byname ? `called ${e.byname}` : `the ${rankCommon(e.rank)} remembered as ${e.epithet ?? "nobody in particular"}`}` : e.epithet ? `the ${rankCommon(e.rank)} remembered as ${e.epithet}` : `${article(rankCommon(e.rank))} ${rankCommon(e.rank)}`;
