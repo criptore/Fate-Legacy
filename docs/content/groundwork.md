@@ -11,6 +11,12 @@
   5 to 9 in a Second Ordeal, 8 to 10 in a Third. Growing moves you inside the
   range, what you did in there takes you below it. Before that, a Third could
   need a 12 on a d10 however well you had prepared.
+- **A floor.** From the Second Ordeal on, the die itself has to show 4, 5 or
+  6 on that roll (`LEAST`, by tier), whatever is added to it. A big enough bonus
+  used to turn a Fifth into "2 or more" and take the danger off the card. Two
+  dice, a second throw or a Gift that wins on a 9 still help, because they
+  change the die. The card says when the floor is what counts, and when the
+  tool you armed would change nothing.
 - **What it keeps.** Conquering on a failed last roll costs a stat for good
   (`SCAR`), and the outcome says so.
 

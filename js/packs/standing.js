@@ -19,7 +19,7 @@
   Hooks.on("effects", (s, fx) => { if (fx.orgCraft && org(s)) s.org.craft = fx.orgCraft; });
   Hooks.on("cardNote", (s, c) => c.effects?.orgCraft ? CRAFT[c.effects.orgCraft] : null);
   Hooks.on("rollRules", (s, c) => org(s)?.craft === "shield" && Engine.isCombat(c) ? { label: org(s).name, soak: 2 } : null);
-  Hooks.on("checkMods", (s, c) => org(s)?.craft === "archive" && s.currentTrial && ["perception", "cunning"].includes(c.check.stat) ? { label: "The archive", value: 1 } : null);
+  Hooks.on("checkMods", (s, c) => org(s)?.craft === "archive" && s.currentTrial && ["perception", "cunning"].includes(c.check.stat) ? { label: "The archive", say: "There's a file on this in your archive", value: 1 } : null);
   Hooks.on("restTime", (n, s) => org(s)?.craft === "workshop" ? n - 2 : n);
   /* Who you send matters, not only how well you plan it. */
   const SENT = { org_gate: 0 };

@@ -27,7 +27,7 @@
   /* A personal trial measures you as you are, so age counts there too. */
   Hooks.on("checkMods", (s, c) => {
     const st = stage(s), v = st?.[c.check?.stat];
-    return v ? { label: v > 0 ? "Experience" : "Age", value: v } : null;
+    return v ? { label: v > 0 ? "You've done this for years" : "You're getting old", value: v } : null;
   });
 
   Hooks.on("choose", (s, ev, c, out) => {
@@ -41,7 +41,7 @@
     const st = stage(S);
     if (!st) return null;
     const list = ["vitality", "willpower", "perception", "cunning"].filter(k => st[k])
-      .map(k => `${Engine.statDef(k).short} ${st[k] > 0 ? "+" : "−"}${Math.abs(st[k])}`).join(", ");
+      .map(k => `${Engine.statDef(k).name} ${st[k] > 0 ? "+" : "−"}${Math.abs(st[k])}`).join(", ");
     return `<div class="sheet-section">Age</div><div class="sheet-line"><span>${st.name}</span><span>${list} on rolls. A new rank makes you young again.</span></div>`;
   });
   globalThis.Ageing = { stage };

@@ -371,7 +371,7 @@ const ACHIEVEMENTS = {
   faced_it:           { name:"Looked It in the Eye",           desc:"You faced the worst of your First {{trial}} head-on." },
   outsmarted_it:      { name:"Too Clever", desc:"You won your First {{trial}} by thinking." },
   walked_toward:      { name:"Walked Towards It",   desc:"Everyone else kept away from the thing in the dark. You went to have a look." },
-  blooded:            { name:"Out of the Light",           desc:"You helped to kill a creature of the {{dark3}}, when you were only {{a r1}}." },
+  blooded:            { name:"Above Your Weight",          desc:"You helped to kill something far stronger than you." },
   went_first:         { name:"First Across",       desc:"You ran across the Saltglass Flats while everybody else was still thinking about it." },
   led:                { name:"Talked Them Down",           desc:"You kept seven people out of a fight that would have killed them." },
   declined_fifth:     { name:"Stayed Behind",     desc:"You turned down the Fifth {{trial}}, because people needed you." },
@@ -1646,8 +1646,11 @@ const EVENTS = [
       text:"You put a chair in front of it. In two hundred years, nothing gets past the chair." },
     { label:"Look for whatever is making the {{trials}}.", effects:{ stats:{ essence:10, perception:8 } },
       text:"You follow the {{wells}} down, deeper than anybody has mapped. The walls down there are covered in fingerprints." },
+    /* Offered until it is built; then the last choice takes its place. */
     { label:"Build a refuge, in case the {{homeside}} is lost.", effects:{ stats:{ renown:10, cunning:6 }, flags:{ add:["built_refuge"] }, org:{ found:"refuge", kind:"refuge", grow:3 } },
       text:"Walls first, then water, then a school. You name the streets after people you miss." },
+    { label:"Spend a hundred years in the refuge you built, without telling anyone who you are.", only:"built_refuge", effects:{ stats:{ tether:3, willpower:4 } },
+      text:"You rent a room over a bakery, and nobody recognises you. In the third winter the boiler breaks down. You're out in the snow with eleven neighbours and one spanner, and a girl gives you the torch and tells you to hold it still.\n\nWhen you move out they give you a mug. It has the wrong name on it." },
   ]
 },
 {

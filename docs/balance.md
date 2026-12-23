@@ -26,25 +26,25 @@ policies, because they answer three different questions:
   rank ceiling; `skilled` is not, because optimal survival means not climbing.
 
 ```
-random, 5000 lives
-   furthest: Kindled 30.5%  Warden 52.2%  Champion 13.2%  Paragon 3.5%  Archon 0.3%  Luminary 0.0%
-   cause:    ordeal 48.5%  age 28.6%  breach 10.1%  underday 5.1%
+random, 4000 lives
+   furthest: Kindled 29.7%  Warden 52.5%  Champion 13.9%  Paragon 3.2%  Archon 0.5%
+   cause:    ordeal 48.7%  age 28.5%  breach 10.4%  underday 4.7%
 
 random, ash wards, 4000 lives
-   furthest: Kindled 28.4%  Warden 56.8%  Champion 11.9%  Paragon 2.4%  Archon 0.3%  Luminary 0.0%
-   cause:    ordeal 38.9%  age 23.7%  breach 14.5%  wounds 12.9%
+   furthest: Kindled 28.4%  Warden 57.7%  Champion 11.5%  Paragon 1.8%  Archon 0.4%
+   cause:    ordeal 39.7%  age 22.4%  breach 14.9%  wounds 13.6%
 
-skilled, 3000 lives
-   furthest: Kindled 4.2%  Warden 27.1%  Champion 44.2%  Paragon 14.8%  Archon 7.2%  Luminary 1.4%  Daystar 0.8%
-   cause:    ordeal 70.0%  wounds 8.7%  breach 7.9%  age 4.7%
+skilled, 2000 lives
+   furthest: Kindled 3.8%  Warden 28.3%  Champion 45.0%  Paragon 15.1%  Archon 6.0%  Luminary 1.2%  Daystar 0.4%
+   cause:    ordeal 70.0%  breach 8.6%  wounds 7.7%  age 5.0%
 
-climber, 3000 lives
-   furthest: Kindled 4.2%  Warden 27.9%  Champion 44.0%  Paragon 14.9%  Archon 7.3%  Luminary 1.1%  Daystar 0.3%
-   cause:    ordeal 70.0%  breach 8.2%  wounds 8.2%  age 4.9%
+climber, 2000 lives
+   furthest: Kindled 3.8%  Warden 29.1%  Champion 43.7%  Paragon 15.0%  Archon 6.9%  Luminary 0.8%  Daystar 0.5%
+   cause:    ordeal 71.3%  wounds 8.2%  breach 8.1%  age 4.2%
 
 climber, using tools, 1200 lives
-   furthest: Kindled 3.5%  Warden 11.5%  Champion 34.5%  Paragon 16.3%  Archon 15.0%  Luminary 7.0%  Daystar 11.9%
-   cause:    ordeal 68.0%  wounds 8.2%  breach 4.4%
+   furthest: Kindled 2.3%  Warden 18.0%  Champion 37.5%  Paragon 16.7%  Archon 13.7%  Luminary 5.0%  Daystar 6.5%
+   cause:    ordeal 73.9%  wounds 8.7%  age 4.3%
 ```
 
 (v0.8.0, Bastion origin unless said.) `climber+tools` also arms Powers,
@@ -64,6 +64,10 @@ What moved since v0.6, and why:
   best on average, whatever you had done. It is about 30% on average now, and around
   40% for whoever won the rolls before it and found something out (`RANGE` in
   `js/modules/groundwork.js`).
+- **No last roll is a formality.** The die itself has to show 4 to 6 from the
+  Second Ordeal on, whatever you bring (`LEAST`), and the two strongest tools
+  work once in each. A player who uses everything reached Daystar in 12% of lives
+  before that, and in 6.5% now.
 - **Paragon is still rare**, and playing well with what you carry is what gets
   you there.
 
