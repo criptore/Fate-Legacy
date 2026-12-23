@@ -27,27 +27,27 @@ policies, because they answer three different questions:
 
 ```
 random, 4000 lives
-   furthest: Kindled 29.7%  Warden 52.5%  Champion 13.9%  Paragon 3.2%  Archon 0.5%
-   cause:    ordeal 48.7%  age 28.5%  breach 10.4%  underday 4.7%
+   furthest: Kindled 29.4%  Warden 50.8%  Champion 14.3%  Paragon 4.5%  Archon 0.7%  Luminary 0.0%
+   cause:    ordeal 53.0%  age 25.4%  breach 8.8%  underday 4.9%
 
 random, ash wards, 4000 lives
-   furthest: Kindled 28.4%  Warden 57.7%  Champion 11.5%  Paragon 1.8%  Archon 0.4%
-   cause:    ordeal 39.7%  age 22.4%  breach 14.9%  wounds 13.6%
+   furthest: Kindled 26.6%  Warden 56.1%  Champion 13.2%  Paragon 3.5%  Archon 0.3%  Luminary 0.0%
+   cause:    ordeal 43.0%  age 21.0%  breach 13.7%  wounds 12.9%
 
 skilled, 2000 lives
-   furthest: Kindled 3.8%  Warden 28.3%  Champion 45.0%  Paragon 15.1%  Archon 6.0%  Luminary 1.2%  Daystar 0.4%
-   cause:    ordeal 70.0%  breach 8.6%  wounds 7.7%  age 5.0%
+   furthest: Kindled 3.4%  Warden 28.3%  Champion 43.3%  Paragon 15.2%  Archon 7.8%  Luminary 1.6%  Daystar 0.3%
+   cause:    ordeal 72.9%  breach 8.5%  age 5.3%  lost 3.8%
 
 climber, 2000 lives
-   furthest: Kindled 3.8%  Warden 29.1%  Champion 43.7%  Paragon 15.0%  Archon 6.9%  Luminary 0.8%  Daystar 0.5%
-   cause:    ordeal 71.3%  wounds 8.2%  breach 8.1%  age 4.2%
+   furthest: Kindled 3.3%  Warden 27.0%  Champion 46.1%  Paragon 13.6%  Archon 7.7%  Luminary 1.3%  Daystar 0.9%
+   cause:    ordeal 70.1%  breach 10.3%  age 5.3%  wounds 4.4%
 
 climber, using tools, 1200 lives
-   furthest: Kindled 2.3%  Warden 18.0%  Champion 37.5%  Paragon 16.7%  Archon 13.7%  Luminary 5.0%  Daystar 6.5%
-   cause:    ordeal 73.9%  wounds 8.7%  age 4.3%
+   furthest: Kindled 3.5%  Warden 16.0%  Champion 38.2%  Paragon 16.8%  Archon 12.3%  Luminary 7.0%  Daystar 6.0%
+   cause:    ordeal 77.5%  breach 5.0%  age 4.1%
 ```
 
-(v0.8.0, Bastion origin unless said.) `climber+tools` also arms Powers,
+(v0.8.0, Bastion origin unless said, each life a player's first.) `climber+tools` also arms Powers,
 Relics, Thralls and signs whenever that improves its odds, which it knows
 exactly: it is the ceiling for a player who never makes a mistake. Lives still
 going after 4,000 decisions are not listed under a cause.
@@ -67,7 +67,7 @@ What moved since v0.6, and why:
 - **No last roll is a formality.** The die itself has to show 4 to 6 from the
   Second Ordeal on, whatever you bring (`LEAST`), and the two strongest tools
   work once in each. A player who uses everything reached Daystar in 12% of lives
-  before that, and in 6.5% now.
+  before that, and in 6 to 7% now.
 - **Paragon is still rare**, and playing well with what you carry is what gets
   you there.
 

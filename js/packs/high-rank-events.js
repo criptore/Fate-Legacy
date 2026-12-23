@@ -11,6 +11,7 @@ Pack.add({
   id: "high-rank-events",
 
   achievements: {
+    held_the_line: { name:"Held the Line", desc:"You held one part of the front for forty years, and it didn't move." },
     great_citadel: { name:"Three Walls", desc:"You held three {{forts}} at once." },
   },
 
@@ -61,6 +62,7 @@ Pack.add({
 },
 {
   id:"sv_godgrave", chapter:"supreme", weight:18, cooldown:30, days:200,
+  requires:{ flags:{ none:["neutral"] } },   // they said no to this war once already
   title:"{{Deadsun}}",
   text:"Long ago one of the old suns died and fell out of the sky. Its skeleton is still lying there, thousands of kilometres long, on a plain of ash. That's {{deadsun}}. It's always twilight there.\n\nThe {{houses}} are fighting a war across its shoulders. Under the ribs there are lost {{forts}}, and things that have been living in the dark since the day it fell.\n\nBoth sides want you to fight for them. They aren't asking nicely.",
   choices:[
@@ -74,7 +76,7 @@ Pack.add({
       check:{ stat:"vitality", dc:26, dcScale:4, fatal:5, fatalKind:"war",
         fatalText:"The other {{r4}} comes in person, and they've brought their whole {{realm}} with them.",
         fatalCause:"Killed by another {{r4}} on the shoulder of {{deadsun}}." },
-      success:{ text:"You hold it for forty years. It doesn't move by a metre. The people behind you grow up, get married, and forget that there's a war on.", effects:{ years:40, stats:{ renown:14, vitality:-6 }, flags:{ add:["war_saint"] } } },
+      success:{ text:"You hold it for forty years. It doesn't move by a metre. The people behind you grow up, get married, and forget that there's a war on.", effects:{ years:40, stats:{ renown:14, vitality:-6 }, flags:{ add:["held_the_line"] } } },
       failure:{ text:"You hold it, only just. The ash is a different colour where you were standing.", effects:{ stats:{ vitality:-12, renown:6 } } } },
     { label:"Refuse both sides, and go and close {{rifts}} instead.", effects:{ stats:{ willpower:4, renown:-4 }, flags:{ add:["neutral"] } },
       text:"You close thirty-one of them while they fight over a dead thing's bones. Both sides send you angry letters." },
