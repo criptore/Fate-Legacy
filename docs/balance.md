@@ -10,8 +10,9 @@ whole lifespan without ever playing a boring year.
 **2. Almost nobody dies of old age.** Lifespan exists, and rising ranks buy
 centuries of it, but it is not what kills you. You die in a Nightmare, at a
 Gate, in the Dream Realm, or at the hands of another Awakened. Under random
-play, about **2%** of lives end of the years (see below; an earlier version
-had ~86%).
+play, about one life in six ends of the years (see below; an early version had
+~86%): a player who refuses every Seed now runs out of time instead of meeting
+the same Gate until it kills them.
 
 ## Simulation
 
@@ -23,6 +24,52 @@ policies, because they answer three different questions:
   personal trials, and therefore declines most of them.
 - `climber`: plays to *rank up*, and takes the trials anyway. This is the
   rank ceiling; `skilled` is not, because optimal survival means not climbing.
+
+```
+random, 6000 lives
+   furthest: Sleeper 30.4%  Awakened 52.9%  Master 12.9%  Saint 3.1%  Sovereign 0.6%  Spirit 0.0%
+   cause:    nightmare 48.9%  gate 20.7%  age 16.2%  wounds 5.3%
+
+random, outskirts, 4000 lives
+   furthest: Sleeper 27.9%  Awakened 58.4%  Master 10.5%  Saint 2.5%  Sovereign 0.5%
+   cause:    nightmare 37.6%  gate 24.7%  wounds 15.9%  age 12.5%
+
+skilled, 4000 lives
+   furthest: Sleeper 4.0%  Awakened 32.3%  Master 41.2%  Saint 13.6%  Sovereign 6.9%  Spirit 1.2%  Divine 0.6%
+   cause:    nightmare 69.7%  wounds 10.0%  gate 7.8%  age 4.2%
+
+climber, 4000 lives
+   furthest: Sleeper 4.0%  Awakened 33.4%  Master 41.9%  Saint 12.6%  Sovereign 6.2%  Spirit 1.3%  Divine 0.4%
+   cause:    nightmare 70.1%  wounds 10.2%  gate 7.1%  age 4.5%
+
+climber, using tools, 1500 lives
+   furthest: Sleeper 3.2%  Awakened 14.9%  Master 35.0%  Saint 14.4%  Sovereign 14.2%  Spirit 7.7%  Divine 10.4%
+   cause:    nightmare 68.4%  wounds 9.8%  age 5.3%
+```
+
+(v0.7.0, Citadel origin unless said.) `climber+tools` also arms Abilities,
+Memories, Echoes and signs whenever that improves its odds, which it knows
+exactly: it is the ceiling for a player who never makes a mistake. Lives still
+going after 4,000 decisions are not listed under a cause.
+
+What moved since v0.6, and why:
+
+- **Fewer Gates, more Nightmares.** A rank now holds six to nine new scenes
+  before the next Seed instead of the same Gate again and again, so Nightmares
+  are what kills climbers.
+- **Fewer certain rolls.** Nine rolls in ten used to pass on a 2 or better. The
+  best choice in ordinary life now sits between 60% and 90%, and wounds take
+  several scenes to heal.
+- **No more hopeless endings.** The last roll of a Third Nightmare was 12% at
+  best on average, whatever you had done. It is 35 to 40% now, and most of the
+  difference comes from the rolls and discoveries before it (`RANGE` in
+  `js/modules/groundwork.js`).
+- **Saint is still rare**, and playing well with what you carry is what gets
+  you there.
+
+`node tools/odds.js` checks that the odds shown match the dice.
+
+## Before v0.7.0
 
 ```
 random  play, 8000 runs   furthest rank: Sleeper 28.5%  Awakened 49.0%

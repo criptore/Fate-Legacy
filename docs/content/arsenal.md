@@ -1,0 +1,26 @@
+# What you have at hand
+
+`js/modules/arsenal.js`. One bar above the choices holds everything you can
+spend on a roll: Aspect Abilities, Memories, Echoes and signs. You arm one
+thing, the cards show what it changes, and it is paid for when you roll.
+
+| Memory type | Use | Rests |
+|---|---|---|
+| Weapon | fights: two dice, the better one kept | 8 decisions |
+| Armor, Garment | takes up to 6 Vitality of damage from the roll | 8 |
+| Charm | a failed roll is thrown again | 10 |
+| Utility | +3 on Perception and Cunning | 6 |
+| Lineage | +3 on Willpower and Essence | 10 |
+
+**Second throws** (a Charm, the Knot) need not be readied. When a roll fails and
+you hold one, the game stops on the die and asks (`Arsenal.late`, `askAgain` in
+`js/ui.js`). The throw is already saved, so reloading does not change it.
+
+The bar opens by itself when a card can kill you, even if you keep it closed.
+
+An **Echo** can be sent to fight in your place. It rolls with its own strength
+(by rank: 12, 17, 26, 38, 50, 62, 74), you take no wounds and gain nothing
+but renown, and a miss that would have killed you destroys it.
+
+Other modules add tools with `Arsenal.add(s => [tool])`; the fields are listed
+at the top of the file. State: `s.armed`, `s.rest`.

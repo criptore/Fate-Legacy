@@ -49,16 +49,26 @@ home screen and the in-game toolbar.
 ## Features
 
 - The full Soul Rank ladder, from Aspirant to Divine
-- 3 Origins, 14 Aspects, 14 Flaws and 10 Lineages, including all seven
+- 5 Origins, 14 Aspects, 14 Flaws and 10 Lineages, including all seven
   divine lineages of the novel (the Weaver's can only be gained in play, and
   is the rarest), for thousands of possible characters
-- Choices that only appear for your own Aspect or Flaw
+- Every Aspect and every Flaw has a rule of its own, and choices only it can make
+- Your name, four starting points, and an optional Anchor: one way back to the
+  threshold of the Nightmare that killed you
+- Refusals that come back, and a last roll that depends on what you did before it
 - 11 hand-written Nightmares and 4 solstice regions, all original and built
   inside the novel's rules
+- Memories you can use, Echoes you can send in your place, signs you can learn:
+  what you have at hand is one tap above your choices
 - Memories and Echoes that help in a fight: Weapons and Armor count on
   dangerous checks, and an Echo fights beside you and can die in your place
 - Found a company, an order or a landing zone, and run it: recruits,
   rival clans, members who become Lost, and what became of it after you
+- Found a house and be born into it in your next life, with what you left in the
+  vault
+- A life of the day, the same for everyone, to compare with friends
+- 27 endings to find, and a picture of each life to keep or share
+- Optional sound
 - Soul Cores, Tether, Gate duty and a world that keeps getting more
   dangerous
 - Achievements and a full life summary on the end screen
@@ -70,8 +80,7 @@ home screen and the in-game toolbar.
 - More Nightmares, especially for the Fourth, Fifth and Sixth
 - More content for the highest ranks (Sacred and Divine)
 - More Origins
-- More Aspect- and Flaw-specific moments, and Aspect Abilities as real
-  mechanics
+- More Aspect- and Flaw-specific moments
 
 Open work is tracked on the [Issues](https://github.com/criptore/Fate-Legacy/issues) page.
 
