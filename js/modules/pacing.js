@@ -1,0 +1,159 @@
+/* =============================================================
+   MODULE — PACING
+   Two things that kept lives from feeling like the same life.
+
+   THE YEARS BETWEEN. When a chapter has no new scene left, the
+   engine used to deal old ones again until something killed you.
+   Now the years go by in one card that says how many, what came of
+   them, and asks what you spent them on. Going looking for a Seed
+   is one of the answers, and it trains you up to what the Seed
+   asks for, at the price of the years that takes.
+
+   WHAT YOU SAW LAST TIME. The Nightmares and solstice regions of
+   recent lives are not dealt again until the others have been, and
+   scenes from the last two lives are less likely in this one. Kept
+   in localStorage "fatelegacy.recent", outside any save. Seeded
+   lives (the daily one) ignore it, or they would not be the same
+   for everyone. See docs/content/pacing.md.
+   ============================================================= */
+(() => {
+  /* ---------- the years between ---------- */
+  const ID = "quiet_years";
+  const CHAPTER_OF = { awakened: 1, ascended: 1, transcendent: 1, supreme: 1, sacred: 1 };
+
+  function nextOffer(s) {
+    return EVENTS.find(e => Engine.isOffer(e) && !e.requires?.overreach && (e.chapter === s.chapter || e.requires?.chapter?.includes(s.chapter)) &&
+      Engine.meets(s, { ...e.requires, stats: undefined }));
+  }
+  function missing(s, ev) {
+    return Object.entries(ev?.requires?.stats ?? {}).map(([id, r]) => [id, Math.ceil((r.min ?? 0) - (s.stats[id] ?? 0))]).filter(([, n]) => n > 0);
+  }
+  const span = s => Engine.lifespanYears(s) ?? 40000;
+  /* Each empty stretch is longer than the last: nothing new is coming. */
+  const base = s => Math.max(2, Math.round(span(s) * 0.05 * (1 + (s.quiet?.[s.chapter] ?? 0))));
+  const searchYears = s => Math.max(2, Math.round(span(s) * 0.03)) + Math.round(missing(s, nextOffer(s)).reduce((n, [, d]) => n + d, 0) * span(s) * 0.006);
+  const say = n => n.toLocaleString("en-US") + (n === 1 ? " year" : " years");
+
+  Hooks.on("wornOut", s => CHAPTER_OF[s.chapter] && s.history[s.history.length - 1] !== ID ? ID : null);
+
+  /* What happened meanwhile, out of what this life actually contains. */
+  const MEANWHILE = [
+    s => s.rival?.alive ? `{rival} is {rivalRank} now. You hear it from someone who assumed you already knew.` : null,
+    s => s.org && !s.org.gone ? `${s.org.name[0].toUpperCase() + s.org.name.slice(1)} holds its yearly count, and the number is read out: about ${(s.org.size * 100).toLocaleString("en-US")} people. You catch yourself trying to put faces to it.` : null,
+    s => s.house && !s.house.fallen ? `Children of House ${s.house.name} whom you have never met send you letters with your own turns of phrase in them.` : null,
+    s => (s.echoes?.length ?? 0) ? `${ECHOES[s.echoes[0]].name} has stood in the same corner for so long that people hang coats near it.` : null,
+    s => s.memories.length ? `You take out ${MEMORIES[s.memories[s.memories.length - 1]].name}, clean it, and put it back. It has become a habit with a day of the week.` : null,
+    s => s.legacy ? "Someone finds an old account of {past}, and brings it to you to ask if it is true. You say you never met them. It feels like a lie." : null,
+    s => s.stats.renown >= 20 ? "A street is named after you. You walk down it once. The bakery is good." : null,
+    s => s.stats.tether <= 4 ? "You go back to the city you were born in and need a map." : null,
+    () => "The Gates keep to their schedule and so do you, and one winter you notice you have stopped counting them.",
+    () => "You learn to cook one dish properly. It takes longer than your first two ranks did.",
+    () => "A young Awakened asks how you have lived so long. You give an honest answer and watch them stop listening halfway.",
+    () => "The people who came up with you are mostly names on a wall now. You know the wall well enough to find each of them in the dark.",
+    () => "There is a chair in the communications room that everyone leaves empty for you. You never asked for that.",
+  ];
+
+  Hooks.on("draw", (s, ev) => {
+    if (ev.id !== ID) return;
+    const y = base(s);
+    s.quietYears = y;
+    const used = (s.meanwhile ??= []);
+    const list = MEANWHILE.map((f, i) => [i, f(s)]).filter(([i, t]) => t && !used.includes(i));
+    const lines = [];
+    while (lines.length < 2 && list.length) {
+      const [i, t] = list.splice(Math.floor(Rng.next() * list.length), 1)[0];
+      used.push(i); lines.push(t);
+    }
+    s.quietText = `${say(y)[0].toUpperCase() + say(y).slice(1)} go by.\n\n${lines.join("\n\n") || "Nothing in them asks to be written down."}\n\nMost of a life like yours is made of this. What did you do with it?`;
+    (s.quiet ??= {})[s.chapter] = (s.quiet[s.chapter] ?? 0) + 1;
+    Engine.addYears(s, y);
+  });
+  Hooks.on("text", (str, s) => str === "{quiet years}" ? Hooks.reduce("text", s.quietText ?? "The years go by.", s) : str);
+
+  Hooks.on("cardNote", (s, c) => c.effects?.seek
+    ? `Takes about ${say(searchYears(s))} more${missing(s, nextOffer(s)).length ? ", most of it training" : ""}` : null);
+
+  Hooks.on("effects", (s, fx, deltas) => {
+    if (!fx.seek) return;
+    const ev = nextOffer(s);
+    if (!ev) return;
+    const years = searchYears(s);
+    for (const [id, n] of missing(s, ev)) { s.stats[id] = Engine.clampStat(id, s.stats[id] + n, s); deltas.push({ id, d: n }); }
+    s.pending = ev.id;
+    Engine.addYears(s, years);
+  });
+  /* No Seed to look for (refused for good, or none at this rank): no card. */
+  Hooks.on("hideChoice", (s, c) => !!c.effects?.seek && !nextOffer(s));
+
+  /* ---------- what you saw last time ---------- */
+  const KEY = "fatelegacy.recent";
+  const blank = () => ({ trials: {}, events: {}, texts: {}, life: 0 });
+  let memory = blank();
+  /* Read at each birth: another tab may have lived a life in between. */
+  const recall = () => { try { memory = { ...blank(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch {} };
+  recall();
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch {} };
+
+  Hooks.on("newRun", s => { if (s.seed == null) { recall(); memory.life++; keep(); } });
+  Hooks.on("pickTrial", (list, s, tier) => {
+    if (s.seed != null) return list;
+    const recent = memory.trials[tier] ?? [];
+    const left = list.filter(n => !recent.includes(n.id));
+    if (left.length) return left;
+    const notLast = list.filter(n => n.id !== recent[recent.length - 1]);
+    return notLast.length ? notLast : list;
+  });
+  function sawTrial(s, tier, id, total) {
+    if (s.seed != null || !id) return;
+    let r = memory.trials[tier] ?? [];
+    if (r.length >= total) r = r.slice(-1);
+    memory.trials[tier] = [...r.filter(x => x !== id), id];
+    keep();
+  }
+  Hooks.on("choose", (s, ev, c) => {
+    const tier = c.effects?.nightmare;
+    if (tier && s.currentTrial) sawTrial(s, tier, s.currentTrial.id, NIGHTMARES[tier].length);
+    if (c.effects?.solstice) sawTrial(s, "solstice", SOLSTICE.find(r => r.name === s.region)?.id, SOLSTICE.length);
+  });
+  Hooks.on("draw", (s, ev) => {
+    if (s.seed != null) return;
+    if (!ev.scripted) memory.events[ev.id] = memory.life;
+    if (ev.variants?.length) {
+      const read = memory.texts[ev.id] ?? [], i = s.currentVariant ?? 0;
+      memory.texts[ev.id] = read.includes(i) || read.length > ev.variants.length ? [i] : [...read, i];
+    }
+    keep();
+  });
+  /* The same scene in another life opens on a text you have not read. */
+  Hooks.on("freshTexts", (list, s, ev) => {
+    if (s.seed != null) return list;
+    const read = memory.texts[ev.id] ?? [];
+    const left = list.filter(i => !read.includes(i));
+    return left.length ? left : list;
+  });
+  Hooks.on("weight", (w, s, ev) => {
+    if (s.seed != null) return w;
+    const ago = memory.life - (memory.events[ev.id] ?? -99);
+    /* A scene that follows something you did keeps its place, or threads break. */
+    const follows = ev.requires?.flags?.all || ev.requires?.flags?.any;
+    return ago === 0 || ago > 2 || follows || Engine.isOffer(ev) ? w : w * 0.1;
+  });
+
+  Pack.add({ id: "pacing", events: [
+{
+  id: ID, scripted: true, days: 0, fixedTime: true, ambient: true,
+  title: "The Years Between",
+  text: "{quiet years}",
+  choices: [
+    { label: "Went looking for the next Seed.", effects: { seek: true },
+      text: "You read every report, walk every rumour to its end, and train for what you expect to find there. In the end you find it." },
+    { label: "Kept my body and my blade ready.", effects: { stats: { vitality: 2, willpower: 1 } },
+      text: "Every morning, the same yard, the same hour. You outlive three training dummies and one instructor." },
+    { label: "Looked after the people I still have.", effects: { stats: { tether: 1, renown: 2 }, org: { grow: 1 } },
+      text: "Birthdays. Funerals. A roof that needed fixing. You are there for more of them than anyone expected of you." },
+    { label: "Studied what I am.", effects: { stats: { essence: 2, perception: 1 } },
+      text: "You sit with your own Core until you can tell its moods apart. It has more of them than you do." },
+  ],
+},
+  ] });
+})();

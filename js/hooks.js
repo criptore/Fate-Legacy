@@ -22,6 +22,12 @@
                                     true, answer without spending anything.
      branchFx(fx, s, {ok, c, ev}) -> fx   the effects about to be applied
      weight(w, s, ev) -> w          an ambient event's chance of being drawn
+     wornOut(s) -> event id         what to show when a chapter has nothing new
+     freshTexts(list, s, ev) -> list   which texts of an event may be shown
+     lockNote(s, choice) -> string  why a greyed-out choice is closed
+     hideChoice(s, choice) -> bool  this choice does not exist for this life
+     pickTrial(list, s, tier) -> list   the Nightmares (or solstice regions)
+                                    this life may be sent to
      heal(days, s) -> days          how much a stretch of time heals
      restTime(n, s, id) -> n        how long a Memory or Echo rests
      abilityBonus(n, s, choice) -> n, abilityLocked(s) -> why,

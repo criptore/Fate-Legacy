@@ -15,7 +15,7 @@ function score(s,c){
   // sees no reason at all to conquer one and always turns around — which is
   // why this harness used to report zero Sovereigns.
   const fx=c.effects||{}, sfx=(c.success&&c.success.effects)||{}, ffx=(c.failure&&c.failure.effects)||{};
-  const climbs=[fx,sfx,ffx].some(x=>x.rank||x.nightmare||x.solstice);
+  const climbs=[fx,sfx,ffx].some(x=>x.rank||x.nightmare||x.solstice||x.seek);
   // How much a policy wants to climb. Priced correctly, the personal trials
   // are genuinely bad bets, so `skilled` weighs them only slightly and
   // `climber` takes them anyway — the two answer different questions.

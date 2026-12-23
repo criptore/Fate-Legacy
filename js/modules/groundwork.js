@@ -6,6 +6,8 @@
 
    - Ground. Every roll you win inside the Nightmare gives +1 to
      the last one, every roll you lose gives −1 (from −2 to +3).
+   - What it keeps. Getting out on a failed last roll costs a stat for
+     good (SCAR).
    - What you know. Some endings are easier for someone who did a
      particular thing earlier. BOONS lists them; the card says so
      before you choose.
@@ -42,7 +44,7 @@
   };
 
   /* How much harder the last roll starts, by tier. */
-  const STEP = { first: 1, second: 3, third: 4, fourth: 2, fifth: 2, sixth: 2 };
+  const STEP = { first: 1, second: 4, third: 6, fourth: 3, fifth: 2, sixth: 2 };
 
   const ends = fx => !!fx && (/_resolve$/.test(fx.goto ?? "") || !!fx.conquered);
   /* The last scene of a Nightmare: one of its rolls ends it. */
@@ -97,6 +99,19 @@
     const before = s.ground ?? 0;
     s.ground = Math.max(-2, Math.min(3, before + (out.ok ? 1 : -1)));
     if (!s.dead && s.ground !== before) out.notes.push(out.ok ? "You gained ground. The last roll in here will be easier." : "You lost ground. The last roll in here will be harder.");
+  });
+
+  /* A Nightmare you conquer on a failed last roll keeps something of yours.
+     Without this, "you failed, and became a Master" read as a roll that did
+     not matter. The mark is permanent and the outcome says so. */
+  const SCAR = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 5 };
+  Hooks.on("branchFx", (fx, s, { ok, c, ev, out }) => {
+    const tier = s.currentTrial?.tier;
+    if (ok !== false || !tier || !isLast(ev) || fx?.death) return fx;
+    const id = c.check.stat, n = SCAR[tier], name = Engine.statDef(id).name;
+    s.scars = [...(s.scars ?? []), { trial: s.currentTrial.name, stat: id, n }];
+    out.notes.push(`You got out, and it kept something: ${name} −${n}, for good.`);
+    return { ...fx, stats: { ...fx?.stats, [id]: (fx?.stats?.[id] ?? 0) - n } };
   });
 
   Object.assign(ACHIEVEMENTS, { clean_trial: { name: "Won Before The End", desc: "Reached the last hour of a Nightmare with every roll behind you a success." } });

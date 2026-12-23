@@ -139,12 +139,15 @@ const Engine = (() => {
     s.stats.essence = clampStat("essence", s.stats.essence - loss, s);
   }
 
+  /* At most this much per scene, however many years it spans: past Awakened
+     every wound had closed before the next card, so being hurt meant nothing. */
+  const HEAL_CAP = 2.5;
   function heal(s, days) {
     if (s.dead) return;
     s.vitCap = Math.max(s.vitCap ?? 0, s.stats.vitality);
     const room = s.vitCap - s.stats.vitality;
     if (room <= 0) return;
-    s.stats.vitality = clampStat("vitality", s.stats.vitality + Math.min(room, Hooks.reduce("heal", days / 50, s)), s);
+    s.stats.vitality = clampStat("vitality", s.stats.vitality + Math.min(room, Hooks.reduce("heal", Math.min(HEAL_CAP, days / 50), s)), s);
   }
 
   function checkLifespan(s) {
@@ -223,20 +226,60 @@ const Engine = (() => {
     return meets(s, ev.requires);
   }
 
-  /* ---------- event selection ---------- */
+  /* ---------- event selection ----------
+     A life is made of scenes, not of a rotation. In order:
+     1. whatever a choice or a chain put next;
+     2. an answer to something you did earlier, once its time has come
+        (`later:{ id, in }` in effects);
+     3. a scene whose text this life has not shown yet, or a Seed offer once
+        the chapter has had a few scenes of its own (OFFER_AFTER);
+     4. when a chapter has nothing new left, the years pass in one card
+        (js/modules/pacing.js) instead of the same Gate for the ninth time;
+     5. failing that, something already seen, the least worn first. */
+  const OFFER_AFTER = 5;
+  const texts = ev => 1 + (ev.variants?.length ?? 0);
+  const timesSeen = (s, ev) => s.seen[ev.id] ?? 0;
+  const inChapter = s => s.eventCount - (s.chapterFrom ?? 0);
+
+  function answerDue(s) {
+    for (const q of s.queue ?? []) {
+      if (q.at > s.eventCount) continue;
+      const ev = EVENTS.find(e => e.id === q.id);
+      if (ev && meets(s, ev.requires) && !(ev.once && s.seen[ev.id])) {
+        s.queue = s.queue.filter(x => x !== q);
+        return ev;
+      }
+      if (s.eventCount - q.at > 12) s.queue = s.queue.filter(x => x !== q);   // its moment is gone
+    }
+    return null;
+  }
+
   function nextEvent(s) {
     if (s.pending) {
       const forced = EVENTS.find(e => e.id === s.pending);
       s.pending = null;
       if (forced) return forced;
     }
+    const answer = answerDue(s);
+    if (answer) return answer;
+
     let pool = EVENTS.filter(e => eligible(s, e));
     if (!pool.length) return null;
     /* Never the same event twice running while there is anything else. */
     const previous = s.history[s.history.length - 1];
     if (pool.length > 1) pool = pool.filter(e => e.id !== previous);
 
-    return weighted(pool.map(e => ({ e, w: Math.max(0, Hooks.reduce("weight", e.weight ?? 10, s, e)) }))).e;
+    const fresh = pool.filter(e => !isOffer(e) && timesSeen(s, e) < texts(e));
+    const offers = inChapter(s) >= OFFER_AFTER ? pool.filter(isOffer) : [];
+    if (!fresh.length) {
+      const pass = Hooks.collect("wornOut", s)[0];
+      if (pass) return EVENTS.find(e => e.id === pass);
+    }
+    const from = fresh.length ? [...fresh, ...offers] : pool;
+    /* Six to nine scenes into a rank, the next Seed is what comes. */
+    const waited = 3 * (inChapter(s) - OFFER_AFTER + 1);
+    const worn = e => isOffer(e) ? Math.max(1, waited) : fresh.length ? Math.pow(0.1, timesSeen(s, e)) : Math.pow(0.4, timesSeen(s, e));
+    return weighted(from.map(e => ({ e, w: Math.max(0.001, Hooks.reduce("weight", e.weight ?? 10, s, e) * worn(e)) }))).e;
   }
 
   const seedAt = (s, what) => s.seed == null ? null : `${s.seed}:${s.eventCount}:${what}`;
@@ -275,18 +318,18 @@ const Engine = (() => {
   /* ---------- text variants ----------
      A recurring event (Gate duty above all) may carry `variants`: alternate
      opening texts that sit alongside `text` and share its choices. A tester
-     got the same Gate text three times in one run (issue #3). The pick never
-     repeats the previous one for that event, and is stored on the state so
+     got the same Gate text three times in one run (issue #3). No text comes
+     back before every other one has been shown, and the pick is stored on the state so
      resuming a save shows the same text that was on screen. */
   function pickVariant(s, ev) {
     const n = 1 + (ev.variants?.length ?? 0);
-    s.lastVariant ??= {};
     let i = 0;
     if (n > 1) {
-      const prev = s.lastVariant[ev.id];
-      i = Math.floor(Rng.next() * n);
-      if (i === prev) i = (i + 1 + Math.floor(Rng.next() * (n - 1))) % n;
-      s.lastVariant[ev.id] = i;
+      let used = (s.usedVariants ??= {})[ev.id] ?? [];
+      if (used.length >= n) used = used.slice(-1);
+      const left = Hooks.reduce("freshTexts", [...Array(n).keys()].filter(k => !used.includes(k)), s, ev);
+      i = pickRandom(left);
+      s.usedVariants[ev.id] = [...used, i];
     }
     s.currentVariant = i;
   }
@@ -346,7 +389,7 @@ const Engine = (() => {
          until the matching _resolve node fires `conquered:true` below — a
          run that dies inside the Hollow Choir must not show up on the end
          screen as having beaten the Hollow Choir. */
-      const sc = pickRandom(NIGHTMARES[fx.nightmare]);
+      const sc = pickRandom(Hooks.reduce("pickTrial", NIGHTMARES[fx.nightmare], s, fx.nightmare));
       s.currentTrial = { tier: fx.nightmare, id: sc.id, name: sc.name };
       s.pending = sc.entry;
     }
@@ -356,7 +399,7 @@ const Engine = (() => {
       s.currentTrial = null;
     }
     if (fx.solstice) {
-      const r = pickRandom(SOLSTICE);
+      const r = pickRandom(Hooks.reduce("pickTrial", SOLSTICE, s, "solstice"));
       s.region = r.name;
       s.pending = r.entry;
     }
@@ -369,7 +412,8 @@ const Engine = (() => {
          Supremes are tied to the Dream Realm instead of Earth. */
       s.stats.tether = clampStat("tether", s.stats.tether - rank(s).tetherLoss, s);
     }
-    if (fx.chapter) s.chapter = fx.chapter;
+    if (fx.chapter) { s.chapter = fx.chapter; s.chapterFrom = s.eventCount; }
+    if (fx.later) for (const l of [fx.later].flat()) (s.queue ??= []).push({ id: l.id, at: s.eventCount + (l.in ?? 3) });
     if (fx.days) advance(s, fx.days, false);
     /* `years`: an exact span of the character's life, never scaled by rank.
        For outcomes whose text says how long they took ("Two hundred and ten
@@ -428,6 +472,9 @@ const Engine = (() => {
     "the Ash Road", "the Unslept",
   ];
   function orgSize(s) { return s.org && !s.org.gone ? s.org.size : 0; }
+
+  /* {org}: the name of whatever you founded, wherever a text needs it. */
+  Hooks.on("text", (str, s) => str && s?.org ? str.replace(/\{org\}/g, s.org.name) : str);
 
   function applyOrg(s, o) {
     if (o.found && (!s.org || s.org.gone)) {
@@ -696,12 +743,27 @@ const Engine = (() => {
     return Math.min(ERA_CAP, Math.floor(years(s) / 20));
   }
 
-  /* The bar a check must clear: d10 + stat + aid + mods >= dcOf(s, c). */
+  /* The bar a check must clear: d10 + stat + aid + mods >= dcOf(s, c).
+
+     Being far better than a task needs stops helping at about 70%: past that
+     point only one part in eight of the surplus counts. The world sends you
+     what is worth sending you to. Dormant lives are left alone: nobody is
+     better than a First Nightmare. Without this, seven Awakened rolls in ten
+     were certain, and certain rolls are not choices. Mods (an Ability, an
+     Echo, your Aspect) are added after it, so they still push past it. */
+  const EASY = 4;
   function dcOf(s, c) {
-    return c.check.dcSelf
-      ? (s.stats[c.check.stat] ?? 0) + c.check.dc
-      : c.check.dc + (c.check.dcScale ?? 0) * s.rank + (c.check.dcEra ?? 0) * eraOf(s);
+    const dc = dutyOf(s, c);
+    if (c.check.dcSelf || s.rank < 1) return dc;
+    const have = statOf(s, c) + checkAid(s, c).weapon;
+    const over = have - dc + EASY;
+    return over > 0 ? have + EASY - Math.floor(over / 8) : dc;
   }
+  /* The same bar without the easing: for an Echo, which is only itself. */
+  const dutyOf = (s, c) => c.check.dcSelf ? statOf(s, c) + c.check.dc
+    : c.check.dc + (c.check.dcScale ?? 0) * s.rank + (c.check.dcEra ?? 0) * eraOf(s);
+  /* Vitality heals in fractions; a roll uses the whole number you see. */
+  const statOf = (s, c) => Math.floor(s.stats[c.check.stat] ?? 0);
 
   /* ---------- roll rules ----------
      Aspects, Flaws, Memories, Echoes and signs change how a check is rolled,
@@ -732,7 +794,7 @@ const Engine = (() => {
     const own = rules.filter(r => !proxy || r.withProxy);   // your talents stay home with you
     const aid = proxy ? { weapon: 0, echoDie: 0 } : checkAid(s, c);
     if (rules.some(r => r.noEcho)) aid.echoDie = 0;
-    const stat = proxy ? proxy.power : s.stats[c.check.stat] ?? 0;
+    const stat = proxy ? proxy.power : statOf(s, c);
     const mods = own.filter(r => r.value).map(r => ({ label: r.label, value: r.value }));
     const adv = own.some(r => r.adv), dis = own.some(r => r.dis);
     return { proxy, own, aid, stat, mods,
@@ -742,7 +804,7 @@ const Engine = (() => {
       survive: own.find(r => r.survive) ?? null,
       fatal: c.check.fatal == null ? null : c.check.fatal + own.reduce((n, r) => n + (r.fatalPlus ?? 0), 0),
       soak: own.reduce((n, r) => n + (r.soak ?? 0), 0),
-      base: stat + aid.weapon + mods.reduce((n, m) => n + m.value, 0) - dcOf(s, c) };
+      base: stat + aid.weapon + mods.reduce((n, m) => n + m.value, 0) - (proxy ? dutyOf(s, c) : dcOf(s, c)) };
   }
 
   /* The chance, 0 to 1, that a check succeeds (win) or kills (die), before
@@ -757,7 +819,7 @@ const Engine = (() => {
       const p = !r.two ? 0.1 : r.best ? (2 * d - 1) / 100 : (21 - 2 * d) / 100;
       for (let e = 1; e <= faces; e++) {
         const m = d + r.base + (r.aid.echoDie ? e : 0);
-        if (m >= 0 || d >= r.natWin) win += p / faces;
+        if (d > 1 && (m >= 0 || d >= r.natWin)) win += p / faces;
         else if (r.fatal != null && m <= -r.fatal && !guarded) die += p / faces;
       }
     }
@@ -793,10 +855,10 @@ const Engine = (() => {
          an Awakened's Gates. Era: the longer you live, the worse the world
          you live in. And dcSelf: a personal trial is measured against the
          challenger, so being strong is not the same thing as being safe. */
-      const dc = dcOf(s, c);
+      const dc = r.proxy ? dutyOf(s, c) : dcOf(s, c);
       let t = throwDie(r);
       const marginOf = d => d + r.base + echoRoll;
-      const passes = d => marginOf(d) >= 0 || d >= r.natWin;
+      const passes = d => d > 1 && (marginOf(d) >= 0 || d >= r.natWin);   // a 1 always fails
       if (!passes(t.die) && r.reroll) {
         out.notes.push(`${r.reroll.label}: a ${t.die}, taken back and thrown again.`);
         t = throwDie(r);
@@ -806,6 +868,7 @@ const Engine = (() => {
       out.rollInfo = { die: t.die, dice: t.dice, stat: r.stat, dc, statId: c.check.stat, margin,
                        weapon: r.aid.weapon, echoDie: r.aid.echoDie, echoRoll, mods: r.mods,
                        proxy: r.proxy?.name ?? null };
+      if (!out.ok && margin >= 0) out.notes.push("A 1 always fails.");
       if (out.ok && margin < 0) out.notes.push(`${rules.find(x => x.natWin === r.natWin).label}: a ${t.die} is enough.`);
       out.rules = rules;
 
@@ -846,11 +909,12 @@ const Engine = (() => {
     return out;
   }
 
-  function choiceAvailable(s, c) { return meets(s, c.requires); }
+  function choiceAvailable(s, c) { return meets(s, c.requires) && !choiceHidden(s, c); }
+  const choiceHidden = (s, c) => Hooks.collect("hideChoice", s, c).some(Boolean);
 
   return {
-    newRun, draw, choose, choiceAvailable, applyEffects, harvest, ORIGINS: () => ORIGINS,
-    checkAid, odds, forecast, rulesFor, loseEcho, isOffer, dcOf, BASE_STATS, clampStat, isCombat, weaponBonus, armorSoak, orgSize, migrate, AID,
+    newRun, draw, choose, choiceAvailable, choiceHidden, applyEffects, harvest, ORIGINS: () => ORIGINS,
+    checkAid, odds, forecast, rulesFor, loseEcho, isOffer, meets, inChapter, addYears: (s, y) => advance(s, y * DAYS_PER_YEAR, true), dcOf, BASE_STATS, clampStat, isCombat, weaponBonus, armorSoak, orgSize, migrate, AID,
     soulClass: s => CLASSES[s.soulClass ?? 0],
     maxClassFor,
     rank, years, lifeRemaining, lifespanYears, statDef, shown, eventText, era: eraOf,

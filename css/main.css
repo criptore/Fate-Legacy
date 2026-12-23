@@ -157,6 +157,16 @@ body.in-game .theme-toggle{display:none}
 .tarot-armed,.tarot-note{font-size:12px;line-height:1.2;color:var(--gold)}
 .tarot-note{color:var(--ink-dim)}
 .tarot-armed:empty{display:none}
+.tarot-danger{font-size:12px;line-height:1.2;color:var(--red-text)}
+.tarot.picked .tarot-danger,.tarot:focus-visible .tarot-danger{color:var(--on-red)}
+.tarot-lock{font-size:12px;line-height:1.3;color:var(--ink-dim);font-style:italic}
+.reveal{display:flex;flex-direction:column;gap:4px;padding:14px 0;border-top:1px solid var(--line);animation:reveal .5s ease-out}
+.reveal:first-child{border-top:0}
+.reveal-kicker{font-size:13px;color:var(--ink-dim)}
+.reveal-name{font-family:var(--f-sc);font-size:26px;font-weight:400;line-height:1.1;color:var(--red-text)}
+.reveal-rule{color:var(--gold)}
+@keyframes reveal{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.reveal{animation:none}}
 .tarot.picked .tarot-armed,.tarot.picked .tarot-note,.tarot:focus-visible .tarot-armed,.tarot:focus-visible .tarot-note{color:var(--on-red)}
 .tarot-odds{font-family:var(--f-sc);font-size:22px;line-height:1;min-height:1em}
 .tarot:focus-visible,.tarot.picked{background:var(--red-text);border-color:var(--red-text);color:var(--on-red)}
@@ -165,9 +175,11 @@ body.in-game .theme-toggle{display:none}
    stuck, and the next event's card under the finger would come up red. */
 @media (hover:hover){
   .tarot:hover:not([disabled]){background:var(--red-text);border-color:var(--red-text);color:var(--on-red)}
-  .tarot:hover:not([disabled]) .tarot-stat,.tarot:hover:not([disabled]) .tarot-hint,.tarot:hover:not([disabled]) .tarot-armed,.tarot:hover:not([disabled]) .tarot-note{color:var(--on-red)}
+  .tarot:hover:not([disabled]) .tarot-stat,.tarot:hover:not([disabled]) .tarot-hint,.tarot:hover:not([disabled]) .tarot-armed,.tarot:hover:not([disabled]) .tarot-note,.tarot:hover:not([disabled]) .tarot-danger{color:var(--on-red)}
 }
 .tarot[disabled]{cursor:not-allowed;opacity:.38}
+.tarot[disabled]:has(.tarot-lock){opacity:1}
+.tarot[disabled] .tarot-label:has(+ .tarot-lock){opacity:.45}
 .tarot.picked[disabled]{opacity:1}
 .tarot.spent{opacity:.32}
 .tarot-name{font-family:var(--f-title);font-size:30px;line-height:1}
@@ -404,7 +416,7 @@ textarea.field{resize:vertical}
   .tarot-stat{font-size:14px;letter-spacing:1px}
   .tarot-label{font-size:19px;line-height:1.25}
   .tarot-odds{font-size:30px}
-  .tarot-armed,.tarot-note{font-size:15px}
+  .tarot-armed,.tarot-note,.tarot-danger,.tarot-lock{font-size:15px}
   .cards[data-n="1"] .tarot{min-height:200px;padding-top:44px}
   .roll{padding-top:18px;gap:16px}
   .roll-head{font-size:16px}

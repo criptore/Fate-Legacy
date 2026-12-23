@@ -249,6 +249,13 @@
     return Engine.rulesFor(S, c, true).filter(r => r.show)
       .map(r => typeof r.show === "string" ? r.show : `${r.label} ${signed(r.value)}`).join(", ");
   }
+  /* A choice that can end your life says so, always. How likely is for
+     those who can read the odds. */
+  function dangerOf(c) {
+    const die = c.check && S ? Engine.forecast(S, c).die : 0;
+    if (!die) return "";
+    return `<span class="tarot-danger">${seesOdds() ? `Can kill you: ${Math.max(1, Math.round(die * 100))}%` : "Can kill you"}</span>`;
+  }
   const signed = v => `${v < 0 ? "−" : "+"}${Math.abs(v)}`;
   const cardNotes = c => S ? Hooks.collect("cardNote", S, c) : [];
 
@@ -274,10 +281,15 @@
      The one you take turns red and stays up while the outcome is read. */
   function cardHTML(c) {
     const flav = flavourHint(c);
+    if (!Engine.choiceAvailable(S, c)) {
+      const why = Hooks.collect("lockNote", S, c)[0] ?? "Not open to you";
+      return `<span class="tarot-stat"></span><span class="tarot-label">${escape(c.label)}</span><span class="tarot-lock">${escape(why)}</span><span class="tarot-odds"></span>`;
+    }
     return `<span class="tarot-stat">${escape(statLine(c))}</span>
       <span class="tarot-label">${escape(c.label)}${flav ? `<span class="tarot-hint">${escape(flav)}</span>` : ""}</span>
       ${cardNotes(c).map(n => `<span class="tarot-note">${escape(n)}</span>`).join("")}
       <span class="tarot-armed">${escape(armedOf(c))}</span>
+      ${dangerOf(c)}
       <span class="tarot-odds">${escape(oddsOf(c))}</span>`;
   }
 
@@ -304,7 +316,8 @@
          not greyed out: there are fourteen of each, and a wall of other
          people's options would bury the ones that are yours. */
       const notMine = (c.requires?.aspect && !c.requires.aspect.includes(S.aspect)) ||
-                      (c.requires?.flaw && !c.requires.flaw.includes(S.flaw));
+                      (c.requires?.flaw && !c.requires.flaw.includes(S.flaw)) ||
+                      Engine.choiceHidden(S, c);
       if (notMine) return;
       const b = document.createElement("button");
       b.type = "button";
@@ -376,8 +389,37 @@
     next.textContent = S.dead ? "…" : "Continue";
     next.onclick = step;
     el.next.appendChild(next);
+    if (EV.choices[i].effects?.awardFlaw) reveal(next, parts.join(""));
     renderHud();
     (el.outcome.hidden ? next : el.outcome).scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  /* What the First Nightmare made of you, one thing at a time: a column of
+     numbers is no way to find out that your Aspect is Supreme. */
+  function reveal(next, rest) {
+    const a = ASPECTS.find(x => x.id === S.aspect), f = FLAWS.find(x => x.id === S.flaw);
+    const rule = t => t ? `<span class="reveal-rule">${escape(t)}</span>` : "";
+    const line = (kicker, name, text, extra) => `<div class="reveal"><span class="reveal-kicker">${escape(kicker)}</span>
+      <b class="reveal-name">${escape(name)}</b><span class="reveal-text">${escape(text ?? "")}</span>${extra ?? ""}</div>`;
+    const cards = [
+      a && line("Your Aspect", a.name, a.desc, rule(globalThis.Natures?.aspect(a.id))),
+      line("The Spell ranks it", S.aspectRank, ASPECT_RANKS.find(r => r.id === S.aspectRank)?.note),
+      ...S.memories.map(id => line("You kept a Memory", MEMORIES[id].name, MEMORIES[id].desc)),
+      ...(S.echoes ?? []).map(id => line("Something followed you out", ECHOES[id].name, ECHOES[id].desc)),
+      f && line("The price", f.name, f.desc, rule(globalThis.Natures?.flaw(f.id))),
+    ].filter(Boolean);
+    let shown = 0;
+    const turn = () => {
+      el.outcome.insertAdjacentHTML("beforeend", cards[shown++]);
+      if (shown === cards.length) {
+        el.outcome.insertAdjacentHTML("beforeend", rest.slice(rest.lastIndexOf('<div class="deltas">')));
+        next.textContent = "Continue"; next.onclick = step;
+      }
+      el.outcome.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    el.outcome.innerHTML = ""; el.outcome.hidden = false;
+    next.textContent = "Read on"; next.onclick = turn;
+    turn();
   }
 
   function step() {
