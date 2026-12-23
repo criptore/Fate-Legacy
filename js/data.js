@@ -1181,6 +1181,12 @@ const EVENTS = [
         fatalCause:"Killed trying to burn the Iron Orchard." },
       success:{ text:"It takes eleven days. You carry wood, you feed the fire, and you don't sleep. On the eleventh day the first tree splits down the middle.", effects:{ stats:{ vitality:-6, willpower:4, renown:4 }, kill:{ rank:2, size:1 }, goto:"sn_resolve" } },
       failure:{ text:"Only half of it burns. That's enough to end the {{trial}}. But you've been in the smoke for eleven days. Your lungs are ruined, and one of your hands will never close properly again.", effects:{ stats:{ vitality:-8 }, goto:"sn_resolve" } } },
+    { label:"Walk in with empty hands, and pick the smallest knife on the first tree.", hint:"Perception. Somebody planted this tree, so somebody must have used it.",
+      check:{ stat:"perception", dc:4, dcSelf:true, fatal:3, fatalKind:"nightmare",
+        fatalText:"You pick the wrong one. It was awake, and so were the ones next to it.",
+        fatalCause:"Killed under the first tree of the Iron Orchard, reaching for a knife." },
+      success:{ text:"It's a kitchen knife, a small one, for cutting apples. It comes off in your hand with one turn.\n\nThe tree has been growing weapons for so long that it forgot people could need one for something else. It lets go of everything it's holding. For a whole minute it rains iron, and nothing touches you.", effects:{ stats:{ perception:4, renown:5 }, kill:{ rank:2, size:1 }, goto:"sn_resolve" } },
+      failure:{ text:"The one you take isn't ripe, and the whole row swings round to look at you. You run, with the knife in your hand and the blades coming down behind you. When you carry it out past the last tree, the {{trial}} ends. You're bleeding from everywhere.", effects:{ stats:{ vitality:-7, perception:1 }, goto:"sn_resolve" } } },
   ]
 },
 {
@@ -1990,6 +1996,12 @@ const EVENTS = [
         fatalCause:"Killed ten steps from the judge's chair in the Court of Debts." },
       success:{ text:"It takes most of a day and it gets you every scar you'll ever need. You pull the page out from under him, and the courthouse folds up like a box.", effects:{ stats:{ vitality:-6, renown:6 }, kill:{ rank:2, size:1 }, goto:"sn_resolve" } },
       failure:{ text:"You reach the chair on your knees. Somebody else tears the page. It counts.", effects:{ stats:{ vitality:-8 }, goto:"sn_resolve" } } },
+    { label:"Ask the judge if anybody owes him something.", hint:"Perception. In six hundred years, nobody has asked him that.",
+      check:{ stat:"perception", dc:4, dcSelf:true, fatal:3, fatalKind:"nightmare",
+        fatalText:"He starts to answer. The bailiffs have never heard him say anything that wasn't a number, and it scares them.",
+        fatalCause:"Killed by the bailiffs of the Court of Debts, for asking the judge a question." },
+      success:{ text:"He puts down his pen. It takes him until evening to remember. In the first year he lent a chair to his cousin, and it never came back.\n\nYou pay him for the chair, out of your own pocket, and he signs for it with a shaking hand. That was the first page. Nothing else in the building was ever a real debt.", effects:{ stats:{ perception:4, renown:6, essence:-1 }, flags:{ add:["struck_ledger"] }, goto:"sn_resolve" } },
+      failure:{ text:"He tries to remember, and he can't, and he starts to cry. Without him the court stops working, and it comes down with you inside.", effects:{ stats:{ vitality:-7, perception:1 }, goto:"sn_resolve" } } },
   ]
 },
 
