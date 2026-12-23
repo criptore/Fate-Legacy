@@ -14,6 +14,11 @@
 - **What it keeps.** Conquering on a failed last roll costs a stat for good
   (`SCAR`), and the outcome says so.
 
+The card says how each roll can go before you take it: win, get out at a price
+(a near miss), or die (by how many points). `Engine.forecast` gives that number
+as `from`. From the Third Ordeal on, any miss at the end is death, and the
+card says that instead. The Ward cannot be used there.
+
 Every last scene keeps at least two choices open to everyone.
 
 The road to Paragon without a Third Ordeal (`ms_ancient`) is a personal trial

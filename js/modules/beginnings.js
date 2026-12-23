@@ -48,13 +48,18 @@
       }).join("")}</div>
       <p class="create-note">The {{gift}} the {{caller}} gives you leans toward what you put them in.</p>
       <label class="begin-anchor"><input type="checkbox" id="begin-anchor">
-        <span><b>Keep an Anchor</b><span>If {{a trial}} kills you, you can go back to its threshold, once in this life. The record will say so.</span></span></label>`);
+        <span><b>Keep an Anchor</b><span>If {{a trial}} kills you, you can go back to the start of it, once in this life. Your life story will mention it.</span></span></label>
+      <p class="anchor-line" id="begin-with" aria-live="polite"></p>`);
     const name = box.querySelector("#begin-name"), left = box.querySelector("#begin-left"), anchor = box.querySelector("#begin-anchor");
     name.value = draft.name;
     name.oninput = () => { draft.name = name.value; };
     box.querySelector("#begin-roll").onclick = () => { name.value = draft.name = randomName(); };
     anchor.checked = draft.anchor;
+    const withOrWithout = () => { box.querySelector("#begin-with").textContent = anchor.checked
+      ? "This life will have an Anchor." : "This life will have no Anchor. If you die, it's over."; };
+    withOrWithout();
     anchor.onchange = () => {
+      withOrWithout();
       draft.anchor = anchor.checked;
       try { localStorage.setItem(KEY, JSON.stringify({ anchor: draft.anchor })); } catch {}
     };

@@ -15,6 +15,8 @@
   const ENDINGS = [
     E("woven", "Woven In", "You aren't a person any more. You're one of the rules the world runs on.", "Become one of the world's own rules.", s => s.causeKind === "woven", true),
     E("beyond", "Over The Edge", "You walked to the end of the world, and you didn't stop.", "Find the end of everything, and take a step.", s => s.causeKind === "beyond", true),
+    E("enough", "Enough", "You mended a gate on a hill for a farmer, and then you got a job looking after the village clocks.", "Get past the Fifth {{trial}}, and choose to stop.", s => s.causeKind === "laid_down" && s.rank >= 5, true),
+    E("laid_down", "Tea Going Cold", "You left your cup on the table, half full, and walked out. Nobody ever found out where you went.", "Walk away from a life before it's over.", s => s.causeKind === "laid_down"),
     E("divine", "A Short Day", "You were a sun. For a sun, you didn't last long.", "Reach the last rank, and still die.", s => s.rank >= 6, true),
     E("written", "Written Out", "The last thing you wrote was signed by somebody else.", "Let something else write with your hand until it's done.", s => /^Written out/.test(s.cause ?? ""), true),
     E("overreach", "Not Your Size", "It was made for somebody a rank above you, and it showed.", "Die where you shouldn't have been able to go.", s => s.overreach && s.causeKind === "nightmare", true),
@@ -35,7 +37,7 @@
     E("master_bed", "Three Hundred Winters", "You were in your own bed. You had to be told whose century it was.", "Die of old age, as {{a r2}}.", s => s.causeKind === "age" && s.rank === 2),
     E("awakened_bed", "An Ordinary Miracle", "You were {{a r1}}, and you got old. People came from other cities to ask you how.", "Die of old age, as {{a r1}}.", s => s.causeKind === "age"),
     E("saint_fall", "The Fall Of {{a r3}}", "It was seen from four hundred miles away. Children were told that it was weather.", "Die {{a r3}}, on your feet.", s => s.rank === 3),
-    E("first", "Never Woke", "You fell asleep in the middle of a sentence. Nobody has finished it.", "Don't survive the first night.", s => s.rank === 0 && s.chapter === "aspirant"),
+    E("first", "Never Woke", "Your eyes closed one afternoon, and they never opened again. It happens to a lot of people.", "Don't survive the First {{trial}}.", s => s.rank === 0 && s.chapter === "aspirant"),
     E("winter", "The Longest Night", "You came back from the first {{trial}}. The {{farside}} kept you.", "Don't survive the winter.", s => s.rank === 0),
     E("second", "One Door Too Many", "You'd walked out of one of those before. You thought it would help.", "Die in a later {{trial}}.", s => s.causeKind === "nightmare"),
     E("gate", "On Duty", "The phone rang, and you went. That's all it says on the plaque.", "Die at {{a rift}}.", s => s.causeKind === "gate"),
