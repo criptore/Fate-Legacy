@@ -37,7 +37,7 @@
     E("master_bed", "Three Hundred Winters", "You were in your own bed. You had to be told whose century it was.", "Die of old age, as {{a r2}}.", s => s.causeKind === "age" && s.rank === 2),
     E("awakened_bed", "An Ordinary Miracle", "You were {{a r1}}, and you got old. People came from other cities to ask you how.", "Die of old age, as {{a r1}}.", s => s.causeKind === "age"),
     E("saint_fall", "The Fall Of {{a r3}}", "It was seen from four hundred miles away. Children were told that it was weather.", "Die {{a r3}}, on your feet.", s => s.rank === 3),
-    E("first", "Never Woke", "Your eyes closed one afternoon, and they never opened again. It happens to a lot of people.", "Don't survive the First {{trial}}.", s => s.rank === 0 && s.chapter === "aspirant"),
+    E("first", "Never Woke", "Something in your First {{trial}} killed you. Back home, your body looks as if it's only asleep.", "Don't survive the First {{trial}}.", s => s.rank === 0 && s.chapter === "aspirant"),
     E("winter", "The Longest Night", "You came back from the first {{trial}}. The {{farside}} kept you.", "Don't survive the winter.", s => s.rank === 0),
     E("second", "One Door Too Many", "You'd walked out of one of those before. You thought it would help.", "Die in a later {{trial}}.", s => s.causeKind === "nightmare"),
     E("gate", "On Duty", "The phone rang, and you went. That's all it says on the plaque.", "Die at {{a rift}}.", s => s.causeKind === "gate"),

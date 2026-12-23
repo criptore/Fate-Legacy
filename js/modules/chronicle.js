@@ -46,7 +46,7 @@
     }
     if (b.region && b.region !== a.region) write(s, `Taken to the {{farside}}: ${b.region}.`);
     if (b.trial && b.trial !== a.trial) write(s, `Entered {{a trial}}: ${s.currentTrial.name}.`);
-    if (b.trials > a.trials) for (const t of s.trials.slice(a.trials)) write(s, `Won ${t.name}.`);
+    if (b.trials > a.trials) for (const t of s.trials.slice(a.trials)) write(s, `${Outlived.verb(t)} ${t.name}.`);
     if (b.rank > a.rank) for (let r = a.rank + 1; r <= b.rank; r++) write(s, `Became ${rankLabel(r)}.`);
     if (b.lineage !== a.lineage && b.lineage && b.lineage !== "none") write(s, a.lineage
       ? `Something ate the old {{blood}}. In its place: ${lineageName(b.lineage)}.`

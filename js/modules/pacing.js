@@ -10,8 +10,11 @@
    asks for, at the price of the years that takes.
 
    WHAT YOU SAW LAST TIME. The Ordeals and Black Noon regions of
-   recent lives are not dealt again until the others have been, and
-   scenes from the last two lives are less likely in this one. Kept
+   recent lives are not dealt again until the others have been. Up to
+   Warden, a scene you have not read goes before one you have. From
+   Champion on, a scene read in the last three lives is not dealt at all,
+   nor what follows from it: a second long life is shorter instead of
+   being the first one again. Kept
    in localStorage "fatelegacy.recent", outside any save. Seeded
    lives (the daily one) ignore it, or they would not be the same
    for everyone. See docs/content/pacing.md.
@@ -34,7 +37,16 @@
   const searchYears = s => Math.max(2, Math.round(span(s) * 0.03)) + Math.round(missing(s, nextOffer(s)).reduce((n, [, d]) => n + d, 0) * span(s) * 0.006);
   const say = n => n.toLocaleString("en-US") + (n === 1 ? " year" : " years");
 
-  Hooks.on("wornOut", s => CHAPTER_OF[s.chapter] ? ID : null);
+  /* Nothing new is left. The years go by once, and then the next Well comes
+     by itself: the years have trained you up to it. Whoever turns it down
+     gets more years, and then the Well again, until one of them ends it. */
+  Hooks.on("wornOut", s => {
+    if (!CHAPTER_OF[s.chapter]) return null;
+    const next = s.history[s.history.length - 1] === ID ? nextOffer(s) : null;
+    if (!next) return ID;
+    for (const [id, n] of missing(s, next)) s.stats[id] = Engine.clampStat(id, s.stats[id] + n, s);
+    return next.id;
+  });
 
   /* What happened meanwhile, out of what this life actually contains. */
   const MEANWHILE = [
@@ -122,13 +134,20 @@
   });
   Hooks.on("draw", (s, ev) => {
     if (s.seed != null) return;
-    if (!ev.scripted) memory.events[ev.id] = memory.life;
+    if (!ev.scripted || ev.ambient && ev.id !== ID) memory.events[ev.id] = memory.life;
     if (ev.variants?.length) {
       const read = memory.texts[ev.id] ?? [], i = s.currentVariant ?? 0;
       memory.texts[ev.id] = read.includes(i) ? (read.length > ev.variants.length ? [i] : read) : [...read, i];
     }
     keep();
   });
+  const LIVES = 3, FROM_RANK = 2;
+  Hooks.on("stale", (s, ev) => {
+    if (s.seed != null || s.rank < FROM_RANK) return false;
+    const ago = memory.life - (memory.events[ev.id] ?? -99);
+    return ago >= 1 && ago <= LIVES;
+  });
+
   /* What this player has never read goes first, always. What follows from
      something they did in this life comes back only once nothing is new. */
   const known = ev => ev.id in memory.events && (memory.texts[ev.id]?.length ?? 1) >= 1 + (ev.variants?.length ?? 0);

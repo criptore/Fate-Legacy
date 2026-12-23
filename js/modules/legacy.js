@@ -84,6 +84,8 @@
     wounds: "died of their wounds", woven: "became light",
     beyond: "stepped over the edge of the {{farside}}", laid_down: "stopped one day, and walked away" });
 
+  /* Nothing killed these. */
+  const UNKILLED = ["age", "laid_down", "woven", "beyond"];
   const article = w => /^[AEIOU]/.test(w) ? "an" : "a";
   const pastName = e => e.name ? `${e.name}, ${e.byname ? `called ${e.byname}` : `the ${rankCommon(e.rank)} remembered as ${e.epithet ?? "nobody in particular"}`}` : e.epithet ? `the ${rankCommon(e.rank)} remembered as ${e.epithet}` : `${article(rankCommon(e.rank))} ${rankCommon(e.rank)}`;
 
@@ -111,7 +113,13 @@
   Hooks.on("text", str => firsts(str));
 
   Hooks.on("text", (str, s) => !str || !s?.legacy ? str : str
+    .replace(/\{pastHeard\}/g, s.bornTo?.founder?.name && s.bornTo.founder.name === s.legacy.name
+      ? "You've known the story since before you could read, because you were born in their house" : "You first heard the story when you were nine")
+    .replace(/\{pastLesson\}/g, UNKILLED.includes(s.legacy.kind)
+      ? "Nothing ever managed to kill them. They lived {pastAge} years, and nobody in the bar ever talks about how. You think you know. They checked their straps every morning, and they went home when they were tired. You decide to do the same."
+      : "You go over the end again and again. They were {pastARank}, and they still went on when they should have turned back. You won't make that mistake. You'll make a different one.")
     .replace(/\{past\}/g, pastName(s.legacy))
+    .replace(/\{pastARank\}/g, () => { const r = rankCommon(s.legacy.rank); return `${/^[AEIOU]/.test(r) ? "an" : "a"} ${r}`; })
     .replace(/\{pastRank\}/g, rankCommon(s.legacy.rank))
     .replace(/\{pastAge\}/g, String(s.legacy.age))
     .replace(/\{pastOrigin\}/g, inSentence(originName(s.legacy.origin)))
@@ -206,15 +214,15 @@
   id: "hall_legend", weight: 30, once: true, days: 10,
   requires: { chapter: ["awakened", "ascended"], flags: { all: ["legacy_legend"] } },
   title: "A Story You Grew Up On",
-  text: "Everybody in this city knows about {past}. You first heard the story when you were nine. Raised in {pastOrigin}, with the {{gift}} of {pastAspect}. Lived {pastAge} years. Then: {pastCause}.\n\nAt the next table, an old {{r2}} is telling it to two {{r0s}}. He's getting it wrong.",
+  text: "Everybody in this city knows about {past}. {pastHeard}. Raised in {pastOrigin}, with the {{gift}} of {pastAspect}. Lived {pastAge} years. Then: {pastCause}.\n\nAt the next table, an old {{r2}} is telling it to two {{r0s}}. He's getting it wrong.",
   choices: [
     { label: "Correct him.", hint: "Perception",
       check: { stat: "perception", dc: 10, dcScale: 2 },
       success: { text: "You tell it properly, with the embarrassing parts left in. The two {{r0s}} forget to eat. In a few months, some of this might keep them alive.", effects: { stats: { perception: 1, renown: 2 } } },
       failure: { text: "Halfway through, you realise that you don't know if your version is true either. The old man buys you a drink.", effects: { stats: { willpower: 1 } } } },
-    { label: "Think about the mistake that killed them.", hint: "Cunning",
+    { label: "Think about how it ended.", hint: "Cunning",
       effects: { stats: { cunning: 1, vitality: 1 } },
-      text: "You go over the end again and again. {pastRank}, and still they went on when they should have turned back. You won't make that mistake. You'll make a different one." },
+      text: "{pastLesson}" },
     { label: "It's only a story. Finish your drink.", effects: { stats: { willpower: 1 } },
       text: "You pay and go home. You've got your own life to get on with." },
   ],

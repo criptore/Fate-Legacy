@@ -236,7 +236,7 @@
   /* The card's top line: the attribute rolled, with hints on. */
   function statLine(c) {
     if (!showStatHints) return "";
-    if (c.check) return (Engine.statDef(c.check.stat)?.name ?? c.check.stat) + aidHint(c);
+    if (c.check) return `${Engine.statDef(c.check.stat)?.name ?? c.check.stat} ${Math.floor(S.stats[c.check.stat] ?? 0)}${aidHint(c)}, difficulty ${Engine.dcOf(S, c)}`;
     return STATS.some(d => d.name === c.hint) ? c.hint : "";
   }
 
@@ -262,12 +262,13 @@
   const likely = p => p < 0.15 ? "unlikely" : p < 0.35 ? "a real risk" : p <= 0.5 ? "about even" : p < 0.8 ? "more likely than not" : "almost certain";
   function dangerOf(c) {
     if (!S) return "";
-    const { win, die } = c.check ? Engine.forecast(S, c) : { win: 1, die: 0 };
+    const { win, die, bleeds } = c.check ? Engine.forecast(S, c) : { win: 1, die: 0 };
     const lines = [];
     if (c.check && win < 0.05) lines.push("Hopeless as you are now");
     else if (c.check && win <= 0.3) lines.push("A long shot");
-    if (die) lines.push(seesOdds() ? `Can kill you: ${Math.max(1, Math.round(die * 100))}%` : `Can kill you: ${likely(die)}`);
-    if (Engine.wouldBleedOut(S, c)) lines.push(c.check ? "Failing would finish you: your wounds are too deep" : "This would finish you: your wounds are too deep");
+    /* One figure, wounds included. */
+    if (die) lines.push(`${bleeds ? "You're badly hurt, so any miss kills you. Risk" : "Can kill you"}: ${seesOdds() ? `${Math.max(1, Math.round(die * 100))}%` : likely(die)}`);
+    if (!c.check && Engine.wouldBleedOut(S, c)) lines.push("This would finish you: your wounds are too deep");
     return lines.map(t => `<span class="tarot-danger">${t}</span>`).join("");
   }
   const signed = v => `${v < 0 ? "−" : "+"}${Math.abs(v)}`;
@@ -404,12 +405,11 @@
       const extra = (r.weapon ? `, Weapon ${r.weapon}` : "") + (r.echoDie ? T(`, {{thrall}} ${r.echoRoll} on a d${r.echoDie}`) : "") +
         ".";
       const helped = (r.mods ?? []).filter(m => m.value).map(m => `${escape(m.label)}: ${signed(m.value)}`).join(". ");
-      const source = r.proxy ?? name;
       parts.push(`<div class="roll${out.ok ? "" : " fail"}">
         <span class="vortex"><span class="vortex-core">${r.die}</span></span>
         <span class="roll-txt">
           <span class="roll-head">${escape(name)} check · ${out.ok ? "success" : r.margin < 0 ? `missed by ${-r.margin}` : "failure"}${out.fatal ? ", and that kills" : ""}</span>
-          <span class="roll-line">${r.dice?.length > 1 ? `${r.dice.join(" and ")} on the dice, ${r.die} kept` : `${r.die} on the die`}, ${needed(r)}. ${escape(source)} ${r.stat}${extra}</span>
+          <span class="roll-line">${r.dice?.length > 1 ? `${r.dice.join(" and ")} on the dice, ${r.die} kept` : `${r.die} on the die`}, ${needed(r)}. The difficulty was ${r.dc}, and ${r.proxy ? `${escape(r.proxy)} has ${r.stat}` : `your ${escape(name)} is ${r.stat}`}${extra}</span>
           ${helped ? `<span class="roll-line">${helped}.</span>` : ""}
         </span>
       </div>`);
@@ -521,7 +521,7 @@
   function buildAchievements() {
     const items = [];
     for (const t of S.trials ?? [])
-      items.push({ name:`Conquered: ${t.name}`, desc:TRIAL_TIER_NAME[t.tier] ?? T("{{Trial}}") });
+      items.push({ name:`${Outlived.verb(t)}: ${t.name}`, desc:TRIAL_TIER_NAME[t.tier] ?? T("{{Trial}}") });
     const grade = ASPECT_RANKS.findIndex(r => r.id === S.aspectRank);
     if (grade >= 2)
       items.push({ name:T(`${gradeName(S.aspectRank)}-grade {{Gift}}`), desc:ASPECT_RANKS[grade].note });

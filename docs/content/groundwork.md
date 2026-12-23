@@ -25,6 +25,10 @@ The card says how each roll can go before you take it: win, get out at a price
 as `from`. From the Third Ordeal on, any miss at the end is death, and the
 card says that instead. The Ward cannot be used there.
 
+`die` counts wounds. When a miss would cost more Vitality than you have, every
+miss kills, the card gives that one figure, and dying of a near miss has its own
+text (the `bledOut` hook) instead of "you got out".
+
 Every last scene keeps at least two choices open to everyone.
 
 The road to Paragon without a Third Ordeal (`ms_ancient`) is a personal trial
