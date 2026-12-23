@@ -26,25 +26,24 @@ policies, because they answer three different questions:
   rank ceiling; `skilled` is not, because optimal survival means not climbing.
 
 ```
-random, 4000 lives
-   furthest: Kindled 29.4%  Warden 50.8%  Champion 14.3%  Paragon 4.5%  Archon 0.7%  Luminary 0.0%
-   cause:    ordeal 53.0%  age 25.4%  breach 8.8%  underday 4.9%
+random, 3000 lives
+   furthest: Kindled 26.1%  Warden 53.6%  Champion 14.9%  Paragon 4.6%  Archon 0.6%  Luminary 0.0%
+   cause:    ordeal 58.6%  age 26.6%  wounds 7.2%  breach 4.3%
 
-random, ash wards, 4000 lives
-   furthest: Kindled 26.6%  Warden 56.1%  Champion 13.2%  Paragon 3.5%  Archon 0.3%  Luminary 0.0%
-   cause:    ordeal 43.0%  age 21.0%  breach 13.7%  wounds 12.9%
+random, ash wards, 2000 lives
+   furthest: Kindled 26.7%  Warden 55.6%  Champion 12.9%  Paragon 4.1%  Archon 0.6%
+   cause:    ordeal 53.2%  age 21.7%  wounds 19.1%  breach 3.6%
 
-skilled, 2000 lives
-   furthest: Kindled 3.4%  Warden 28.3%  Champion 43.3%  Paragon 15.2%  Archon 7.8%  Luminary 1.6%  Daystar 0.3%
-   cause:    ordeal 72.9%  breach 8.5%  age 5.3%  lost 3.8%
+skilled, 1200 lives
+   furthest: Kindled 8.3%  Warden 22.7%  Champion 41.1%  Paragon 16.0%  Archon 9.2%  Luminary 1.9%  Daystar 0.5%
+   cause:    ordeal 77.2%  age 11.4%  wounds 6.5%  lost 1.8%
 
-climber, 2000 lives
-   furthest: Kindled 3.3%  Warden 27.0%  Champion 46.1%  Paragon 13.6%  Archon 7.7%  Luminary 1.3%  Daystar 0.9%
-   cause:    ordeal 70.1%  breach 10.3%  age 5.3%  wounds 4.4%
+climber, 1200 lives
+   furthest: Kindled 8.9%  Warden 26.7%  Champion 39.6%  Paragon 14.6%  Archon 7.2%  Luminary 2.2%  Daystar 0.5%
+   cause:    ordeal 77.3%  age 11.2%  wounds 5.9%  breach 1.7%
 
-climber, using tools, 1200 lives
-   furthest: Kindled 3.5%  Warden 16.0%  Champion 38.2%  Paragon 16.8%  Archon 12.3%  Luminary 7.0%  Daystar 6.0%
-   cause:    ordeal 77.5%  breach 5.0%  age 4.1%
+climber, using tools, 300 lives
+   furthest: Kindled 9.0%  Warden 11.3%  Champion 36.3%  Paragon 14.7%  Archon 12.3%  Luminary 9.0%  Daystar 7.3%
 ```
 
 (v0.8.0, Bastion origin unless said, each life a player's first.) `climber+tools` also arms Powers,
@@ -57,9 +56,13 @@ What moved since v0.6, and why:
 - **Fewer Breaches, more Ordeals.** A rank now holds six to nine new scenes
   before the next Well instead of the same Breach again and again, and a
   recurring scene comes once per rank, so Ordeals are what kills climbers.
-- **Fewer certain rolls.** Nine rolls in ten used to pass on a 2 or better. The
-  best choice in ordinary life now sits between 60% and 90%, and wounds take
-  several scenes to heal.
+- **Growing shows.** What a check asks for depends on the rank and the kind of
+  threat, not on who is asking (`dcOf`). It used to follow the attribute (30
+  against 25, 95 against 89), so a roll was as hard after a century of training as
+  before it. In ordinary life the number needed on the die now runs from 2 or 3 for
+  an attribute you built up to 8 or 9 for one you did not, at every rank.
+- **The first deadly miss outside an Ordeal only wounds.** Deaths at Breaches fell
+  from 9% to about 4% at random, and deaths of wounds rose.
 - **No more hopeless endings.** The last roll of a Third Ordeal was 12% at
   best on average, whatever you had done. It is about 30% on average now, and around
   40% for whoever won the rolls before it and found something out (`RANGE` in
@@ -67,7 +70,7 @@ What moved since v0.6, and why:
 - **No last roll is a formality.** The die itself has to show 4 to 6 from the
   Second Ordeal on, whatever you bring (`LEAST`), and the two strongest tools
   work once in each. A player who uses everything reached Daystar in 12% of lives
-  before that, and in 6 to 7% now.
+  before that, and in 6 to 7% afterwards.
 - **Paragon is still rare**, and playing well with what you carry is what gets
   you there.
 

@@ -236,7 +236,10 @@
   /* The card's top line: the attribute rolled, with hints on. */
   function statLine(c) {
     if (!showStatHints) return "";
-    if (c.check) return `${Engine.statDef(c.check.stat)?.name ?? c.check.stat} ${Math.floor(S.stats[c.check.stat] ?? 0)}${aidHint(c)}, difficulty ${Engine.dcOf(S, c)}`;
+    if (c.check) {
+      const { need } = Engine.forecast(S, c);
+      return `${Engine.statDef(c.check.stat)?.name ?? c.check.stat} ${Math.floor(S.stats[c.check.stat] ?? 0)}${aidHint(c)} · ${need > 10 ? "can't succeed" : `${need} or more`}`;
+    }
     return STATS.some(d => d.name === c.hint) ? c.hint : "";
   }
 
@@ -250,24 +253,31 @@
   }
 
   /* What you have armed for this roll, card by card: shown whatever the
-     hints toggle says, because it is the answer to "is this worth it?". */
+     hints toggle says, because it is the answer to "is this worth it?".
+     Everything else that counts is under "What counts" (detailsOf). */
+  const ruleLine = r => typeof r.show === "string" ? r.show : `${r.say ?? r.label}: ${signed(r.value)}`;
   function armedOf(c) {
     if (!c.check || !S) return "";
-    const deadly = Engine.forecast(S, c).die > 0;
-    return Engine.rulesFor(S, c, true).filter(r => r.show || deadly && r.value && !r.noted)
-      .map(r => typeof r.show === "string" ? r.show : `${r.say ?? r.label}: ${signed(r.value)}`).join(". ");
+    return Engine.rulesFor(S, c, true).filter(r => r.show).map(ruleLine).join(". ");
+  }
+  function detailsOf(c) {
+    if (!c.check || !S) return [];
+    return [...cardNotes(c).filter(n => n.detail).map(n => n.detail),
+      ...Engine.rulesFor(S, c, true).filter(r => r.value && !r.show && !r.noted).map(ruleLine)];
   }
   /* A choice that can end your life says so, always, and how likely that is
      in words. The number is for those who can read the odds. */
   const likely = p => p < 0.15 ? "unlikely" : p < 0.35 ? "a real risk" : p <= 0.5 ? "about even" : p < 0.8 ? "more likely than not" : "almost certain";
   function dangerOf(c) {
     if (!S) return "";
-    const { win, die, bleeds } = c.check ? Engine.forecast(S, c) : { win: 1, die: 0 };
+    const { win, die, bleeds, warned } = c.check ? Engine.forecast(S, c) : { win: 1, die: 0 };
     const lines = [];
     if (c.check && win < 0.05) lines.push("Hopeless as you are now");
     else if (c.check && win <= 0.3) lines.push("A long shot");
     /* One figure, wounds included. */
     if (die) lines.push(`${bleeds ? "You're badly hurt, so any miss kills you. Risk" : "Can kill you"}: ${seesOdds() ? `${Math.max(1, Math.round(die * 100))}%` : likely(die)}`);
+    /* js/modules/close-call.js */
+    if (warned) lines.push("A bad miss will nearly kill you. The next one after that will");
     if (!c.check && Engine.wouldBleedOut(S, c)) lines.push("This would finish you: your wounds are too deep");
     return lines.map(t => `<span class="tarot-danger">${t}</span>`).join("");
   }
@@ -302,13 +312,14 @@
     }
     return `<span class="tarot-stat">${escape(statLine(c))}</span>
       <span class="tarot-label">${escape(Engine.told(c.label, S))}${flav ? `<span class="tarot-hint">${escape(flav)}</span>` : ""}</span>
-      ${cardNotes(c).map(n => `<span class="tarot-note">${escape(n)}</span>`).join("")}
+      ${cardNotes(c).filter(n => !n.detail).map(n => `<span class="tarot-note">${escape(n)}</span>`).join("")}
+      ${detailsOf(c).map(n => `<span class="tarot-note tarot-detail">${escape(n)}</span>`).join("")}
       <span class="tarot-armed">${escape(armedOf(c))}</span>
       ${dangerOf(c)}
       <span class="tarot-odds">${escape(oddsOf(c))}</span>`;
   }
 
-  let redrawCards = () => {};
+  let redrawCards = () => {}, showDetails = false;
   addEventListener("fatelegacy:armed", () => redrawCards());
 
   function renderEvent(ev) {
@@ -346,6 +357,20 @@
     const n = cards.children.length;
     cards.dataset.n = n >= 5 ? 3 : n;
     el.choices.appendChild(cards);
+    /* One tap for everything that adds to a roll or takes from it. */
+    if (ev.choices.some(c => Engine.choiceAvailable(S, c) && detailsOf(c).length)) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "btn btn-ghost details-toggle";
+      const paint = () => {
+        cards.classList.toggle("more", showDetails);
+        more.textContent = showDetails ? "Hide what counts" : "What counts on each roll";
+        more.setAttribute("aria-expanded", String(showDetails));
+      };
+      more.onclick = () => { showDetails = !showDetails; paint(); };
+      paint();
+      el.choices.appendChild(more);
+    }
     /* Arming anything changes what the cards promise: redraw them. */
     redrawCards = () => {
       for (const b of cards.querySelectorAll(".tarot")) b.innerHTML = cardHTML(ev.choices[b.dataset.i]);
@@ -361,7 +386,7 @@
      saved, so reloading the page does not change it. */
   function askAgain(i, tools) {
     for (const b of el.choices.querySelectorAll(".tarot")) { b.disabled = true; b.classList.add(+b.dataset.i === i ? "picked" : "spent"); }
-    for (const n of el.choices.querySelectorAll(".ability-bar")) n.remove();
+    for (const n of el.choices.querySelectorAll(".ability-bar, .details-toggle")) n.remove();
     const t = S.thrown;
     el.outcome.className = "outcome fail";
     el.outcome.innerHTML = `<div class="roll fail"><span class="vortex"><span class="vortex-core">${t.die}</span></span>
@@ -375,10 +400,22 @@
     el.next.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  /* What the die had to show, everything counted. The bar itself moves with
-     your attribute (Engine.dcOf), so quoting it read as "growing buys
-     nothing". */
-  const needed = r => { const n = r.die - r.margin; return n > 10 ? "and no face was high enough" : `${Math.max(2, n)} or more needed`; };
+  /* What the die had to show, everything counted, and behind a tap the sum
+     that led there, in points of the die. */
+  const needed = r => r.need > 10 ? "No number was high enough." : `You needed ${r.need} or more.`;
+  function sumOf(r) {
+    const name = escape(r.proxy ?? Engine.statDef(r.statId)?.name ?? r.statId), asked = r.dc - r.stat;
+    const eased = v => v ? `${Math.abs(v)} ${v > 0 ? "easier" : "harder"}` : "no difference";
+    return [
+      r.usual == null ? `The last roll depends on how strong you are: it starts at ${asked}.`
+        : `An average person of your rank needs ${r.usual}.`,
+      r.usual == null ? null : `${name} ${r.stat}: ${eased(r.usual - asked)}.`,
+      r.weapon ? `Weapon: ${eased(r.weapon)}.` : null,
+      r.echoDie ? T(`Your {{thrall}}, ${r.echoRoll} on a d${r.echoDie}: ${eased(r.echoRoll)}.`) : null,
+      ...(r.mods ?? []).filter(m => m.value).map(m => `${escape(m.label)}: ${eased(m.value)}.`),
+      r.least && r.need === r.least ? `This roll never needs less than ${r.least}.` : null,
+    ].filter(Boolean).map(t => `<li>${t}</li>`).join("");
+  }
 
   function resolve(i, late) {
     if (late === undefined && EV.choices[i].check) {
@@ -395,22 +432,19 @@
       b.onclick = null;
       b.classList.add(+b.dataset.i === i ? "picked" : "spent");
     }
-    for (const n of el.choices.querySelectorAll(".ability-bar")) n.remove();
+    for (const n of el.choices.querySelectorAll(".ability-bar, .details-toggle")) n.remove();
     redrawCards = () => {};
 
     const parts = [];
     if (out.rollInfo) {
       const r = out.rollInfo;
       const name = Engine.statDef(r.statId)?.name ?? r.statId;
-      const extra = (r.weapon ? `, Weapon ${r.weapon}` : "") + (r.echoDie ? T(`, {{thrall}} ${r.echoRoll} on a d${r.echoDie}`) : "") +
-        ".";
-      const helped = (r.mods ?? []).filter(m => m.value).map(m => `${escape(m.label)}: ${signed(m.value)}`).join(". ");
       parts.push(`<div class="roll${out.ok ? "" : " fail"}">
         <span class="vortex"><span class="vortex-core">${r.die}</span></span>
         <span class="roll-txt">
-          <span class="roll-head">${escape(name)} check · ${out.ok ? "success" : r.margin < 0 ? `missed by ${-r.margin}` : "failure"}${out.fatal ? ", and that kills" : ""}</span>
-          <span class="roll-line">${r.dice?.length > 1 ? `${r.dice.join(" and ")} on the dice, ${r.die} kept` : `${r.die} on the die`}, ${needed(r)}. The difficulty was ${r.dc}, and ${r.proxy ? `${escape(r.proxy)} has ${r.stat}` : `your ${escape(name)} is ${r.stat}`}${extra}</span>
-          ${helped ? `<span class="roll-line">${helped}.</span>` : ""}
+          <span class="roll-head">${escape(name)} · ${out.ok ? "success" : r.margin < 0 ? `missed by ${-r.margin}` : "failure"}${out.fatal ? ", and that kills" : ""}</span>
+          <span class="roll-line">${r.dice?.length > 1 ? `${r.dice.join(" and ")} on the dice, ${r.die} kept` : `${r.die} on the die`}. ${needed(r)}</span>
+          <details class="roll-sums"><summary>Why ${r.need > 10 ? "not" : r.need}?</summary><ul>${sumOf(r)}</ul></details>
         </span>
       </div>`);
       if (out.soaked) parts.push(`<div class="note">Your armour saved you ${out.soaked} Vitality.</div>`);
@@ -444,18 +478,19 @@
     (el.outcome.hidden ? next : el.outcome).scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  /* What the First Ordeal made of you, one thing at a time: a column of
-     numbers is no way to find out that your Gift is one of the rarest. */
+  /* What the First Ordeal made of you, in two pages: what you got, and
+     what it costs. A column of numbers is no way to find out that your
+     Gift is one of the rarest, and five clicks in a row are no way either. */
   function reveal(next, rest) {
     const a = ASPECTS.find(x => x.id === S.aspect), f = FLAWS.find(x => x.id === S.flaw);
     const rule = t => t ? `<span class="reveal-rule">${escape(t)}</span>` : "";
     const line = (kicker, name, text, extra) => `<div class="reveal"><span class="reveal-kicker">${escape(kicker)}</span>
       <b class="reveal-name">${escape(name)}</b><span class="reveal-text">${escape(text ?? "")}</span>${extra ?? ""}</div>`;
     const cards = [
-      a && line(T("Your {{gift}}"), a.name, a.desc, rule(globalThis.Natures?.aspect(a.id))),
-      line("How strong it is", gradeName(S.aspectRank), ASPECT_RANKS.find(r => r.id === S.aspectRank)?.note),
+      (a ? line(T(`Your {{gift}} · ${gradeName(S.aspectRank)} grade`), a.name, `${a.desc} ${ASPECT_RANKS.find(r => r.id === S.aspectRank)?.note ?? ""}`, rule(globalThis.Natures?.aspect(a.id))) : "") + [
       ...S.memories.map(id => line(T("You kept {{a relic}}"), MEMORIES[id].name, MEMORIES[id].desc)),
       ...(S.echoes ?? []).map(id => line(T("{{A thrall}} came home with you"), ECHOES[id].name, ECHOES[id].desc)),
+      ].join(""),
       f && line(T("Your {{price}}"), f.name, f.desc, rule(globalThis.Natures?.flaw(f.id))),
     ].filter(Boolean);
     let shown = 0;
@@ -484,7 +519,7 @@
      (js/modules/anchor.js): a last question, answered on the same screen. */
   function over() {
     const ask = Hooks.collect("lastChance", S)[0];
-    if (!ask) return end();
+    if (!ask) return afterwards();
     document.body.classList.remove("in-trial");
     el.trialBar.hidden = true;
     el.kicker.textContent = ask.kicker ?? "";
@@ -505,7 +540,7 @@
       b.innerHTML = `<span class="tarot-stat"></span><span class="tarot-label">${escape(c.label)}</span><span class="tarot-note">${escape(c.note ?? "")}</span>`;
       b.onclick = () => {
         const back = c.run();          // the state to go on with, or nothing
-        if (!back) return end();
+        if (!back) return afterwards();
         S = back;
         Save.write(S);
         step();
@@ -513,6 +548,29 @@
       cards.appendChild(b);
     }
     el.choices.appendChild(cards);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* One more page before the end card: what became of a few of the people
+     in this life (js/modules/afterwards.js). */
+  function afterwards() {
+    const text = globalThis.Afterwards?.text(S);
+    if (!text) return end();
+    Save.write(S);
+    document.body.classList.remove("in-trial");
+    el.trialBar.hidden = true;
+    el.kicker.textContent = "Afterwards";
+    el.title.textContent = "What Became of Them";
+    el.text.textContent = text;
+    el.outcome.hidden = true;
+    el.chooseHead.hidden = true;
+    el.choices.innerHTML = el.next.innerHTML = "";
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn-primary";
+    b.textContent = "Close the book";
+    b.onclick = end;
+    el.next.appendChild(b);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -767,19 +825,25 @@
     mark on people. This week it's your turn: you'll fall asleep and wake up in
     <b>{{a trial}}</b>, a strange place with something wrong in it. Find out
     what, and end it, and you come home stronger. Fail, and you die.</p>
-    <p>Read the scene and pick a card. Some choices are a <b>roll</b>: a ten-sided
-    die plus one of your attributes. If a miss can kill you, the card says so.</p>
+    <p>Read the scene and pick a card. Some choices are a <b>roll</b>: one ten-sided
+    die, and a number to reach. If a miss can kill you, the card says so.</p>
     <p>One game is <b>one life</b>. Many are short, and the next one is
     different.</p>
     <p class="guide-note">Tap an <span class="term-look">underlined word</span> to
     see what it means. The game saves by itself.</p>`;
   const GUIDE_MORE = [
     { title:"Rolls", body:() => `
-      <p class="guide-formula">d10 &nbsp;+&nbsp; attribute &nbsp;≥&nbsp; difficulty</p>
-      <p>You see the exact roll afterwards. A 1 always fails, however strong you
-      are. The game doesn't tell you which attribute a choice uses, so do what
-      your character would do. To see your odds first, turn on <b>Stat hints</b>
-      on the home screen or the Status page.</p>
+      <p class="guide-formula">One ten-sided die, and a number to reach</p>
+      <p>The better you are at something, the lower the number you need. What you
+      train gets easy, and what you ignore gets dangerous. A 1 always fails,
+      however strong you are. After a roll, tap <b>Why</b> to see where the number
+      came from.</p>
+      <p>The game doesn't tell you which attribute a choice uses, so do what
+      your character would do. To see the attribute, the number and your odds
+      first, turn on <b>Stat hints</b> on the home screen or the Status page.</p>
+      <p>Outside {{a trial}}, the first miss that should kill you only takes half
+      the Vitality you have left. The next one kills you, until you reach a new
+      rank.</p>
       <p>Grey choices tell you what would have opened them. Rolls get harder with
       your rank and your age. Inside {{a trial}}, every roll you win makes the
       last one easier, and every roll you lose makes it harder.</p>` },
@@ -937,6 +1001,7 @@
   el.sheet.onclick = e => { if (e.target === el.sheet) closeSheet(); };
   addEventListener("keydown", e => { if (e.key === "Escape" && !el.sheet.hidden) closeSheet(); });
   function quit() {
+    if (S?.dead && Save.read()) { closeSheet(); return end(); }
     if (!S || S.dead) { closeSheet(); Save.clear(); show("home"); return boot(); }
     if (!confirm("Abandon this life? You'll still get its end page and its card, and it goes in the Hall.")) return;
     closeSheet();
@@ -979,12 +1044,16 @@
 
   function boot() {
     const box = Save.read();
-    /* A tab closed between the last roll and the last question. */
-    const open = box?.state && (!box.state.dead || Hooks.collect("lastChance", box.state).length);
-    if (open) {
+    /* The save is only cleared by the end page. A dead life still in it means
+       the tab was closed before that page: Continue goes on to it. */
+    if (box?.state) {
       el.btnContinue.hidden = false;
       el.btnContinue.onclick = () => resume(box.state);
       const r = RANKS[box.state.rank];
+      if (box.state.dead) {
+        el.saveInfo.textContent = `${box.state.name ? `${box.state.name}'s` : "This"} life is over. You haven't seen its last page yet.`;
+        return;
+      }
       const label = box.state.rank === 0 && box.state.chapter === "aspirant" ? T("{{Novice}}") : r.common;
       el.saveInfo.textContent = `${box.state.name ? `${box.state.name}: a` : "A"} life in progress. ${label}, age ${Math.floor(box.state.ageDays / Engine.DAYS_PER_YEAR).toLocaleString()}.`;
     } else {

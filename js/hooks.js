@@ -46,11 +46,19 @@
      abilityUsed(s, tier)           Gift Powers (aspect-abilities.js)
      death(s)                       once, when the life ends
      text(str, s) -> str            every event and outcome text
+     page(str, s, ev) -> str        a scene's own text, before `text`
+     proxyText(s, proxy, out) -> str   the outcome when a Thrall went instead
+     measured(s, choice) -> bool    this roll is measured against the player,
+     bar(dc, s, choice, have) -> dc     and this is where it may move
    UI hooks (browser only):
      choiceBar(S, ev) -> Element[]  above the choices. Dispatch the window
                                     event "fatelegacy:armed" after arming
                                     something, and the cards redraw.
-     cardNote(S, choice) -> str     a line on that choice's card
+     cardNote(S, choice) -> str     a line on that choice's card, or
+                                    { detail: str }, shown only once the
+                                    player asks what counts
+     afterwards(S) -> str           what became of somebody in this life
+                                    (afterwards.js)
      seesOdds(S) -> bool            always show the odds to this character
      create() -> Element[]          the new-life screen, above Begin
      originPicked(origin)           an Origin card was picked there
