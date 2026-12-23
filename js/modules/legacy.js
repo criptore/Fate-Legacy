@@ -84,7 +84,7 @@
     murdered: "was murdered by another Awakened", war: "fell in the war of the Domains",
     chain: "died in the Chain of Nightmares", age: "died of old age, which almost nobody does",
     wounds: "died of their wounds", woven: "wove themselves into the law of the world",
-    beyond: "stepped over the edge of the Dream Realm" };
+    beyond: "stepped over the edge of the Dream Realm", laid_down: "put it all down one day, and walked away" };
 
   const article = w => /^[AEIOU]/.test(w) ? "an" : "a";
   const pastName = e => e.name ? `${e.name}, ${e.byname ? `called ${e.byname}` : `the ${rankCommon(e.rank)} remembered as ${e.epithet ?? "nobody in particular"}`}` : e.epithet ? `the ${rankCommon(e.rank)} remembered as ${e.epithet}` : `${article(rankCommon(e.rank))} ${rankCommon(e.rank)}`;

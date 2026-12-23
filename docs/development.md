@@ -153,7 +153,8 @@ registered with `Pack.add` or `Hooks.on`, and loaded through its own slot in
 ```
 
 **Easing.** A check you are far too good for stops at about 60% (`dcOf`): beyond
-that, one point in eight still counts, up to 80%. Tools, Aspects and mods are
+that, one point in eight still counts, up to 80% (50 to 60% from Saint on, who
+carry more help). Ordinary duty never needs more than a 9 on the die. Tools, Aspects and mods are
 added after it. Whether a miss kills is measured against the plain bar, so
 being strong costs you wounds, not your life. A 1 always fails. At most 2.5
 Vitality heals per scene. A success never takes your last point of Vitality.

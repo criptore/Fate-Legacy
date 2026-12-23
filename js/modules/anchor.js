@@ -20,7 +20,7 @@
     s.anchor = JSON.stringify(rest);
   });
 
-  const here = s => s.anchor && !s.anchorUsed && s.dead && s.currentTrial;
+  const here = s => s.anchor && !s.anchorUsed && s.dead && s.currentTrial && s.causeKind !== "laid_down";
 
   function back(s) {
     const was = JSON.parse(s.anchor);
@@ -39,6 +39,19 @@
       { label: "Let go. This was the end.", run: () => null },
     ],
   } : null);
+
+  /* Said at every step of a Nightmare: two players died believing that they
+     had one. */
+  Hooks.on("choiceBar", s => {
+    if (!s.currentTrial) return null;
+    const line = document.createElement("p");
+    line.className = "anchor-line";
+    line.textContent = s.anchorUsed ? "Your Anchor is spent. If this kills you, it is over."
+      : s.anchor ? "Your Anchor holds. If this kills you, you can go back to the threshold, once."
+      : s.anchorKept ? "Your Anchor was not set for this one. If this kills you, it is over."
+      : "No Anchor in this life. If this kills you, it is over.";
+    return line;
+  });
 
   Hooks.on("sheet", s => s.anchorKept
     ? `<div class="sheet-section">Anchor</div><div class="sheet-line"><span>${s.anchorUsed ? "Spent" : "Holding"}</span><span>${s.anchorUsed ? "You came back from one Nightmare already." : "If a Nightmare kills you, you can go back to its threshold, once."}</span></div>` : null);

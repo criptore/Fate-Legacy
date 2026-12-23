@@ -94,11 +94,29 @@
     return [...(g ? [{ label: g > 0 ? "Ground gained" : "Ground lost", value: g }] : []), ...boons(s, c)];
   });
 
+  /* The three ways a last roll can go, said before it is rolled. */
+  function stakes(s, c) {
+    const { from } = Engine.forecast(s, c);
+    if (from === 1) return "Last roll: win, or die here";
+    const price = `${Engine.statDef(c.check.stat).name} −${SCAR[s.currentTrial.tier]} for good`;
+    return from == null ? `Last roll. Miss: ${price}` : `Last roll. Miss by ${from === 2 ? "1" : from === 3 ? "1 or 2" : `1 to ${from - 1}`}: ${price}. By ${from} or more: death`;
+  }
+
+  /* The same, in words, above the cards. */
+  Hooks.on("choiceBar", (s, ev) => {
+    if (!s.currentTrial || !isLast(ev)) return null;
+    const p = document.createElement("p");
+    p.className = "anchor-line";
+    p.textContent = ev.choices.some(c => c.failure?.effects?.death) ? "This is the last roll in here. Nobody has ever come out of this one on a miss."
+      : "This is the last roll in here. Win it and you are out. A near miss gets you out too, at a price you keep for good. A wide one kills you.";
+    return p;
+  });
+
   const signed = v => `${v < 0 ? "−" : "+"}${Math.abs(v)}`;
   Hooks.on("cardNote", (s, c) => {
     if (!c.check) return null;
     const g = ground(s, c);
-    return [...boons(s, c).map(b => `${b.label}: ${signed(b.value)}`),
+    return [...(isLast(Engine.eventById(s.current)) && s.currentTrial ? [stakes(s, c)] : []), ...boons(s, c).map(b => `${b.label}: ${signed(b.value)}`),
             ...(g ? [`${g > 0 ? "Ground gained" : "Ground lost"}: ${signed(g)}`] : [])];
   });
 
@@ -122,7 +140,7 @@
     if (ok !== false || !tier || !isLast(ev) || fx?.death) return fx;
     const id = c.check.stat, n = SCAR[tier], name = Engine.statDef(id).name;
     s.scars = [...(s.scars ?? []), { trial: s.currentTrial.name, stat: id, n }];
-    out.notes.push(`You got out, and it kept something: ${name} −${n}, for good.`);
+    out.notes.push(`You got out, and not cleanly: it kept something. ${name} −${n}, for good.`);
     return { ...fx, stats: { ...fx?.stats, [id]: (fx?.stats?.[id] ?? 0) - n } };
   });
 

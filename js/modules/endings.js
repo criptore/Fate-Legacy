@@ -15,6 +15,8 @@
   const ENDINGS = [
     E("woven", "Woven In", "You are not in the world any more. You are one of the reasons it works.", "Become a law.", s => s.causeKind === "woven", true),
     E("beyond", "Over The Edge", "You kept walking after the last thing there was.", "Find the end of everything, and take a step.", s => s.causeKind === "beyond", true),
+    E("enough", "Enough", "You closed a small gate on a hill, and went down to see about the clocks.", "Go past the Fifth Nightmare, and choose to stop.", s => s.causeKind === "laid_down" && s.rank >= 5, true),
+    E("laid_down", "Mid-Sentence", "Your cup was still warm. Nobody ever found out where you went.", "Put a life down before it is finished with you.", s => s.causeKind === "laid_down"),
     E("divine", "A God, Briefly", "Briefly, for a god.", "Reach the last rank, and still die.", s => s.rank >= 6, true),
     E("written", "Written Out", "They were very fine last words. They were not yours.", "Let something finish its sentence.", s => /^Written out/.test(s.cause ?? ""), true),
     E("overreach", "Not Your Size", "It was meant for somebody a rank above you, and it could tell.", "Die where you should not have been able to go.", s => s.overreach && s.causeKind === "nightmare", true),

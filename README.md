@@ -67,7 +67,7 @@ home screen and the in-game toolbar.
 - Found a house and be born into it in your next life, with what you left in the
   vault
 - A life of the day, the same for everyone, to compare with friends
-- 27 endings to find, and a picture of each life to keep or share
+- 29 endings to find, and a picture of each life to keep or share
 - Optional sound
 - Soul Cores, Tether, Gate duty and a world that keeps getting more
   dangerous

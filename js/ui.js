@@ -291,7 +291,7 @@
       return `<span class="tarot-stat"></span><span class="tarot-label">${escape(c.label)}</span><span class="tarot-lock">${escape(why)}</span><span class="tarot-odds"></span>`;
     }
     return `<span class="tarot-stat">${escape(statLine(c))}</span>
-      <span class="tarot-label">${escape(Hooks.reduce("text", c.label, S))}${flav ? `<span class="tarot-hint">${escape(flav)}</span>` : ""}</span>
+      <span class="tarot-label">${escape(Engine.told(c.label, S))}${flav ? `<span class="tarot-hint">${escape(flav)}</span>` : ""}</span>
       ${cardNotes(c).map(n => `<span class="tarot-note">${escape(n)}</span>`).join("")}
       <span class="tarot-armed">${escape(armedOf(c))}</span>
       ${dangerOf(c)}
@@ -308,7 +308,7 @@
     el.next.innerHTML = "";
     el.chooseHead.hidden = false;
     el.chooseSub.hidden = !showStatHints;
-    el.title.textContent = Hooks.reduce("text", ev.title ?? "", S);
+    el.title.textContent = Engine.told(ev.title ?? "", S);
     el.text.textContent = Engine.eventText(S, ev) ?? "";
     el.choices.innerHTML = "";
     for (const node of Hooks.collect("choiceBar", S, ev)) el.choices.appendChild(node);
@@ -398,7 +398,7 @@
       parts.push(`<div class="roll${out.ok ? "" : " fail"}">
         <span class="vortex"><span class="vortex-core">${r.die}</span></span>
         <span class="roll-txt">
-          <span class="roll-head">${escape(name)} check · ${out.ok ? "success" : "failure"}</span>
+          <span class="roll-head">${escape(name)} check · ${out.ok ? "success" : r.margin < 0 ? `missed by ${-r.margin}` : "failure"}${out.fatal ? ", and that kills" : ""}</span>
           <span class="roll-line">${r.dice?.length > 1 ? `${r.dice.join(" and ")} on the dice, ${r.die} kept` : `${r.die} on the die`}, ${needed(r)}. ${escape(source)} ${r.stat}${extra}.</span>
         </span>
       </div>`);
@@ -603,7 +603,7 @@
     const KIND = { nightmare:"Died in a Nightmare", gate:"Died at a Gate", dream_realm:"Died in the Dream Realm",
       hollow:"Hollow", lost:"Lost", murdered:"Murdered", war:"Killed in the war of the Domains",
       chain:"Killed by the Chain of Nightmares", age:"Died of the years", wounds:"Died of wounds",
-      ascension:"Unmade on the Path" };
+      ascension:"Unmade on the Path", laid_down:"Walked away" };
     const finalRankLabel = rankLabel();
     el.endRankName.textContent = S.name ? `${S.name} · ${finalRankLabel}` : finalRankLabel;
     renderPips(el.endRankPips, S.rank);
@@ -969,8 +969,12 @@
   el.sheet.onclick = e => { if (e.target === el.sheet) closeSheet(); };
   addEventListener("keydown", e => { if (e.key === "Escape" && !el.sheet.hidden) closeSheet(); });
   function quit() {
-    if (!confirm("Abandon this life?")) return;
-    closeSheet(); Save.clear(); show("home"); boot();
+    if (!S || S.dead) { closeSheet(); Save.clear(); show("home"); return boot(); }
+    if (!confirm("End this life here? It keeps its end page, its card and its place in the Hall.")) return;
+    closeSheet();
+    Farewell.layDown(S);
+    Save.write(S);
+    end();
   }
   /* The phone tab bar and the desktop sidebar carry the same four entries. */
   for (const b of navButtons()) b.onclick = () => {

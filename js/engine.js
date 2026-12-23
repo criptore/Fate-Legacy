@@ -232,14 +232,20 @@ const Engine = (() => {
      1. whatever a choice or a chain put next;
      2. an answer to something you did earlier, once its time has come
         (`later:{ id, in }` in effects);
-     3. a scene whose text this life has not shown yet, or a Seed offer once
-        the chapter has had a few scenes of its own (OFFER_AFTER);
-     4. when a chapter has nothing new left, the years pass in one card
-        (js/modules/pacing.js) instead of the same Gate for the ninth time;
-     5. failing that, something already seen, the least worn first. */
+     3. a scene whose text this life has not shown yet and that this rank has
+        not dealt, or a Seed offer once the chapter has had a few scenes of
+        its own (OFFER_AFTER);
+     4. when a chapter has nothing new left, the next Seed, at once, for
+        whoever is ready for it;
+     5. or else the years pass in one card (js/modules/pacing.js) instead of
+        the same Gate for the ninth time;
+     6. failing that, something already seen, the least worn first. */
   const OFFER_AFTER = 5;
   const texts = ev => 1 + (ev.variants?.length ?? 0);
   const timesSeen = (s, ev) => s.seen[ev.id] ?? 0;
+  /* Recurring scenes come once per rank: the centuries of a Saint had become
+     a rota of the same four cards. */
+  const dealt = (s, ev) => s.dealt?.chapter === s.chapter && !!s.dealt.ids[ev.id];
   const inChapter = s => s.eventCount - (s.chapterFrom ?? 0);
 
   function answerDue(s) {
@@ -270,15 +276,17 @@ const Engine = (() => {
     const previous = s.history[s.history.length - 1];
     if (pool.length > 1) pool = pool.filter(e => e.id !== previous);
 
-    const fresh = pool.filter(e => !isOffer(e) && timesSeen(s, e) < texts(e));
-    const offers = inChapter(s) >= OFFER_AFTER ? pool.filter(isOffer) : [];
-    if (!fresh.length) {
+    const fresh = pool.filter(e => !isOffer(e) && !dealt(s, e) && timesSeen(s, e) < texts(e));
+    const offers = !fresh.length || inChapter(s) >= OFFER_AFTER ? pool.filter(isOffer) : [];
+    if (!fresh.length && !offers.length) {
       const pass = Hooks.collect("wornOut", s)[0];
-      if (pass) return EVENTS.find(e => e.id === pass);
+      const others = pool.some(e => !dealt(s, e));
+      if (pass && (pass !== previous || !others)) return EVENTS.find(e => e.id === pass);
+      if (others) pool = pool.filter(e => !dealt(s, e));
     }
     /* A scene this player has not met in recent lives goes before one they
        have (js/modules/pacing.js). */
-    const from = fresh.length ? [...Hooks.reduce("freshEvents", fresh, s), ...offers] : pool;
+    const from = fresh.length || offers.length ? [...Hooks.reduce("freshEvents", fresh, s), ...offers] : pool;
     /* Six to nine scenes into a rank, the next Seed is what comes. */
     const waited = 3 * (inChapter(s) - OFFER_AFTER + 1);
     const worn = e => isOffer(e) ? Math.max(1, waited) : fresh.length ? Math.pow(0.1, timesSeen(s, e)) : Math.pow(0.4, timesSeen(s, e));
@@ -326,6 +334,8 @@ const Engine = (() => {
     s.lastSeen[ev.id] = s.ageDays;
     s.history.push(ev.id);
     s.eventCount++;
+    if (s.dealt?.chapter !== s.chapter) s.dealt = { chapter: s.chapter, ids: {} };
+    s.dealt.ids[ev.id] = 1;
     (s.lastCount ??= {})[ev.id] = s.eventCount;
     if (s.history.length > 60) s.history.shift();
     Hooks.emit("draw", s, ev);
@@ -772,19 +782,24 @@ const Engine = (() => {
   /* The bar a check must clear: d10 + stat + aid + mods >= dcOf(s, c).
 
      Being far better than a task needs stops helping at about 60%: past that
-     point one part in eight of the surplus counts, up to 80%. The world sends
+     point one part in eight of the surplus counts, up to 80% (a little less
+     from Saint on, who carry more help). The world sends
      you what is worth sending you to. Without this, nine rolls in ten passed
      on a 2 or better, and certain rolls are not choices. Mods (an Ability, an
      Echo, your Aspect) are added after it, so they still push past it. What
      the surplus does buy is safety: whether a miss kills is measured against
      the plain bar (setup), so being strong costs you wounds, not your life.
      Modules may move the bar with the "bar" hook. */
-  const EASY = 5, EASY_FIRST = 3, SPARE = 8;
+  const EASY = [3, 5, 5, 6, 6, 6, 6], SURE = [3, 3, 3, 5, 5, 5, 5], SPARE = 8;
+  /* Outside Nightmares nothing in ordinary duty needs more than a 9 either:
+     a card at 0% beside one at 90% is not a choice. A miss kills as before. */
+  const WORST = 9;
   function dcOf(s, c) {
     const dc = dutyOf(s, c), have = statOf(s, c) + checkAid(s, c).weapon;
     if (c.check.dcSelf) return Hooks.reduce("bar", dc, s, c, have);
-    const easy = s.rank < 1 ? EASY_FIRST : EASY, over = have - dc + easy;
-    return Hooks.reduce("bar", over > 0 ? have + easy - Math.min(Math.max(0, easy - 3), Math.floor(over / SPARE)) : dc, s, c, have);
+    const easy = EASY[s.rank], over = have - dc + easy;
+    if (!s.currentTrial && c.check.dcScale != null && dc - have > WORST) return Hooks.reduce("bar", have + WORST, s, c, have);
+    return Hooks.reduce("bar", over > 0 ? have + easy - Math.min(easy - SURE[s.rank], Math.floor(over / SPARE)) : dc, s, c, have);
   }
   /* The same bar without the easing: for an Echo, which is only itself. */
   const dutyOf = (s, c) => c.check.dcSelf ? statOf(s, c) + c.check.dc
@@ -834,7 +849,10 @@ const Engine = (() => {
       base: stat + aid.weapon + mods.reduce((n, m) => n + m.value, 0) - (proxy ? dutyOf(s, c) : dcOf(s, c)),
       /* How much of the bar is only the easing: a miss by that much is a
          miss, but never the kind that kills. */
-      slack: proxy ? 0 : Math.max(0, dcOf(s, c) - dutyOf(s, c)) };
+      slack: proxy ? 0 : Math.max(s.currentTrial ? 0 : -Infinity, dcOf(s, c) - dutyOf(s, c)),
+      /* Failing this one is death whatever the margin (the last rolls of a
+         Third Nightmare and beyond). */
+      noWayOut: !!c.check && !!c.failure?.effects?.death };
   }
 
   /* The chance, 0 to 1, that a check succeeds (win) or kills (die), before
@@ -853,8 +871,11 @@ const Engine = (() => {
         else if (r.fatal != null && m + r.slack <= -r.fatal && !guarded) die += p / faces;
       }
     }
+    if (r.noWayOut) die = 1 - win;
     if (r.reroll) { die *= 1 - win; win += (1 - win) * win; }
-    return { win, die };
+    /* From how many points short a miss kills; null if it cannot. */
+    const from = r.noWayOut ? 1 : r.fatal == null || guarded ? null : Math.max(1, r.fatal + r.slack);
+    return { win, die, from };
   }
   const odds = (s, c) => forecast(s, c)?.win ?? null;
 
@@ -885,7 +906,7 @@ const Engine = (() => {
       const total = t.die + r.base + echoRoll;
       return s.thrown = { index, at: s.eventCount, ...t, echoRoll, margin: total,
         ok: t.die > 1 && (total >= 0 || t.die >= r.natWin), rerolls: !!r.reroll,
-        kills: r.fatal != null && total + r.slack <= -r.fatal && !(t.die > 1 && t.die >= r.natWin) };
+        kills: r.noWayOut || r.fatal != null && total + r.slack <= -r.fatal && !(t.die > 1 && t.die >= r.natWin) };
     });
   }
 
@@ -958,6 +979,7 @@ const Engine = (() => {
       const branch = out.ok ? c.success : c.failure;
       if (branch) {
         let fx = branch.effects;
+        if (!out.ok && r.noWayOut) out.fatal = true;
         if (r.proxy) fx = byProxy(fx);
         else if (!out.ok && isCombat(c)) { const a = soaked(s, fx, r.soak); fx = a.fx; out.soaked = a.soak; }
         else if (r.soak) fx = soaked(s, fx, r.soak, true).fx;
@@ -985,7 +1007,7 @@ const Engine = (() => {
     checkAid, odds, forecast, throwFor, wouldBleedOut, rulesFor, loseEcho, isOffer, meets, inChapter, addYears: (s, y) => advance(s, y * DAYS_PER_YEAR, true), dcOf, BASE_STATS, clampStat, isCombat, weaponBonus, armorSoak, orgSize, migrate, AID,
     soulClass: s => CLASSES[s.soulClass ?? 0],
     maxClassFor,
-    rank, years, lifeRemaining, lifespanYears, statDef, shown, eventText, era: eraOf,
+    rank, years, lifeRemaining, lifespanYears, statDef, shown, eventText, told, era: eraOf,
     DAYS_PER_YEAR,
     eventById: id => EVENTS.find(e => e.id === id),
   };
