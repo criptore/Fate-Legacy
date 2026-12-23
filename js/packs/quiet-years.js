@@ -179,7 +179,7 @@
   id:"qy_rent", chapter:"awakened", weight:46, once:true, days:14,
   requires:{ flags:{ all:["under_70"] } },
   title:"The Landlord Has An Idea",
-  text:"Your landlord, a small man with a large ring of keys, has put a sign in the front window while you were out.\n\nPROTECTED BY A RESIDENT {{R1}}. ROOMS FROM 900.\n\n\"Four viewings already,\" he says happily. \"The lady on the second floor asked if you do birthdays.\"",
+  text:"Your landlord, a small man with a large ring of keys, has put a sign in the front window while you were out.\n\n{{A r1}} lives here. Rooms from 900. Very safe.\n\n\"Four viewings already,\" he says happily. \"The lady on the second floor asked if you do birthdays.\"",
   choices:[
     { label:"Ask for a cut.", hint:"Cunning. He charges for hot water.",
       check: self("cunning", 5),
@@ -243,7 +243,7 @@
   id:"qy_kid_infected", chapter:"awakened", weight:70, once:true, days:20,
   requires:{ flags:{ all:["qy_kid", "qy_kid_grown"], none:["qy_kid_done"] } },
   title:"He Can't Stop Yawning",
-  text:"There is a young man on your step with a {?qy_dog:grey dog|dog's collar round his wrist}. It takes you a moment. You last saw him on the roof of a bus.\n\n\"I've been tired for nine days,\" says {kid}. He tries to laugh and yawns in the middle of it. \"I looked it up. I know what it is. I thought you might tell me it's something else.\"\n\nIt is not something else. He has perhaps a week before he falls asleep and does not wake up here.",
+  text:"There is a young man on your step with a {?qy_dog:grey dog|dog's collar round his wrist}. It takes you a moment. You last saw him on the roof of a bus.\n\n\"I've been tired since yesterday,\" says {kid}. He tries to laugh and yawns in the middle of it. He has one sleeve pulled down over his hand, and he sees you see it, and pushes it up. The mark is on the inside of the wrist: a fingerprint, much bigger than any finger. \"I looked it up. I know what it is. I thought you might tell me it's something else.\"\n\nIt is not something else. He has perhaps a week before he falls asleep and does not wake up here.",
   choices:[
     { label:"Spend the week teaching him everything.", hint:"Willpower. There is no gentle way to do it in a week.",
       check: self("willpower", 4),
@@ -626,7 +626,7 @@
 {
   id:"qs_island", chapter:"transcendent", weight:40, once:true, days:80,
   title:"Nobody Told Them",
-  text:"There is an island a long way off the shipping lanes with four hundred people on it. No {{rift}} has ever opened there. None of them has ever been taken in their sleep. They have never heard of the Eclipse. They think the lights on the horizon, some nights, are whales.\n\nThey have given you a fish and a place by the fire. An old man asks what the news is.",
+  text:"There is an island a long way off the shipping lanes with four hundred people on it. No {{rift}} has ever opened there. None of them has ever been taken in their sleep. They have never heard of the {{caller}}. They think the lights on the horizon, some nights, are whales.\n\nThey have given you a fish and a place by the fire. An old man asks what the news is.",
   choices:[
     { label:"Tell them the price of fish has gone up.", effects:{ stats:{ tether:3, cunning:1 }, flags:{ add:["qy_island_kept"] } },
       text:"There is uproar. They discuss it until the fire is out. You have not been so well thought of anywhere in a hundred years.\n\nWhen you leave you go round the island once, slowly, a mile out, and make sure of the sea. You do that every few years from then on. It is always whales." },
