@@ -396,7 +396,7 @@
     el.outcome.hidden = false;
     el.next.innerHTML = "";
     const add = (label, cls, run) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.onclick = run; el.next.appendChild(b); };
-    for (const x of tools) add(`Throw again: ${x.name}`, "btn btn-primary", () => resolve(i, x.use()));
+    for (const x of tools) add(`Throw again: ${x.name}${x.breaks ? ". It will break" : ""}`, "btn btn-primary", () => resolve(i, x.use()));
     add("Let it stand", "btn", () => resolve(i, null));
     el.next.scrollIntoView({ behavior: "smooth", block: "center" });
   }

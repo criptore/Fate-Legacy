@@ -55,7 +55,7 @@
      used to run past 12 on a d10, so that nobody could win it however well
      they had prepared, or down to 2. Growth moves you inside the range;
      what you did in there takes you below it. */
-  const RANGE = { first: [3, 6], second: [5, 9], third: [7, 9], fourth: [8, 10], fifth: [9, 11], sixth: [9, 11] };
+  const RANGE = { first: [3, 6], second: [5, 9], third: [7, 9], fourth: [8, 10], fifth: [8, 10], sixth: [8, 10] };
   Hooks.on("measured", (s, c) => {
     const ev = s.currentTrial && RANGE[s.currentTrial.tier] && Engine.eventById(s.current);
     return !!ev && ev.choices.includes(c) && isLast(ev) && !isolated.has(ev.id);
@@ -67,7 +67,7 @@
 
   /* No bonus takes the last roll below this. Two dice, a second throw and
      a Gift that wins on a 9 still help: they change the die, not the sum. */
-  const LEAST = { second: 4, third: 4, fourth: 5, fifth: 6, sixth: 6 };
+  const LEAST = { second: 4, third: 4, fourth: 5, fifth: 5, sixth: 5 };
   Hooks.on("least", (n, s, c) => {
     const ev = s.currentTrial && LEAST[s.currentTrial.tier] && Engine.eventById(s.current);
     return ev && ev.choices.includes(c) && isLast(ev) ? Math.max(n, LEAST[s.currentTrial.tier]) : n;
@@ -75,7 +75,7 @@
 
   /* And no last roll is lost before it is thrown. Whatever went wrong on the
      way, the best way out still open needs MOST at worst, the others MOST + 2. */
-  const MOST = { first: 6, second: 7, third: 7, fourth: 7, fifth: 7, sixth: 7 };
+  const MOST = { first: 6, second: 7, third: 7, fourth: 7, fifth: 6, sixth: 6 };
   const asks = (s, c) => Engine.dcOf(s, c) - Math.floor(s.stats[c.check.stat] ?? 0) - ground(s, c) - boons(s, c).reduce((n, b) => n + b.value, 0);
   Hooks.on("most", (n, s, c) => {
     const ev = s.currentTrial && MOST[s.currentTrial.tier] && Engine.eventById(s.current);

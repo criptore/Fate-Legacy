@@ -67,10 +67,17 @@ What moved since v0.6, and why:
   best on average, whatever you had done. It is about 30% on average now, and around
   40% for whoever won the rolls before it and found something out (`RANGE` in
   `js/modules/groundwork.js`).
-- **No last roll is a formality.** The die itself has to show 4 to 6 from the
+- **No last roll is a formality.** The die itself has to show 4 or 5 from the
   Second Ordeal on, whatever you bring (`LEAST`), and the two strongest tools
   work once in each. A player who uses everything reached Daystar in 12% of lives
   before that, and in 6 to 7% afterwards.
+- **Serious things are always rolled.** What can kill you, an Ordeal and the
+  steps of the story ask for a 3 at least (`SHOW` in `js/engine.js`); only small
+  matters can be "good enough, no roll needed".
+- **Second throws are scarce.** Taking a roll back with one Relic puts all the
+  others of its kind to rest, and one that takes back a death breaks.
+- **No three gentle scenes in a row.** After two scenes where nothing could be
+  lost, the next ones are drawn with 8% of their weight (`js/modules/pacing.js`).
 - **Paragon is still rare**, and playing well with what you carry is what gets
   you there.
 

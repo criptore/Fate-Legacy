@@ -93,5 +93,6 @@
         text: "You buy a small house by a lake, with bad plumbing and a good view. You tell everyone at work that you're not coming back. It takes them a week to believe you. By then you've fixed the plumbing." });
     },
   });
-  globalThis.Farewell = { layDown };
+  globalThis.Farewell = { layDown,
+    another: s => FAR.includes(s.chapter) ? Object.keys(WAYS).find(id => !s.seen[id]) ?? null : null };
 })();

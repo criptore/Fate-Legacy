@@ -87,8 +87,8 @@ call({
       check: self("willpower", 4),
       success:{ text:"There's a long silence, with water in it. \"I did wonder,\" says Tolliver. \"Nobody's been bringing me coffee.\"\n\nYou stay on the line until it's light. In the morning there's a uniform folded on the bridge, dry, with the badge on top. You have to put two people on the canal, after that, and it's never as quiet.", effects:{ stats:{ willpower:3, tether:2 } } },
       failure:{ text:"\"That isn't funny,\" says Tolliver.\n\nThe next night there's no signature. There are three calls from the canal before dawn, and you go to all of them, and all the way there you can hear somebody running, just ahead of you, in wet boots.", effects:{ stats:{ willpower:-2, vitality:-2, renown:1 }, kill:{ rank:2, size:1 } } } },
-    { label:"\"It's me. Go on. I just came to bring you a coffee.\"", effects:{ stats:{ tether:3, cunning:1 }, flags:{ add:["ch_tolliver"] } },
-      text:"You leave it on the railing. When you look back the steam's going sideways, as if somebody was breathing in.\n\nYou get the district to pay for it: one coffee, every night, canal bridge. They think that it's for you. In sixty years nobody drowns there, and nobody ever asks why." },
+    { label:"\"It's me. Go on. I just came to bring you a coffee.\"", effects:{ stats:{ tether:3, cunning:1, willpower:-3 }, flags:{ add:["ch_tolliver"] } },
+      text:"You leave it on the railing. When you look back the steam's going sideways, as if somebody was breathing in.\n\nYou get the district to pay for it: one coffee, every night, canal bridge. They think that it's for you. In sixty years nobody drowns there. Every spring Tolliver asks you, on the radio, when their leave's coming through. You always say that you'll look into it." },
     { label:"Ask how Tolliver does it, all on their own.", hint:"Perception. You've got nine districts to keep quiet.",
       check: self("perception", 5),
       success:{ text:"\"You walk slower,\" says the radio. \"You're all in such a hurry. They hear you hurrying, and they know there's something to be got. Walk as if you live here.\"\n\nYou try it in the harbour, and then in the old town. You walk as if you live there. After a while you do.", effects:{ stats:{ perception:4, renown:2 }, flags:{ add:["ch_tolliver"] } } },
@@ -170,8 +170,8 @@ years("ascended", 6)({
   choices:[
     { label:"Practise every night, until you're good.", effects:{ stats:{ willpower:3, perception:2 } },
       text:"You never are. You've got a swordsman's hands. But in the fifth year you get to the end of something slow without a mistake, and there's a silence, and then a knock on the ceiling from the people underneath.\n\nShe leaves you the piano. It takes six men to bring it up. She's written on the lid, in chalk, inside, where only you'd see: WRISTS." },
-    { label:"Skip the lessons. Carry the shopping, and stay to talk.", effects:{ stats:{ tether:4, cunning:1 } },
-      text:"She was a spy, it turns out. In a small way. She once stole a hat. She tells you things about reading a room that nobody ever taught you, and she always beats you at cards.\n\nAt the end she's got her eyes shut and you think that she's asleep. \"There's a floorboard under the piano,\" says Mrs. Slate. It's the hat." },
+    { label:"Skip the lessons. Carry the shopping, and stay to talk.", effects:{ stats:{ tether:4, cunning:1, renown:-5 } },
+      text:"She was a spy, it turns out. In a small way. She once stole a hat. She tells you things about reading a room that nobody ever taught you, and she always beats you at cards.\n\nAt the end she's got her eyes shut and you think that she's asleep. \"There's a floorboard under the piano,\" says Mrs. Slate. It's the hat.\n\nYou were carrying potatoes up her stairs on the night that they rang you about Pell Street. You got there an hour late. You never told her." },
     { label:"Do your training up there instead. She'll get used to it.", effects:{ stats:{ vitality:3, tether:-1 } },
       text:"She does get used to it. She plays while you train. You hear it come up through the floor, marches for the sword, and something in three-four for the footwork.\n\nOne spring there isn't any music. You've done the whole hour before you notice, and then you go downstairs, and you're four days late." },
   ],
@@ -305,7 +305,7 @@ years("supreme", 200)({
 answer({
   id:"or_song_soup",
   title:"Page Sixty-One",
-  text:"You've bought an old cookery book from a stall in the lower {{fort}}, for the pictures. On page sixty-one there's a recipe for soup, and above the recipe there's a story.\n\nIt's your {{trial}}. It's got the place right, and the weather. A stranger gets away, it says, and then turns round and goes back for the others. When they'd all got out they were hungry, and this is what they ate.\n\nYou don't remember any soup. But it's got a stain on it, just there, at the bottom of the page, in the shape of a hand. You put your hand on it.",
+  text:"You've bought an old cookery book from a stall in the lower {{fort}}, for the pictures. On page sixty-one there's a recipe for soup, and above the recipe there's a story.\n\nIt's your {{trial}}. It's got the place right, and the weather. There's a stranger in it who could have got away, it says, and who stayed for somebody else. When it was over they were hungry, and this is what they ate.\n\nYou don't remember any soup. But it's got a stain on it, just there, at the bottom of the page, in the shape of a hand. You put your hand on it.",
   choices:[
     { label:"Make the soup.", effects:{ stats:{ tether:3, vitality:2 } },
       text:"It's onions, mostly. You eat it standing up at the stove, and halfway down the bowl you've got ash on your face, and somebody's elbow in your ribs, and somebody laughing, and it's morning, and you're all alive.\n\nThen it's just onions. You make it every year on that day. You always make too much." },

@@ -1199,8 +1199,12 @@ const EVENTS = [
   title:"{{A r2}}",
   text:"It's over. The {{well}} pushes you back out into the {{farside}}, and the mark on your wrist burns while a second ring grows around the first.\n\nYou're {{a r2}} now. You have a new power and a stronger {{core}}, and if nothing kills you, you'll live to be three hundred and twenty.\n\nThere's one more change. Until now you had to be asleep to visit the {{farside}}. Now you can just walk in, awake, and walk out again.",
   choices:[
-    { label:"Get up. You're {{a r2}} now.", effects:{ rank:1, chapter:"ascended", stats:{ essence:5, renown:6 }, conquered:true },
-      text:"Your hands feel like somebody else's for a week. Then they're yours again, only stronger." },
+    { label:"Go home, and tell the person who's waiting there.", effects:{ rank:1, chapter:"ascended", stats:{ essence:5, renown:6, tether:2 }, conquered:true },
+      text:"{home} is in the middle of cooking. She makes you turn round, twice, with the spoon in her hand.\n\n\"You don't look any different,\" she says. Then she sees the clock in the hall. It has stopped, and so has the one in the kitchen, and so has her watch." },
+    { label:"Go back to work, and don't tell anybody.", effects:{ rank:1, chapter:"ascended", stats:{ essence:5, renown:3, perception:3 }, conquered:true },
+      text:"It takes them nine days to notice. A child's ball has gone under a parked car, and you pick the car up to have a look." },
+    { label:"Stay where you are, and find out what your hands can do.", effects:{ rank:1, chapter:"ascended", stats:{ essence:7, renown:6, willpower:1 }, conquered:true },
+      text:"They feel like somebody else's. You close them round a rock as big as a pram, and it comes apart like bread.\n\nYou're there until it gets dark. Then you have to work out how to do up your buttons." },
   ]
 },
 
@@ -1430,8 +1434,12 @@ const EVENTS = [
   title:"{{A r3}}",
   text:"It worked. You're {{a r3}}. A third ring closes around the mark on your wrist, and there are only seven people alive who have one.\n\nYou'll live nine hundred years. There's another body waiting inside you, much bigger than this one, and you can feel it but you haven't dared to use it yet. And you don't need {{crossings}} any more: you can step from one world to the other wherever you stand, and take somebody with you.\n\nThe three {{r4s}} spent decades making sure this wouldn't happen. Tonight, somebody has to go and tell them.",
   choices:[
-    { label:"Get up. You're {{a r3}} now.", effects:{ rank:1, chapter:"transcendent", stats:{ essence:8, renown:10 }, conquered:true },
-      text:"You step home in one stride. It's raining, and you're hungry, and the whole city can feel that you're back." },
+    { label:"Go and tell them yourself, tonight.", effects:{ rank:1, chapter:"transcendent", stats:{ essence:8, renown:14 }, conquered:true },
+      text:"{{archon1}} opens the door in slippers. There isn't anybody else up. You hold out your wrist, and it gets looked at for a long time, under the hall light.\n\n\"We had a bet on,\" you're told. \"I said that it'd be you.\" You're not asked in." },
+    { label:"Step home first. Let them find out.", effects:{ rank:1, chapter:"transcendent", stats:{ essence:8, renown:8, tether:3 }, conquered:true },
+      text:"It takes one stride. It's raining, and you're hungry, and the shop on the corner's still open. The man behind the counter has got nosebleeds coming from both sides.\n\n\"Sorry,\" you say. You go and stand further away." },
+    { label:"Try the other body on.", effects:{ rank:1, chapter:"transcendent", stats:{ essence:8, renown:10, vitality:3, tether:-1 }, conquered:true },
+      text:"You do it in a field, so as not to frighten anybody. It takes up most of the field. You can see the sea from up there, and the edge of the world behind it, bending.\n\nWhen you're small again there's a farmer at the gate with a dog that won't come any closer. \"Will that be every week?\" he says." },
   ]
 },
 

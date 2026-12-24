@@ -97,8 +97,8 @@ seen("cd_wolf", "cd_trick", {
   title: "Pull The Other One",
   text: "There's going to be {{a rift}} in the market square in a quarter of an hour. You can feel it in your teeth. There are nine hundred people in it, buying cabbages.\n\n\"Get out!\" you shout. \"All of you! Now!\"\n\nThey laugh. A man selling fish wipes his eyes. \"What is it this time?\" he says. \"Another gas leak?\" You did tell them it was a gas leak, in the spring. Before that you told them it was a film. You've told this town eight different things, one way and another, and they were all very good.",
   choices: [
-    { label: "Tell them another one. A better one.", hint: "Cunning. It'd have to be the best you've ever done.",
-      check: self("cunning", 6),
+    { label: "Tell them another one. A better one.", hint: "Cunning. It'd have to be the best you've ever done. They know all the others.",
+      check: self("cunning", 9),
       success: { text: "You stop. You laugh too. \"All right, you've got me,\" you say. \"There isn't anything. Only don't tell the people round in Chapel Street that they're giving away shoes.\"\n\nThe square's empty in four minutes. They come back very cross about the shoes, and look at where the square was. After that they believe even less of what you say, and they do all of it at once.", effects: { stats: { cunning: 4, renown: 2 }, kill: { rank: 1, size: 3 } } },
       failure: { text: "\"Ooh, that's good,\" says the man with the fish. He calls his wife over to hear it again.\n\nHe's telling it to her when the clock stops. You get two hundred of them out by the arms. He was a big man. You'd got him by the apron.", effects: { stats: { vitality: -5, renown: -4, tether: -2 }, kill: { rank: 1, size: 2 } } } },
     { label: "Tell them the truth. All of it, starting with the film.", hint: "Willpower. You've got fifteen minutes, and you aren't used to it.",

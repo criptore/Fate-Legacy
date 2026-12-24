@@ -560,3 +560,7 @@ textarea.field{resize:vertical}
 .roll-sums{font-size:15px;color:var(--ink-dim)}
 .roll-sums summary{cursor:pointer;width:max-content;padding:4px 0}
 .roll-sums ul{margin:2px 0 0;padding:0 0 0 18px}
+
+/* What is armed says so, and so do the cards it counts for. */
+.hand-ready{margin:0;font-size:15px;color:var(--gold)}
+.tarot:not(:disabled):has(.tarot-armed:not(:empty)){border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}

@@ -280,10 +280,11 @@ const Engine = (() => {
     if (!pool.length) {
       const pass = wornOut();
       if (pass?.id !== previous) return pass;
-      /* The same empty years twice running are worse than a scene from
-         another life: deal those first. */
+      /* The same empty years twice running are better than a scene from another
+         life, word for word. */
+      if (pass) return pass;
       pool = EVENTS.filter(e => eligible(s, e) && e.id !== previous);
-      if (!pool.length) return pass;
+      if (!pool.length) return null;
     }
     /* Never the same event twice running while there is anything else. */
     if (pool.length > 1) pool = pool.filter(e => e.id !== previous);
@@ -849,9 +850,10 @@ const Engine = (() => {
     const adv = own.some(r => r.adv), dis = own.some(r => r.dis);
     /* The least the die itself must show, whatever is added to it: the last
        roll of a deep Ordeal (js/modules/groundwork.js). 0 = no such floor. */
-    /* What can kill you is never a formality: past the first rank it asks for
-       SHOW at least, however good you are. */
-    const least = Hooks.reduce("least", s.rank && c.check.fatal != null ? SHOW : 0, s, c);
+    /* What can kill you, an Ordeal and the steps of the story are never a
+       formality: they ask for SHOW at least, however good you are. */
+    const ev = eventOf(s), serious = c.check.fatal != null || !!s.currentTrial || ev?.scripted && !ev.ambient;
+    const least = Hooks.reduce("least", serious ? SHOW : 0, s, c);
     /* And the most it can be asked to show, whatever is taken from it. */
     const most = Hooks.reduce("most", Infinity, s, c);
     return { proxy, own, aid, stat, dc, mods, least, most, last: measured(s, c),
@@ -875,8 +877,8 @@ const Engine = (() => {
      on the card. */
   const marginFor = (r, d, echoRoll) => d - rawNeed(r, echoRoll);
   /* A 1 always fails, except when there was nothing left to fail: a roll that
-     needs a 2, outside the last roll of an Ordeal, is not a roll. Only what
-     cannot kill you gets that easy (SHOW). */
+     needs a 2, outside the last roll of an Ordeal, is not a roll. Only small
+     matters get that easy (SHOW). */
   const isSure = (r, echoRoll) => !r.last && rawNeed(r, echoRoll) <= 2;
   const passes = (r, d, echoRoll) => isSure(r, echoRoll) || d > 1 && marginFor(r, d, echoRoll) >= 0;
 

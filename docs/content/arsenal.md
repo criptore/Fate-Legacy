@@ -15,6 +15,8 @@ thing, the cards show what it changes, and it is paid for when you roll.
 **Second throws** (a Charm, the Knot) need not be readied. When a roll fails and
 you hold one, the game stops on the die and asks (`Arsenal.late`, `askAgain` in
 `js/ui.js`). The throw is already saved, so reloading does not change it.
+Using one Charm puts all of them to rest, and a Charm that takes back your own
+death breaks (`s.broken`).
 
 The bar lists everything you own, always. What is resting, has no use here, or
 would not improve any roll here (`helps`) is greyed out and says which.

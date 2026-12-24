@@ -243,14 +243,14 @@ ev({
 }),
 ev({
   id: "cq_the_song",
-  title: "The Ones You Went Back For",
-  text: "There's a song that children skip rope to in the lower {{fort}}. You've walked past it a hundred times. Today you hear the words.\n\nThe song is about the place in your {{trial}}. A stranger has already got away, and turns round, and goes back for the others. The girl holding the end of the rope is called Petra Nwosu, and she says that it's very old. Her grandmother's grandmother had it.\n\nIt can't be about you. In the real story, a thousand years ago, nobody came back for them.",
+  title: "The One Who Stayed",
+  text: "There's a song that children skip rope to in the lower {{fort}}. You've walked past it a hundred times. Today you hear the words.\n\nThe song is about the place in your {{trial}}. There's a stranger in it who could have got away, and who stays for somebody else. The girl holding the end of the rope is called Petra Nwosu, and she says that it's very old. Her grandmother's grandmother had it.\n\nIt can't be about you. In the real story, a thousand years ago, nobody stayed.",
   choices: [
     { label: "Ask her to sing it again, and learn it.", effects: { stats: { tether: 2, willpower: 2 } },
       text: "There's a verse about the stranger's face, which is wrong, and one about what the stranger said, which is right, to the word. You go home and don't tell anyone. You hum it on the way into {{rifts}} for the rest of your life." },
     { label: "Find out how old it really is.", hint: "Perception. Somebody must have written it down.",
       check: { stat: "perception", dc: 14, dcScale: 2 },
-      success: { text: "The oldest copy is nine hundred years old. The ink is right, the paper is right. In the margin somebody has written: they said they'd come back, and they did. You sit in the reading room until they put the lamps out.", effects: { stats: { perception: 3, essence: 4 } } },
+      success: { text: "The oldest copy is nine hundred years old. The ink is right, the paper is right. In the margin somebody has written: they could have gone, and they didn't. You sit in the reading room until they put the lamps out.", effects: { stats: { perception: 3, essence: 4 } } },
       failure: { text: "Everybody has it from somebody else. You get as far as a great-aunt in a home by the sea, who takes your hand and says, \"You took your time,\" and won't explain, and may only have meant lunch.", effects: { stats: { perception: 1, tether: 1 } } } },
     { label: "Take the other end of the rope.", effects: { stats: { vitality: 2, tether: 2 } },
       text: "You're asked to leave after ten minutes for being, in Petra Nwosu's professional opinion, far too good at it. It's the best afternoon of that year." },

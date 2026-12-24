@@ -20,7 +20,7 @@
       "They've left a coat for you at the edge of the {{well}}. They leave one for everybody who goes down. There's a rail of them, a long one, and the rest are never collected.\n\nA second ring has burned itself round the first. You're {{a r2}}. You'll live for three hundred and twenty years, and you can walk into the {{farside}} wide awake now, the way that other people walk into a shop.\n\nThe woman who looks after the coats crosses out a number. She's crying, and she's cross about it. \"It's just that you never get to do it,\" she says.",
     ],
     tn_resolve: [
-      "You wake up in a field, and there are cows standing round you in a ring, all facing outwards, as they do when there's a storm. The storm is you.\n\nA third ring has closed round your wrist. There are seven {{r3s}} in the whole world, and nine hundred years in front of you, and another body folded up inside this one, much bigger, that you haven't dared to open.\n\nYou take one step and you're standing in your own kitchen. You've brought a cow.",
+      "You wake up in a field, and there are cows standing round you in a ring, all facing outwards, as they do when there's a storm. The storm is you.\n\nA third ring has closed round your wrist. There are seven {{r3s}} in the whole world, and nine hundred years in front of you, and another body folded up inside this one, much bigger, that you haven't dared to open.\n\nYou don't need {{crossings}} any more. One step, and you could be in your own kitchen. So could a cow, if you were holding on to it.",
       "Somebody has kept a light on. You see it from the other side of the world, and you take one step, and you're there. You don't need {{crossings}} any more.\n\nIt's the night porter at the control room, with a crossword. He looks at your wrist. He counts the rings, twice, moving his lips. \"That's the seventh,\" he says. \"In the world.\" He gets up, and he isn't sure what one does, so he gives you his chair.\n\nNine hundred years. There's something enormous asleep inside you. In a tower a long way from here, three {{r4s}} have just stopped talking.",
     ],
     fv_resolve: [
@@ -277,9 +277,9 @@ last({
   ],
 }),
 last({
-  id:"lt_ennis", requires:{ flags:{ all:["th_ennis"] } },
+  id:"lt_ennis", requires:{ flags:{ all:["th_ennis", "past_60"] } },
   title:"Ennis Hands In The Keys",
-  text:"Ennis has driven the ambulance for forty-one years. He's got a bad back and a good pension. The moustache went grey, and then it came off, and then he grew it again because his wife said that it was like being married to an egg.\n\nIt's his last night. You've asked for him specially. There's nothing on the radio. You sit in the front with the engine running, two old men, except that only one of you is.\n\n\"I've got a confession,\" says Ennis. \"I've never been brave. Not once. I only ever drove.\"",
+  text:"Ennis has driven the ambulance for forty-one years. He's got a bad back and a good pension. The moustache went grey, and then it came off, and then he grew it again because his wife said that it was like being married to an egg.\n\nIt's his last night. You've asked for him specially. There's nothing on the radio. You sit in the front with the engine running, two old colleagues, except that only one of you looks it.\n\n\"I've got a confession,\" says Ennis. \"I've never been brave. Not once. I only ever drove.\"",
   choices:[
     { label:"Tell him how many people he drove.", hint:"Perception. You've kept count. Of course you have.",
       check:self("perception", 4),

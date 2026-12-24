@@ -69,7 +69,7 @@
   function late(s, c) {
     if (!c.check || s.thrown?.ok !== false || s.thrown.rerolls) return [];
     return tools(s).filter(t => !t.why && t.id !== s.armed && t.fits(c) && t.rule(c, true)?.reroll)
-      .map(t => ({ name: t.name, use: () => ({ label: t.name, ...t.rule(c, false) }) }));
+      .map(t => ({ name: t.name, breaks: !!t.breaks && s.thrown.kills, use: () => ({ label: t.name, ...t.rule(c, false) }) }));
   }
 
   /* ---------- resting ---------- */
@@ -93,12 +93,20 @@
   MEMORY_USES.Garment = MEMORY_USES.Armor;
 
   providers.push(s => s.memories.filter(id => MEMORY_USES[MEMORIES[id]?.type]).map(id => {
-    const m = MEMORIES[id], use = MEMORY_USES[m.type], left = restLeft(s, id);
-    return { id: `mem:${id}`, group: Lexicon.text("{{relics}}"), name: m.name, meta: () => use.what, why: left ? resting(left) : null,
-      fits: use.fits,
+    const m = MEMORIES[id], use = MEMORY_USES[m.type], left = restLeft(s, id), breaks = m.type === "Charm";
+    return { id: `mem:${id}`, group: Lexicon.text("{{relics}}"), name: m.name, meta: () => use.what, why: s.broken?.includes(id) ? "Broken" : left ? resting(left) : null,
+      fits: use.fits, breaks,
       rule(c, peek) {
-        if (!peek) { rest(s, id, use.rest); s.memoryUses = (s.memoryUses ?? 0) + 1; }
-        return use.rule(c);
+        if (peek) return use.rule(c);
+        rest(s, id, use.rest);
+        s.memoryUses = (s.memoryUses ?? 0) + 1;
+        if (!breaks) return use.rule(c);
+        /* One second throw at a time, whatever you own. The one that takes back
+           your death breaks. */
+        for (const other of s.memories) if (MEMORIES[other]?.type === "Charm") rest(s, other, use.rest);
+        const saved = s.thrown && !s.thrown.ok && s.thrown.kills;
+        if (saved) (s.broken ??= []).push(id);
+        return { ...use.rule(c), spent: (s2, out) => { if (saved) out.notes.push(`${m.name} broke. It won't work again.`); } };
       } };
   }));
 
@@ -174,10 +182,11 @@
     const paint = () => {
       const open = shut ? "" : groups.includes(tab) ? tab : groups[0];
       bar.innerHTML = `<div class="hand-tabs" role="group" aria-label="What you have at hand"><span class="hand-k">At hand</span>${groups.map(g =>
-        `<button type="button" class="hand-tab" data-g="${esc(g)}" aria-expanded="${g === open}">${esc(g)} ${list.filter(t => t.group === g && !t.why).length}</button>`).join("")}</div>
+        `<button type="button" class="hand-tab" data-g="${esc(g)}" aria-expanded="${g === open}">${esc(g)} ${list.filter(t => t.group === g && !t.why).length || "(no use here)"}</button>`).join("")}</div>
         <div class="hand-list">${list.filter(t => t.group === open).map(t =>
         `<button type="button" class="ability${S.armed === t.id ? " armed" : ""}" data-id="${esc(t.id)}" aria-pressed="${S.armed === t.id}"${t.why ? " disabled" : ""}>
-          <span class="ability-name">${esc(t.name)}</span><span class="ability-meta">${esc(t.why ?? t.meta(ev))}</span></button>`).join("")}</div>`;
+          <span class="ability-name">${esc(t.name)}</span><span class="ability-meta">${esc(t.why ?? t.meta(ev))}</span></button>`).join("")}</div>
+        ${list.some(t => t.id === S.armed) ? `<p class="hand-ready">Ready: ${esc(list.find(t => t.id === S.armed).name)}. Now pick one of the cards with a gold line.</p>` : ""}`;
       for (const b of bar.querySelectorAll(".hand-tab")) b.onclick = () => {
         shut = b.dataset.g === open;
         tab = shut ? "" : b.dataset.g;

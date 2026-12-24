@@ -44,6 +44,9 @@
   Hooks.on("wornOut", s => {
     if (!CHAPTER_OF[s.chapter]) return null;
     if (toTheEnd(s)) return EVENING;
+    /* Where there is no old age, another way to stop (js/modules/farewell.js). */
+    const way = !nextOffer(s) && s.quiet?.[s.chapter] ? globalThis.Farewell?.another(s) : null;
+    if (way) return way;
     const next = s.history[s.history.length - 1] === ID ? nextOffer(s) : null;
     if (!next) return ID;
     for (const [id, n] of missing(s, next)) s.stats[id] = Engine.clampStat(id, s.stats[id] + n, s);
@@ -51,11 +54,10 @@
   });
 
   /* No Well will ever come (turned down for good) and the years have gone by
-     TWICE already: nothing is left to say but how it ends. The rest passes in
+     once already: nothing is left to say but how it ends. The rest passes in
      a line, and "The Last Good Years" is next. */
-  const TWICE = 2;
   function toTheEnd(s) {
-    if (nextOffer(s) || s.evening === s.rank || (s.quiet?.[s.chapter] ?? 0) < TWICE || Engine.lifespanYears(s) == null) return false;
+    if (nextOffer(s) || s.evening === s.rank || (s.quiet?.[s.chapter] ?? 0) < 1 || Engine.lifespanYears(s) == null) return false;
     const years = Math.max(0, Math.floor(left(s) - span(s) * 0.08));
     if (years) Engine.addYears(s, years);
     s.prelude = { id: EVENING, text: years ? `${say(years)[0].toUpperCase() + say(years).slice(1)} go by, a lot like the ones before them.` : "The years go by, a lot like the ones before them." };
@@ -86,7 +88,7 @@
   Hooks.on("kicker", (s, ev) => {
     const n = ev.scripted && !ev.ambient || Engine.isOffer(ev) ? null : wellIn(s);
     if (n == null) return null;
-    return Lexicon.text(`${NTH[s.chapter]} {{well}}: ${n > 9 ? "quiet for now" : n > 5 ? "starting to stir" : n > 2 ? "getting close" : "any day now"}`);
+    return Lexicon.text(`${NTH[s.chapter]} {{trial}}: ${n > 9 ? "quiet for now" : n > 5 ? "starting to stir" : n > 2 ? "getting close" : "any day now"}`);
   });
 
   /* What happened meanwhile, out of what this life actually contains. */
@@ -222,6 +224,12 @@
     const follows = ev.requires?.flags?.all || ev.requires?.flags?.any;
     return ago === 0 || ago > 2 || follows || Engine.isOffer(ev) ? w : w * 0.1;
   });
+
+  /* A scene where nothing can be lost: a visit, a talk, an old neighbour. After
+     two of them running, the next one had better have teeth. */
+  const calm = ev => !ev.choices.some(c => [c, c.success, c.failure].some(b => b?.effects?.kill || b?.effects?.death) || c.check?.fatal != null);
+  Hooks.on("choose", (s, ev) => { if (!ev.scripted) s.calm = calm(ev) ? (s.calm ?? 0) + 1 : 0; });
+  Hooks.on("weight", (w, s, ev) => (s.calm ?? 0) >= 2 && !Engine.isOffer(ev) && calm(ev) ? w * 0.08 : w);
 
   const KNOWN = {
     sl_solstice: Lexicon.text("Then the {{noon}} comes, and the cold, and you wake up in the {{farside}}."),
