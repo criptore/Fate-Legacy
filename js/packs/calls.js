@@ -42,7 +42,7 @@ call({
     { label:"Get the people out of the second car first.", hint:"Perception. The arm can't see. It can feel.",
       check: self("perception", 5),
       success:{ text:"There's a mother and two boys. You show them how to breathe through their mouths. They climb out over the bonnet, one at a time, while the hand opens the glove box and goes through the maps.\n\nBy the time somebody arrives with a real sword it has found the radio, and it's turning the knob backwards and forwards. It seems to like it.", effects:{ stats:{ renown:2, perception:2, tether:1 } } },
-      failure:{ text:"The younger boy sneezes.\n\nYou get your arm in between. You all get out. It takes a surgeon four hours to put your arm back the way it was.", effects:{ stats:{ vitality:-5, renown:2, willpower:1 } } } },
+      failure:{ text:"There are two boys on the back seat, with their mother. The younger one sneezes.\n\nYou get your arm in between. You all get out. It takes a surgeon four hours to put your arm back the way it was.", effects:{ stats:{ vitality:-5, renown:2, willpower:1 } } } },
     { label:"Push the second car into the canal, arm and all.", hint:"It's empty now. You think it's empty.", effects:{ stats:{ cunning:2, vitality:-2, renown:-1 }, kill:{ rank:1, size:2 } },
       text:"It goes through the railing with the hand still inside it, holding on to the steering wheel. The {{rift}} is pulled down after it like a tablecloth.\n\nIt was empty. You find that out afterwards. For about a minute and a half, you don't know." },
   ],
@@ -169,7 +169,7 @@ call({
 call({
   id:"cl_block",
   title:"Six O'Clock",
-  text:"The whole block has gone bad, five floors, and there are orders. At six o'clock they burn it. It's twenty past five.\n\nCaptain Falk shows you the list. Everybody's out except one: flat 9C, Leonie Abt, sixteen, who won't come. She's shouted down that her grandfather can't be moved. The grandfather, says the captain, died on Tuesday.\n\n\"I can't send anybody,\" says the captain. She looks at her watch, and then at you, and then the other way.",
+  text:"The whole block has gone bad, all ten floors of it, and there are orders. At six o'clock they burn it. It's twenty past five.\n\nCaptain Falk shows you the list. Everybody's out except one: flat 9C, Leonie Abt, sixteen, who won't come. She's shouted down that her grandfather can't be moved. The grandfather, says the captain, died on Tuesday.\n\n\"I can't send anybody,\" says the captain. She looks at her watch, and then at you, and then the other way.",
   choices:[
     { label:"Go up and get her.", hint:"Vitality. Nine floors, and the stairs are breathing.",
       check: risk("vitality", 6, 5, "You're on the seventh floor when you smell the petrol. The captain has very accurate watches.", "Burned with the block, on the seventh floor, at six o'clock exactly."),

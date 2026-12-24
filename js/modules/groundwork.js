@@ -42,19 +42,20 @@
              1: { fleet_calf: [2, "You've killed a young one"], fleet_herd: [1, "You know what it is"] },
              2: { fleet_allies: [1, "They trust you with the work"] }, 3: { fleet_charts: [2, "You know the way out"] } },
     qn2_2: { 0: { crown_regent: [2, "One seventh is already yours"] }, 1: { crown_regent: [1, "You've lifted one already"] }, 2: { crown_walked: [2, "They know your face"] } },
+    fs_2:  { 0: { fifth_held: [1, "You're still yourself"] }, 1: { fifth_held: [1, "You're still yourself"] }, 2: { fifth_held: [1, "You're still yourself"] } },
     fv_2:  { 0: { fifth_held: [1, "You're still yourself"] }, 1: { fifth_held: [1, "You're still yourself"] }, 2: { fifth_held: [1, "You're still yourself"] } },
     sx_2:  { 0: { sx_understood: [2, "You know what an ending is for"] }, 1: { sx_forced: [2, "You've ended something here before"] } },
   };
 
   /* How much harder the last roll starts, by tier. */
-  const STEP = { first: 1, second: 4, third: 6, fourth: 5, fifth: 4, sixth: 4 };
+  const STEP = { first: 1, second: 4, third: 4, fourth: 5, fifth: 4, sixth: 4 };
 
   /* What the last roll needs on the die before the ground and what you know
      are counted: [when you are as strong as it gets, when you are not]. It
      used to run past 12 on a d10, so that nobody could win it however well
      they had prepared, or down to 2. Growth moves you inside the range;
      what you did in there takes you below it. */
-  const RANGE = { first: [3, 6], second: [5, 9], third: [8, 10], fourth: [8, 10], fifth: [9, 11], sixth: [9, 11] };
+  const RANGE = { first: [3, 6], second: [5, 9], third: [7, 9], fourth: [8, 10], fifth: [9, 11], sixth: [9, 11] };
   Hooks.on("measured", (s, c) => {
     const ev = s.currentTrial && RANGE[s.currentTrial.tier] && Engine.eventById(s.current);
     return !!ev && ev.choices.includes(c) && isLast(ev) && !isolated.has(ev.id);
@@ -66,7 +67,7 @@
 
   /* No bonus takes the last roll below this. Two dice, a second throw and
      a Gift that wins on a 9 still help: they change the die, not the sum. */
-  const LEAST = { second: 4, third: 5, fourth: 5, fifth: 6, sixth: 6 };
+  const LEAST = { second: 4, third: 4, fourth: 5, fifth: 6, sixth: 6 };
   Hooks.on("least", (n, s, c) => {
     const ev = s.currentTrial && LEAST[s.currentTrial.tier] && Engine.eventById(s.current);
     return ev && ev.choices.includes(c) && isLast(ev) ? Math.max(n, LEAST[s.currentTrial.tier]) : n;

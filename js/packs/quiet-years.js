@@ -50,11 +50,12 @@
 
   /* The first text that names {home} also says who she is, unless it already
      does. A card can be drawn twice on screen, so that text is remembered. */
-  function introduce(str, c) {
+  function introduce(str, c, s) {
     if (!/\{home\}/.test(str)) return str;
-    const key = str.slice(0, 80);
-    if (c.homeTold && c.homeTold !== key) return str;
-    c.homeTold = key;
+    /* Again when it has been a while: a name on its own is nobody. */
+    const key = str.slice(0, 80), now = s.eventCount ?? 0, lately = c.homeTold && now - (c.homeAt ?? 0) < 8;
+    if (c.homeTold !== key && lately) { c.homeAt = now; return str; }
+    c.homeTold = key; c.homeAt = now;
     if (/\{homeRole\}/i.test(str)) return str;
     return str.replace(/\{home\}(?!')([.,;:?!]?)/, (_, end) => `{home}, {homeRole}${end || ","}`);
   }
@@ -62,7 +63,7 @@
   function fill(str, s) {
     if (!str || !s || str.indexOf("{") < 0) return str;
     const c = cast(s), cap = t => t[0].toUpperCase() + t.slice(1);
-    str = introduce(str, c);
+    str = introduce(str, c, s);
     str = str
       .replace(/\{home\}/g, c.home).replace(/\{homeRole\}/g, c.homeRole).replace(/\{HomeRole\}/g, cap(c.homeRole))
       .replace(/\{mateFirst\}/g, c.mate.split(" ")[0]).replace(/\{mate\}/g, c.mate)
@@ -530,7 +531,7 @@
 },
 {
   id:"qm_nursery", chapter:"ascended", weight:44, once:true, days:16,
-  requires:{ flags:{ any:["clan", "sworn_house"] } },
+  requires:{ flags:{ any:["clan", "sworn_house"], all:["past_80"] } },
   title:"The Other One",
   text:"There's an old woman in the hall, in a coat that you had when you were nine.\n\n\"I'm Lettice Boon,\" she says. \"I was you.\" The house had found her in a village. She was the same height. She had all of your lessons, a day after you did, in a room over the stables, so that if you never woke up from your First {{trial}} there'd be somebody to put in the portrait. {home} used to bring her up her supper.\n\n\"Then you came back,\" says Lettice Boon. \"They gave me the coat.\" She can still do your signature. She does it for you, on the back of an envelope. It's better than yours.",
   choices:[

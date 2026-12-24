@@ -162,7 +162,7 @@ Every few points of attribute above the level (`spreadOf`) take one off that num
 and every few below add one, from 2 to 9. So an attribute the player raised makes
 cards clearly easy, and one they neglected makes them dangerous. Until v0.8.0 the
 bar followed the attribute, and growing bought nothing. Tools, Gifts and mods
-are added after it. A 1 always fails, but when a 2 would be enough there is no roll:
+are added after it. A 1 always fails, but when a 2 would be enough there is no roll, unless the choice can kill (then it needs a 3):
 the choice simply works, and says so. Misses are counted from the number on the card.
 
 The last roll of an Ordeal is the exception: it is measured against the player

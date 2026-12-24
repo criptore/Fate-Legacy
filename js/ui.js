@@ -278,7 +278,7 @@
     /* One figure, wounds included. */
     if (die) lines.push(`${bleeds ? "You're badly hurt, so any miss kills you. Risk" : "Can kill you"}: ${seesOdds() ? `${Math.max(1, Math.round(die * 100))}%` : likely(die)}`);
     /* js/modules/close-call.js */
-    if (warned) lines.push("A bad miss will nearly kill you. The next one after that will");
+    if (warned) lines.push("A bad miss leaves you nearly dead. A second one kills you");
     if (!c.check && Engine.wouldBleedOut(S, c)) lines.push("This would finish you: your wounds are too deep");
     return lines.map(t => `<span class="tarot-danger">${t}</span>`).join("");
   }
@@ -452,6 +452,7 @@
       </div>`);
       if (out.soaked) parts.push(`<div class="note">Your armour saved you ${out.soaked} Vitality.</div>`);
     }
+    if (out.echoLost && !S.dead) parts.push(`<div class="fallen"><span class="label-sc">${escape(T("Your {{thrall}} is dead"))}</span><b>${escape(ECHOES[out.echoLost].name)}</b></div>`);
     for (const n of out.notes ?? []) parts.push(`<div class="note">${escape(n)}</div>`);
     if (out.text) parts.push(`<p class="outcome-text">${prose(out.text).replace(/\n/g, "<br>")}</p>`);
     /* One figure per attribute, in whole points. */

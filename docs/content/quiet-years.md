@@ -45,3 +45,6 @@ however strong you are. Fights scale with rank and years like any other Gate.
 (`sh_tiny` and `sh_tiny_again`, `sh_impostor` and `sh_impostor_again`), two
 Memories and an Echo. They exist for variety: two lives in a row should not be
 filled with the same evenings.
+
+The person at home is introduced with their role the first time they are named,
+and again whenever eight scenes have gone by without them.

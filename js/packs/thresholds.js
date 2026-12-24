@@ -24,7 +24,13 @@
   const KEY = "fatelegacy.thresholds";
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
   const write = m => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch {} };
-  const firstLife = () => (globalThis.LegacyHall?.read() ?? []).length === 0;
+  /* New to the words, or to the rank, until a life has got that far: whoever
+     died in their first week has not been told anything yet. Decided at birth,
+     so that a scene says the same thing twice when it is drawn twice. */
+  Hooks.on("newRun", s => { const seen = read(); s.newcomer = !seen.woke; s.unranked = !seen.ranked; });
+  const note = (s, key) => { if (s.seed == null) write({ ...read(), [key]: true }); };
+  Hooks.on("draw", (s, ev) => { if (ev.id === "sl_after") note(s, "woke"); });
+  Hooks.on("effects", (s, fx) => { if (fx.rank && s.rank === 1) note(s, "ranked"); });
   const origin = s => /camp|evac/.test(s.origin) ? "tents" : /clan|sworn/.test(s.origin) ? "house" : "town";
   const roll = () => typeof Rng === "undefined" ? Math.random() : Rng.next();
 
@@ -44,7 +50,7 @@
   function swap(s) {
     if (s.pending === "as_lastnight") s.pending = next(s, "last", allowed(s, LAST));
     else if (s.pending === "fn_resolve") { if (s.lastNight) s.pending = "wk_" + s.lastNight; }
-    else if (s.pending === "sl_return" && !firstLife()) s.pending = next(s, "home", allowed(s, HOME));
+    else if (s.pending === "sl_return" && !s.unranked) s.pending = next(s, "home", allowed(s, HOME));
   }
   Hooks.on("draw", (s, ev) => { if (ev.id.startsWith("ln_")) s.lastNight = ev.id.slice(3); });
   Hooks.on("choose", s => swap(s));
@@ -58,8 +64,8 @@
   const WARDEN = "Something finishes turning under your ribs. You aren't {{r0}} any more. You're {{a r1}}: your {{gift}} has grown a new power, and you'll live to about a hundred and forty if nothing kills you. There's a lot that will try.";
   const WARDEN_AGAIN = "Something finishes turning under your ribs. You're {{a r1}}.";
   Hooks.on("text", (str, s) => !str || str.indexOf("{") < 0 ? str : str
-    .replace("{spark}", () => Lexicon.text(firstLife() ? SPARK : SPARK_AGAIN[(s.eventCount ?? 0) % SPARK_AGAIN.length]))
-    .replace("{warden}", () => Lexicon.text(firstLife() ? WARDEN : WARDEN_AGAIN)));
+    .replace("{spark}", () => Lexicon.text(s.newcomer ? SPARK : SPARK_AGAIN[(s.eventCount ?? 0) % SPARK_AGAIN.length]))
+    .replace("{warden}", () => Lexicon.text(s.unranked ? WARDEN : WARDEN_AGAIN)));
   /* What a Price looks like when it arrives in the middle of something. */
   const MOMENT = {
     sleepless: "Everything goes slow and far away, as it does after five nights without sleep. The edges of the room start to breathe.",
@@ -438,6 +444,6 @@ back({
   });
   /* `Kindled`, the page that explains the winter, is for people who have
      never seen one: always there in a first life, rare after that. */
-  Hooks.on("choose", (s, ev) => { if (ev.id.startsWith("wk_") && firstLife() && !s.dead && !s.pending) s.pending = "sl_after"; });
-  Hooks.on("weight", (w, s, ev) => ev.id === "sl_after" && !firstLife() ? w * 0.05 : w);
+  Hooks.on("choose", (s, ev) => { if (/^wk\d?_/.test(ev.id) && s.newcomer && !s.dead && !s.pending) s.pending = "sl_after"; });
+  Hooks.on("weight", (w, s, ev) => ev.id === "sl_after" && !s.newcomer ? w * 0.05 : w);
 })();

@@ -20,3 +20,7 @@ daily life draws its own from the seed).
   page (`afterwards.js`).
 - Adding a story: a list of scenes made with `scene(...)`, an entry in `ORDER`,
   `FIRST`, `TITLE` and `OPEN`.
+
+In *The binder*, only somebody who picks up the pencil gets the years of circles.
+A failed attempt to draw the circle round the Archon's own table leads to
+`tc_again`, where she offers it a second time.

@@ -8,3 +8,6 @@ A new rank wipes the slate.
 It does not stop wounds that take your last Vitality, a roll whose failure is
 death by itself, or anything inside an Ordeal. In a fight with a Thrall beside
 you, the Thrall steps in first. State: `s.closeCall`.
+
+The First Ordeal of somebody who has never finished a life counts as outside, up
+to its last roll: the first deadly miss there is a warning too.

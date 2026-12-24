@@ -8,7 +8,7 @@
   thing earlier (`BOONS`).
 - **STEP and RANGE.** The last roll starts harder (`STEP`), but what it needs on
   the die, before ground and knowledge, always stays inside a range by tier:
-  5 to 9 in a Second Ordeal, 8 to 10 in a Third. Growing moves you inside the
+  5 to 9 in a Second Ordeal, 7 to 9 in a Third. Growing moves you inside the
   range, what you did in there takes you below it. Before that, a Third could
   need a 12 on a d10 however well you had prepared.
 - **A floor.** From the Second Ordeal on, the die itself has to show 4, 5 or

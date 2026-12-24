@@ -838,6 +838,7 @@ const Engine = (() => {
     return [...Hooks.collect("checkMods", s, c), ...Hooks.collect("rollRules", s, c, !!peek)];
   }
 
+  const SHOW = 3;
   function setup(s, c, rules) {
     const proxy = rules.find(r => r.proxy)?.proxy ?? null;
     const own = rules.filter(r => !proxy || r.withProxy);   // your talents stay home with you
@@ -848,7 +849,9 @@ const Engine = (() => {
     const adv = own.some(r => r.adv), dis = own.some(r => r.dis);
     /* The least the die itself must show, whatever is added to it: the last
        roll of a deep Ordeal (js/modules/groundwork.js). 0 = no such floor. */
-    const least = Hooks.reduce("least", 0, s, c);
+    /* What can kill you is never a formality: past the first rank it asks for
+       SHOW at least, however good you are. */
+    const least = Hooks.reduce("least", s.rank && c.check.fatal != null ? SHOW : 0, s, c);
     /* And the most it can be asked to show, whatever is taken from it. */
     const most = Hooks.reduce("most", Infinity, s, c);
     return { proxy, own, aid, stat, dc, mods, least, most, last: measured(s, c),
@@ -872,7 +875,8 @@ const Engine = (() => {
      on the card. */
   const marginFor = (r, d, echoRoll) => d - rawNeed(r, echoRoll);
   /* A 1 always fails, except when there was nothing left to fail: a roll that
-     needs a 2, outside the last roll of an Ordeal, is not a roll. */
+     needs a 2, outside the last roll of an Ordeal, is not a roll. Only what
+     cannot kill you gets that easy (SHOW). */
   const isSure = (r, echoRoll) => !r.last && rawNeed(r, echoRoll) <= 2;
   const passes = (r, d, echoRoll) => isSure(r, echoRoll) || d > 1 && marginFor(r, d, echoRoll) >= 0;
 

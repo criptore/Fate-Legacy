@@ -921,17 +921,17 @@ const EVENTS = [
 {
   id:"aw_bad_gate", chapter:"awakened", weight:14, cooldown:180, days:60,
   title:"Three Went In",
-  text:"This one is bad. The {{rift}} was open for six hours before anyone noticed, in a district where ninety thousand people live.\n\nThree {{r1s}} have already gone in. Two of them have stopped answering their radios.",
+  text:"Three of them have gone in, and only one of the radios still works. It belongs to somebody called Posy Keane. She's twenty, and she's describing the wallpaper.\n\n\"There's a hall,\" she says. \"There's another hall. Tom's sitting down. He won't get up, and he's got ever so cold.\" She doesn't ask if anybody's coming. The {{rift}} had been open for six hours before anyone noticed it, and there are ninety thousand people living round it. The sergeant's holding the radio out to you as if it was hot.",
   choices:[
     { label:"Go in after them.", hint:"Willpower",
       check:{ stat:"willpower", dc:14, dcScale:2, dcEra:2, fatal:4, fatalKind:"gate",
         fatalText:"You find the second one's body. Then you find what killed him. It isn't tired.",
         fatalCause:"Went in after three {{r1s}} who were already dead." },
-      success:{ text:"You find one of them alive and carry her out. Something old, from the {{dark3}}, follows you as far as the edge of the light. It stops there and watches you go.", effects:{ stats:{ renown:6, vitality:-4, willpower:2 }, kill:{ rank:2, size:1 }, flags:{ add:["went_back_in"] } } },
-      failure:{ text:"You don't find anybody. You barely find the way out. The district is empty by morning, and the {{rift}} burns for a week.", effects:{ stats:{ vitality:-6, willpower:1, renown:-1 }, flags:{ add:["cracked"] } } } },
+      success:{ text:"You go by the wallpaper. Roses, then stripes, then roses. She's in a cupboard with the radio against her chest, and she's still telling it about the shelves.\n\nYou carry her out on your back. Something from the {{dark3}} walks behind you all the way, quite politely, and stops where the light starts. \"It's still there,\" says Posy Keane in your ear. \"It's waving.\"", effects:{ stats:{ renown:6, vitality:-4, willpower:2 }, kill:{ rank:2, size:1 }, flags:{ add:["went_back_in"] } } },
+      failure:{ text:"There are a great many halls. You can hear her on the radio the whole time, and once, you're almost sure, through a wall. Then she says, \"Oh, *there* you are,\" and it isn't to you.\n\nYou only just find the way out. They burn the street for a week.", effects:{ stats:{ vitality:-6, willpower:1, renown:-1 }, flags:{ add:["cracked"] } } } },
     { label:"Close off the streets and wait for {{a r2}}.", hint:"It's the right decision. Nobody will thank you.",
       effects:{ stats:{ perception:2, renown:-2 }, flags:{ add:["held_back"] } },
-      text:"It takes {{a r2}} four hours to get there. You count the screams, then you count the minutes between them." },
+      text:"It takes {{a r2}} four hours to get there. You stay on the radio. She does the skirting boards, and the lamps, and what she had for breakfast. You say \"yes\" and \"go on\".\n\nIn the third hour she says that she's just going to rest her voice for a minute. You say, \"Go on.\"" },
   ]
 },
 {
@@ -1331,20 +1331,20 @@ const EVENTS = [
   id:"ms_suppression", chapter:"ascended", weight:22, once:true, days:200,
   requires:{ stats:{ renown:{ min:14 } }, flags:{ none:["clan"] } },
   title:"An Offer From Above",
-  text:"A man in a very good coat comes to see you. He's polite. He works for the three {{r4s}} who run the {{houses}}, and they've noticed that you're close to a Third {{trial}}.\n\nHis offer is simple. One of the {{lessers}} will give you money, soldiers and protection. In exchange, you wait. You go into your Third {{trial}} when they tell you to.\n\nYou understand what he isn't saying: they will never tell you to. The {{r4s}} don't want any more {{r3s}}. They've been keeping the number low for decades.",
+  text:"A man called Edwin Sorley has come about your future. He's got a very good coat, and he keeps it on.\n\nHe'd like you to stop, he says. You're nearly strong enough for the next {{well}}, and three people would prefer it if you didn't go down it. They run everything, and they got there first, and they don't want company. So there's a house for you, by the sea, with soldiers round it, and more money than you could count. All you have to do is wait until they tell you to go.\n\n\"And when will that be?\" you say. Edwin Sorley looks out of the window. \"It's a lovely house,\" he says.",
   choices:[
     { label:"Accept. You could use the help.",
       effects:{ stats:{ renown:8, essence:4 }, flags:{ add:["clan_owned"] } },
-      text:"You shake his hand. The money comes the same day." },
+      text:"You shake his hand. It's damp. The money comes the same day, in a van.\n\nThere are six bedrooms. In a drawer in the smallest one there's a note from whoever was here before you. It says: *They never ring.*" },
     { label:"Say no politely, and prepare in secret.", hint:"Cunning",
       check:{ stat:"cunning", dc:16, fatal:5, fatalKind:"murdered",
         fatalText:"You thought you were hiding it well. They've been watching people hide things since before you were born.",
         fatalCause:"Killed on the orders of the three {{r4s}}. The papers blamed {{a rift}}." },
-      success:{ text:"For forty years you pretend to be weaker than you are, and it works. When you finally move, nobody important is watching.", effects:{ stats:{ cunning:5, renown:-6 }, flags:{ add:["went_quiet"] }, years:40 } },
-      failure:{ text:"They find out. For eleven years nothing happens. Then everything goes wrong in one month, and it takes you decades to rebuild.", effects:{ stats:{ renown:-10, vitality:-4 }, years:11 } } },
+      success:{ text:"You let a door beat you, in front of witnesses. You ask for help with jars. You keep it up for forty years.\n\nEdwin Sorley comes every spring to have a look at you, and every spring he goes home happier. He retires. The new one doesn't bother to come at all.", effects:{ stats:{ cunning:5, renown:-6 }, flags:{ add:["went_quiet"] }, years:40 } },
+      failure:{ text:"For ten years nothing happens. Then in one month your bank shuts, your street's bought, and everybody you've ever worked with gets a visit.\n\nEdwin Sorley sends flowers. You've lost your house and a good deal of blood, and you have to start again from a rented room.", effects:{ stats:{ renown:-10, vitality:-4 }, years:11 } } },
     { label:"Say no in public, so everyone hears it.",
       effects:{ stats:{ renown:6, willpower:3 }, flags:{ add:["defiant","watched"] } },
-      text:"You read his offer out loud in the square, with his name at the end. People will remember that. So will he." },
+      text:"You read his offer out loud in the square, with all the noughts. You read out his name. He's standing at the front.\n\n\"They'll have my pension for this,\" says Edwin Sorley afterwards. He isn't cross. He asks if you've got a spare room." },
   ]
 },
 {
@@ -1776,20 +1776,20 @@ const EVENTS = [
 {
   id:"sv_chain", chapter:"supreme", weight:26, once:true, days:200,
   title:"{{Disaster}}",
-  text:"It has started. {{Wells}} are opening on top of each other, one inside the next, faster than anyone can close them. People call it the {{disaster}}.\n\nThe {{homeside}} won't survive it. The plan is to move two hundred million people into the {{farside}}, to a refuge that isn't finished yet.\n\nThey need two things from {{a r4}}: someone to hold the line while people leave, and someone to finish the refuge. You can't do both.",
+  text:"Vera Maddox drives a school bus. She has driven it into the {{farside}} forty times since Monday, with the seats taken out, because all the {{wells}} are opening at once, one inside the next, and there won't be a {{homeside}} by the summer. People have started to call it the {{disaster}}.\n\nThere are two hundred million of them still to come. Somebody has to stand in the road behind the last bus. And somebody has to finish the place they're going to, which so far has got one wall and a pump.\n\n\"They said to ask you which,\" says Vera Maddox. She hasn't turned the engine off.",
   choices:[
     { label:"Hold the line.", hint:"Willpower. There's nobody stronger to call.",
       check:{ stat:"willpower", dc:6, dcSelf:true, fatal:2, fatalKind:"chain",
         fatalText:"Something comes through that doesn't have a rank. You're the only thing in the world big enough to slow it down, and you do.",
         fatalCause:"Killed holding the line while two hundred million people escaped." },
-      success:{ text:"You hold it. The people behind you never find out how close it was. They complain about the queues.", effects:{ stats:{ renown:20, vitality:-8, essence:6 }, kill:{ rank:6, size:2 } } },
-      failure:{ text:"You hold it. One whole province doesn't make it out.", effects:{ stats:{ vitality:-14, renown:8 } } } },
+      success:{ text:"You stand in the road for five months. Every forty minutes there's a horn behind you, and it's the same bus.\n\nOne evening it stops, and she opens the door. \"That's everybody,\" says Vera Maddox. You walk backwards up the steps with your sword still out. There's one seat left in it. It's hers. She'd never had it taken out.", effects:{ stats:{ renown:20, vitality:-8, essence:6 }, kill:{ rank:6, size:2 } } },
+      failure:{ text:"You hold it for four months. It needed five.\n\nVera Maddox had gone back for one more load. You find the bus in the spring, on its side, a long way from any road. All its doors are open. You choose to think that that's good.", effects:{ stats:{ vitality:-14, renown:8 } } } },
     { label:"Finish the refuge.", hint:"Cunning",
       check:{ stat:"cunning", dc:6, dcSelf:true, fatal:4, fatalKind:"chain",
         fatalText:"You're far from the front, checking a roof, when the front reaches you.",
         fatalCause:"Killed building a refuge that wasn't finished in time." },
-      success:{ text:"It takes you three hundred years, and there's a bed in it for every one of them. It's the best thing you've ever made.", effects:{ stats:{ renown:16, cunning:8 }, flags:{ add:["built_refuge"] } } },
-      failure:{ text:"Most of it gets built. \"Most of it\" means there's no room for some of them.", effects:{ stats:{ renown:6, willpower:-2 } } } },
+      success:{ text:"You start with the roofs. It takes you three hundred years, and by the end there's a bed in it for every one of them, and a bus garage.\n\nHer bus is still in there. The children are allowed to sit in it on their birthdays, and turn the wheel.", effects:{ stats:{ renown:16, cunning:8 }, flags:{ add:["built_refuge"] } } },
+      failure:{ text:"You run out of roof before you run out of people. You have to stand at the gate and say so.\n\nVera Maddox gets as far as the front of the queue. She looks at how many there are behind her. She turns the bus round.", effects:{ stats:{ renown:6, willpower:-2 } } } },
   ]
 },
 

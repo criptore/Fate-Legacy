@@ -56,7 +56,7 @@
       text:"She passes. She's the best they've had in nine years. Her mother comes to the ceremony, and claps, and doesn't look at you.\n\nDilys Rook gets a phone, and a flat, and a number. Now there are two people you listen out for on the radio." },
     { label:"Tell her to fail it.", effects:{ stats:{ tether:3, renown:-2 } },
       text:"\"They'll know,\" she says. \"Yes,\" you say.\n\nShe gets four out of a hundred. She has to try quite hard. She cuts your hair for the rest of your life, for nothing, and she's terrible at it. Every time there's a siren in the street the scissors stop, and then they start again." },
-    { label:"Have a go at the knot.", hint:"Perception. It's been three months. Nobody else has got it undone.",
+    { label:"Have a go at the knot.", hint:"Perception. Nobody else has got it undone.",
       check:self("perception", 5),
       success:{ text:"It takes you until it's dark. She does her homework on the step. Then the string just falls off, as if it had only wanted somebody to be patient.\n\nThere's something written on the back of the label. It says NOT YET. She reads it, and puts it in her bag, next to the ruler, and goes to pass her exam.", effects:{ stats:{ perception:2, tether:2 } } },
       failure:{ text:"You break two fingernails and a fork. \"It's all right,\" says Dilys Rook. \"I sort of like it, now.\"\n\nShe passes. On her first call out she wears that coat. The other {{r1s}} read the label, and laugh, until she gets to work.", effects:{ stats:{ tether:1, renown:1 } } } },

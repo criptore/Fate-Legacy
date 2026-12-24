@@ -19,6 +19,13 @@
   const at = (chapter, days) => e => ({ chapter, weight: 46, once: true, days, ...e });
   const st = at("transcendent", 70), sv = at("supreme", 150), sc = at("sacred", 400);
 
+  /* She has a Paragon's nine hundred years, and no more. */
+  Hooks.on("draw", s => {
+    if (!s.flags.includes("fy_runa")) return;
+    s.runaFrom ??= s.ageDays;
+    if (s.ageDays - s.runaFrom > 800 * 365 && !s.flags.includes("fy_runa_late")) s.flags.push("fy_runa_late");
+  });
+
   Pack.add({
     id: "far-years",
 
@@ -129,7 +136,7 @@ st({
       failure:{ text:"You only get it half shut. You come up and tell them so, standing in the dairy, with your ears bleeding. It'll hold for a while. It won't hold for ever.\n\n\"How long's a while?\" says Ephraim Dace. You say about two hundred years. They look at each other, and somebody starts to laugh.", effects:{ stats:{ renown:3, vitality:-9 }, kill:{ rank:4, size:1 }, flags:{ add:["fy_sarn_half"] } } } },
     { label:"Don't vote. Ask for a year, and go and live there.", hint:"Cunning. They've asked nine hundred and twelve people to leave, and nobody has asked them why not.",
       check: self("cunning", 5),
-      success:{ text:"It's the bells. Every night at nine they ring the changes, forty minutes, and they've done it for six hundred years. The {{rift}} has never once grown between nine and twenty to ten.\n\nSo now they ring them all day. They've had to make a rota. Sabine Orrell takes Thursdays. She's terrible at it.", effects:{ stats:{ cunning:3, tether:4, renown:4 }, flags:{ add:["fy_sarn_saved", "fy_sarn"] }, years:1 } },
+      success:{ text:"It's the bells. Every night at nine they ring the changes, forty minutes, and they've done it for six hundred years. The {{rift}} has never once grown between nine and twenty to ten.\n\nSo now they ring them all day. They've had to make a rota. Sabine Orrell takes Thursdays. She's terrible at it.", effects:{ stats:{ cunning:3, tether:4, renown:4 }, flags:{ add:["fy_sarn_saved", "fy_sarn_bells", "fy_sarn"] }, years:1 } },
       failure:{ text:"You learn how to shear a sheep, and who isn't speaking to whom. You don't learn anything about the {{rift}}. In the eleventh month it takes the school roof.\n\nThey come to you themselves then, all together, in their good coats. \"We've had the vote,\" says Ephraim Dace. You help them carry the beds.", effects:{ stats:{ tether:2, willpower:-2, renown:1 }, flags:{ add:["fy_sarn_drowned"] }, years:1 } } },
   ],
 }),
@@ -152,7 +159,7 @@ st({
 /* ============================ ARCHON ============================ */
 sv({
   id:"fy_runa_again", weight:64,
-  requires:{ flags:{ all:["fy_runa"] } },
+  requires:{ flags:{ all:["fy_runa"], none:["fy_runa_late"] } },
   title:"She's Sitting On The Gatepost",
   text:"There's a woman on your gatepost. She has grey hair now, and she's {{a r3}}, and there's an army behind her, all the way down the hill.\n\n\"The {{houses}} want your head,\" says Runa Abiodun. \"There are four of you {{r4s}}, and they think that's four too many. They've given me eleven thousand people to go and get it.\" She unwraps a sandwich. \"I said I'd ask you first.\"",
   choices:[
@@ -186,7 +193,7 @@ sv({
 }),
 sv({
   id:"fy_sarn_tram", weight:58,
-  requires:{ flags:{ any:["fy_sarn_saved", "fy_sarn_half"] } },
+  requires:{ flags:{ any:["fy_sarn_bells", "fy_sarn_half"] } },
   title:"Low Sarn Has A Tram",
   text:"The post brings you a letter from Low Sarn. There are six thousand of them now. They've got a tram.\n\nThey'd like to make the valley bigger. There's {{a rift}} under it, they write, but it's been there for ever and nobody minds it. They only want to move one hill. It's signed by the mayor, whose name is Dace.\n\nYou know what's under that hill. You're the last person alive who does.",
   choices:[
@@ -194,7 +201,7 @@ sv({
       check: self("perception", 5),
       success:{ text:"You take the mayor down by the old dairy steps, with a lantern, and you let her look.\n\nShe's sick in a bucket. Then she writes a law on the back of her hand. The hill stays where it is, and every child in Low Sarn gets taken down there once, when they're twelve, and holds your hand.", effects:{ stats:{ perception:3, tether:4, renown:3 } } },
       failure:{ text:"They're very polite. They've made you a cake in the shape of the hill. There's a scale model of the new tram station.\n\nYou move into the dairy. Somebody has to sit on it. You're there for a hundred and forty years, and they never do find out why the old person in the dairy won't move.", effects:{ stats:{ willpower:3, essence:-4 }, years:140 } } },
-    { label:"Finish it. Close it, for good this time.", hint:"Vitality. You weren't strong enough before.",
+    { label:"Finish it. Close it, for good this time.", hint:"Vitality. {?fy_sarn_half:You only got it half shut the last time.|The bells have only ever kept it quiet.}",
       check: archon("vitality", "It has had centuries to grow, too.", "Killed under Low Sarn, finishing something they'd started centuries before."),
       success:{ text:"It takes a night. In the morning you come up through the dairy floor and there's a queue of people waiting for milk.\n\n\"You can have your hill,\" you tell them. They name the tram stop after you. They spell it wrong.", effects:{ stats:{ renown:8, vitality:-5, essence:3 }, kill:{ rank:5, size:2 } } },
       failure:{ text:"You close it, and the hill falls into the hole, and so does the end of the tram line. The six o'clock tram was on it.\n\nThey put up a stone with fourteen names. They leave a space at the bottom, and it takes you some time to understand that it's for you, and that they mean it kindly.", effects:{ stats:{ renown:2, vitality:-9, willpower:-2 }, kill:{ rank:5, size:1 } } } },

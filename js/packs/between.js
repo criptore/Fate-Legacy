@@ -366,8 +366,6 @@ answer({
 
     patch() {
       for (let i = EVENTS.length - 1; i >= 0; i--) if (RETIRED.includes(EVENTS[i].id)) EVENTS.splice(i, 1);
-      const quiet = EVENTS.find(e => e.id === "quiet_years");
-      if (quiet) quiet.choices.forEach((c, i) => { if (QUIET[i]) c.text = `{quiet answer ${i}}`; });
       const add = (id, ...texts) => { const e = EVENTS.find(x => x.id === id); if (e) (e.variants ??= []).push(...texts); };
       add("ms_third",
         "There's a hole in the ice on Lake Asher, and it isn't water at the bottom of it. The fishermen have put a barrier round it, and a sign that says THIN.\n\nIt's {{a well}}. The {{trial}} down there is a Third. If you come up again you'll be {{a r3}}, and there are about seven of those in the whole world. Most of the people who go down one of these don't come up. Everybody knows that. One of the fishermen offers you his gloves.",
@@ -377,7 +375,8 @@ answer({
     },
   });
 
-  /* ---------- "The Years Between" says something new each time ---------- */
+  /* ---------- "The Years Between" says something new each time ----------
+     Its choices (js/modules/pacing.js) carry {quiet answer 1} to 3. */
   const QUIET = {
     1: ["Every morning, the same yard, the same hour. You outlive three training dummies and one instructor.",
         "You swim across the harbour and back before breakfast. The ferry captains set their watches by you. One winter there's ice, and you go through it like a spoon through a crust.",
