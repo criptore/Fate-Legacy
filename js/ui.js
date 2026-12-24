@@ -795,7 +795,7 @@
     h += Hooks.collect("sheet", S).join("");
     carry += `<div class="sheet-section">Record</div>${h}</section>`;
 
-    return `<div class="fiche">${id}${nature}${carry}</div>`;
+    return `<div class="fiche">${id}${nature}${carry}</div><p class="sheet-quit"><button type="button" class="btn" data-quit>Abandon this life</button></p>`;
   }
 
   const navButtons = () => document.querySelectorAll(".sb-nav button, .tabbar button");
@@ -810,6 +810,7 @@
   function openSheet() {
     el.sheetBody.innerHTML = sheetHTML();
     el.sheet.hidden = false;
+    el.sheetBody.querySelector("[data-quit]").onclick = quit;
     el.sheet.querySelector(".sheet").scrollTop = 0;
     markNav("sheet");
   }
@@ -1015,12 +1016,13 @@
     Save.write(S);
     end();
   }
-  /* The phone tab bar and the desktop sidebar carry the same four entries. */
+  /* The phone tab bar and the desktop sidebar carry the same three entries.
+     Ending a life is at the bottom of Status: beside them, it was pressed by
+     mistake. */
   for (const b of navButtons()) b.onclick = () => {
     const what = b.dataset.open;
     if (what === "sheet") openSheet();
     else if (what === "guide") openGuide();
-    else if (what === "quit") quit();
     else closeSheet();
   };
   el.hudVortex.onclick = openSheet;

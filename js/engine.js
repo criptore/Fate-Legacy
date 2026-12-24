@@ -113,8 +113,19 @@ const Engine = (() => {
     const days = Math.round(base * mult);
     s.ageDays += days;
     heal(s, days);
+    drift(s, days);
     drainDivine(s, days);
     checkLifespan(s);
+  }
+
+  /* The people you knew get old while you don't. From a Champion on, every
+     stretch of years wears the Tether thinner, a point for each DRIFT of
+     them and two at most (one for an Archon, whose years go by in
+     hundreds), so keeping it takes some looking after. */
+  const DRIFT = 20;
+  function drift(s, days) {
+    if (s.dead || s.rank < 2 || s.currentTrial) return;
+    s.stats.tether = clampStat("tether", s.stats.tether - Math.min(s.rank > 3 ? 1 : 2, Math.floor(days / DAYS_PER_YEAR / DRIFT)), s);
   }
 
   /* Wounds close over time, up to the best condition this character has ever
@@ -850,9 +861,9 @@ const Engine = (() => {
     const adv = own.some(r => r.adv), dis = own.some(r => r.dis);
     /* The least the die itself must show, whatever is added to it: the last
        roll of a deep Ordeal (js/modules/groundwork.js). 0 = no such floor. */
-    /* What can kill you, an Ordeal and the steps of the story are never a
-       formality: they ask for SHOW at least, however good you are. */
-    const ev = eventOf(s), serious = c.check.fatal != null || !!s.currentTrial || ev?.scripted && !ev.ambient;
+    /* Nothing is a formality once you have a rank, and nothing serious is
+       before that: a roll asks for SHOW at least, however good you are. */
+    const ev = eventOf(s), serious = !!s.rank || c.check.fatal != null || !!s.currentTrial || ev?.scripted && !ev.ambient;
     const least = Hooks.reduce("least", serious ? SHOW : 0, s, c);
     /* And the most it can be asked to show, whatever is taken from it. */
     const most = Hooks.reduce("most", Infinity, s, c);
@@ -878,7 +889,7 @@ const Engine = (() => {
   const marginFor = (r, d, echoRoll) => d - rawNeed(r, echoRoll);
   /* A 1 always fails, except when there was nothing left to fail: a roll that
      needs a 2, outside the last roll of an Ordeal, is not a roll. Only small
-     matters get that easy (SHOW). */
+     matters, before your first rank, get that easy (SHOW). */
   const isSure = (r, echoRoll) => !r.last && rawNeed(r, echoRoll) <= 2;
   const passes = (r, d, echoRoll) => isSure(r, echoRoll) || d > 1 && marginFor(r, d, echoRoll) >= 0;
 

@@ -273,7 +273,7 @@ years("transcendent", 35)({
 years("supreme", 300)({
   id:"yb_parrot",
   title:"The Last One Who Speaks It",
-  text:"One morning you say something out loud, and nobody understands it. It's the language that you grew up with. You've been speaking it to the clerks for years, it turns out, and they've been guessing.\n\nMr. Finch's great-granddaughter looks into it for you. There's one other speaker left alive. It lives in a monastery, in the mountains. It's a hundred and four, and it's a parrot.\n\nIt looks at you with one eye. \"Shut that bloody door,\" it says, in your mother's accent.",
+  text:"One morning you say something out loud, and nobody understands it. It's the language that you grew up with. You've been speaking it to the clerks for years, it turns out, and they've been guessing.\n\nThe youngest of the clerks looks into it for you. There's one other speaker left alive. It lives in a monastery, in the mountains. It's a hundred and four, and it's a parrot.\n\nIt looks at you with one eye. \"Shut that bloody door,\" it says, in your mother's accent.",
   choices:[
     { label:"Shut the door. Pull up a chair.", effects:{ stats:{ tether:7, willpower:1, essence:3 } },
       text:"It used to belong to a sailor's widow. It's got about four hundred words, and most of them are about soup, and weather, and who's a silly girl, then.\n\nYou go up every month. You talk about soup. When it dies you're the only one left, and you find that you've started telling clerks to shut that bloody door, and that they all do it, and that some of them have begun to say it to each other." },

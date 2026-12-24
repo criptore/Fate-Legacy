@@ -141,7 +141,7 @@
   const FLAW_RULES = {
     sleepless: { rule: "Your wounds heal at half speed.", heal: d => d / 2 },
     tether:    { rule: Lexicon.text("Inside {{a trial}} your rolls get +1 while your Tether is 6 or more, and −2 below that."),
-      roll: s => inTrial(s) ? (s.stats.tether >= 6 ? { label: "Someone is waiting", say: "Someone is waiting for you at home", value: 1 } : { label: "Nobody is waiting", say: "Nobody is waiting for you at home", value: -2 }) : null },
+      roll: s => inTrial(s) ? (s.stats.tether >= 6 ? { label: "Someone is waiting", say: "There are people you want to get back to", value: 1 } : { label: "Nobody is waiting", say: "Nobody is waiting for you at home", value: -2 }) : null },
     hunger:    { rule: Lexicon.text("Go three decisions without a kill and your {{core}} starts eating itself: −1 Essence each time. A kill gives +2 more."),
       fx: (s, fx) => { if (fx.kill) { s.fasting = 0; return { ...fx, stats: { ...fx.stats, essence: (fx.stats?.essence ?? 0) + 2 } }; } return fx; },
       after(s, c, out) { s.fasting = (s.fasting ?? 0) + 1; if (s.fasting > 3) wound(s, out, "essence", 1); } },

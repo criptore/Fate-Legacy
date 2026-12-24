@@ -3,7 +3,7 @@
 `js/modules/farewell.js`. Two ways to stop that are not dying, both with
 `causeKind: "laid_down"`:
 
-- **Abandon**, in the menu, now ends the life properly: end page, card, place in
+- **Abandon this life**, at the bottom of Status, now ends the life properly: end page, card, place in
   the Hall, and a house for the next life if one is standing.
 - **Enough**: three decisions after the Fifth Ordeal, a scene asks whether the
   story stops there. There are three (a gate and a village's clocks, a rowing

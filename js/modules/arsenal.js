@@ -119,7 +119,7 @@
 
   providers.push(s => (s.echoes ?? []).map(id => {
     const left = restLeft(s, id);
-    return { id: `echo:${id}`, group: Lexicon.text("{{thralls}}"), name: `Send ${ECHOES[id].name}`, why: left ? resting(left) : null,
+    return { id: `echo:${id}`, group: Lexicon.text("{{thralls}}"), name: `Send ${ECHOES[id].name}`, sends: ECHOES[id].name, why: left ? resting(left) : null,
       meta: () => `Fights in your place, strength ${powerOf(id)}. You take no wounds and learn nothing.`,
       fits: c => Engine.isCombat(c),
       rule: () => ({ proxy: { name: ECHOES[id].name, power: powerOf(id) }, show: Lexicon.text("your {{thrall}} goes, not you"),
@@ -165,6 +165,9 @@
   let tab = null;
   try { tab = localStorage.getItem(TAB_KEY); } catch {}
 
+  /* What pressing it did: the scene stays the same, and it looked broken. */
+  const ready = t => t.sends ? `${esc(t.sends)} will go in, not you.` : `Ready: ${esc(t.name)}.`;
+
   Hooks.on("choiceBar", (S, ev) => {
     const rolls = ev.choices.filter(c => c.check && Engine.choiceAvailable(S, c));
     if (S.dead || !rolls.length) return null;
@@ -186,7 +189,7 @@
         <div class="hand-list">${list.filter(t => t.group === open).map(t =>
         `<button type="button" class="ability${S.armed === t.id ? " armed" : ""}" data-id="${esc(t.id)}" aria-pressed="${S.armed === t.id}"${t.why ? " disabled" : ""}>
           <span class="ability-name">${esc(t.name)}</span><span class="ability-meta">${esc(t.why ?? t.meta(ev))}</span></button>`).join("")}</div>
-        ${list.some(t => t.id === S.armed) ? `<p class="hand-ready">Ready: ${esc(list.find(t => t.id === S.armed).name)}. Now pick one of the cards with a gold line.</p>` : ""}`;
+        ${list.some(t => t.id === S.armed) ? `<p class="hand-ready">${ready(list.find(t => t.id === S.armed))} Now pick one of the cards with a gold line.</p>` : ""}`;
       for (const b of bar.querySelectorAll(".hand-tab")) b.onclick = () => {
         shut = b.dataset.g === open;
         tab = shut ? "" : b.dataset.g;

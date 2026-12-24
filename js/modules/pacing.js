@@ -70,7 +70,7 @@
      next Well opens after DUE scenes, ready or not: the wait has trained you
      up to it. Turning it down buys AGAIN more. What was not dealt is left
      for another life. A line above the title says how close it is. */
-  const DUE = { awakened: 11, ascended: 15, transcendent: 9, supreme: 8, sacred: 8 }, AGAIN = 6;
+  const DUE = { awakened: 11, ascended: 13, transcendent: 8, supreme: 6, sacred: 6 }, AGAIN = 6;
   const NTH = { awakened: "Second", ascended: "Third", transcendent: "Fourth", supreme: "Fifth", sacred: "Sixth" };
   function wellIn(s) {
     if (!DUE[s.chapter] || s.currentTrial) return null;

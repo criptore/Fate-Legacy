@@ -369,10 +369,10 @@ const ACHIEVEMENTS = {
   held_the_sea:       { name:"Nine Seconds",  desc:"Something tried to pull your {{core}} out, and you didn't let it." },
   came_back_for_them: { name:"Went Back",          desc:"In the middle of {{a trial}}, you turned round for someone you could have left behind." },
   faced_it:           { name:"Looked It in the Eye",           desc:"You faced the worst of your First {{trial}} head-on." },
-  outsmarted_it:      { name:"Too Clever", desc:"You won your First {{trial}} by thinking." },
+  outsmarted_it:      { name:"Too Clever", desc:"You worked out what your First {{trial}} really was." },
   walked_toward:      { name:"Walked Towards It",   desc:"Everyone else kept away from the thing in the dark. You went to have a look." },
   blooded:            { name:"Above Your Weight",          desc:"You helped to kill something far stronger than you." },
-  went_first:         { name:"First Across",       desc:"You ran across the Saltglass Flats while everybody else was still thinking about it." },
+  went_first:         { name:"First Across",       desc:"First over the Saltglass Flats, while everybody else was still thinking about it." },
   led:                { name:"Talked Them Down",           desc:"You kept seven people out of a fight that would have killed them." },
   declined_fifth:     { name:"Stayed Behind",     desc:"You turned down the Fifth {{trial}}, because people needed you." },
   seeking_sixth:      { name:"One More",  desc:"You're already {{a r5}}, and you're still looking for the next one." },
@@ -1058,7 +1058,7 @@ const EVENTS = [
   ],
   choices:[
     { label:"Climb down into the {{well}}.", hint:"This is dangerous. There's no way out except winning.", effects:{ nightmare:"second" },
-      text:"The rope burns your hands. At the bottom there's a light, and you let go." },
+      text:"{down the well}" },
     { label:"Not this time. Wait for the next one.", effects:{ stats:{ willpower:1 }, days:200 },
       text:"You watch the others go down. You recognise a few of them. You don't see all of them again." },
     { label:"Never. You'll stay {{a r1}} for life.", hint:"They won't ask you again.", effects:{ stats:{ willpower:2, tether:2 }, flags:{ add:["declined_second"] } },
@@ -1200,11 +1200,11 @@ const EVENTS = [
   text:"It's over. The {{well}} pushes you back out into the {{farside}}, and the mark on your wrist burns while a second ring grows around the first.\n\nYou're {{a r2}} now. You have a new power and a stronger {{core}}, and if nothing kills you, you'll live to be three hundred and twenty.\n\nThere's one more change. Until now you had to be asleep to visit the {{farside}}. Now you can just walk in, awake, and walk out again.",
   choices:[
     { label:"Go home, and tell the person who's waiting there.", effects:{ rank:1, chapter:"ascended", stats:{ essence:5, renown:6, tether:2 }, conquered:true },
-      text:"{home} is in the middle of cooking. She makes you turn round, twice, with the spoon in her hand.\n\n\"You don't look any different,\" she says. Then she sees the clock in the hall. It has stopped, and so has the one in the kitchen, and so has her watch." },
+      text:"{told home}" },
     { label:"Go back to work, and don't tell anybody.", effects:{ rank:1, chapter:"ascended", stats:{ essence:5, renown:3, perception:3 }, conquered:true },
-      text:"It takes them nine days to notice. A child's ball has gone under a parked car, and you pick the car up to have a look." },
+      text:"{told nobody}" },
     { label:"Stay where you are, and find out what your hands can do.", effects:{ rank:1, chapter:"ascended", stats:{ essence:7, renown:6, willpower:1 }, conquered:true },
-      text:"They feel like somebody else's. You close them round a rock as big as a pram, and it comes apart like bread.\n\nYou're there until it gets dark. Then you have to work out how to do up your buttons." },
+      text:"{new hands}" },
   ]
 },
 
@@ -1378,7 +1378,7 @@ const EVENTS = [
   text:"There are only six {{r3s}} in the whole world. Each of them can change the outcome of a war by turning up.\n\n{{A well}} is opening, deep enough to hold a Third {{trial}}. If you win it you become one of them: nine hundred years of life, and a new body you can change into at will.\n\nMost people who try are the best {{r2}} anybody has ever met. Most of them don't come back.",
   choices:[
     { label:"Go down into the {{well}}.", hint:"This is very dangerous. There's no way out except winning.", effects:{ nightmare:"third" },
-      text:"You leave your keys with a neighbour and tell them it might be a while." },
+      text:"{leaving the keys}" },
     { label:"Not this one. Wait for the next.", effects:{ stats:{ willpower:2 }, days:400 },
       text:"It closes again in the spring, with four people still inside." },
   ]

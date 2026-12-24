@@ -262,9 +262,9 @@ price("unspent", {
 
 /* ====================== THE LAST TIME YOU SEE THEM ====================== */
 last({
-  id:"lt_nadia", requires:{ flags:{ all:["th_nadia"] } },
+  id:"lt_nadia", requires:{ flags:{ all:["th_nadia", "past_60"] } },
   title:"The Machine's Still Broken",
-  text:"Nadia Kovar's sixty-eight, and you look thirty. She thinks that it's the funniest thing that ever happened.\n\nShe's in a home by the river. She's got one leg, and a window. You go on Sundays and take her washing away, because she says that the machine there's broken. It isn't. You've seen it. It's got her name on a piece of tape: DO NOT FIX.\n\nThis Sunday the bag's very light. There's only a pair of socks in it. They match.",
+  text:"Nadia Kovar's as old as you are, and you look thirty. She thinks that it's the funniest thing that ever happened.\n\nShe's in a home by the river. She's got one leg, and a window. You go on Sundays and take her washing away, because she says that the machine there's broken. It isn't. You've seen it. It's got her name on a piece of tape: DO NOT FIX.\n\nThis Sunday the bag's very light. There's only a pair of socks in it. They match.",
   choices:[
     { label:"\"You've been paying somebody to wash these.\"", effects:{ stats:{ tether:4 } },
       text:"\"For YEARS,\" says Nadia. She laughs until the nurse comes in.\n\nYou sit with your feet up on her bed. She tells you about the queue in the laundrette, all those people, who had what in which machine. She remembers every single one. She goes in the small hours of Tuesday, and the nurse says that she was in the middle of a list." },

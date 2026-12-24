@@ -80,7 +80,7 @@ the odds of passing, from `Engine.odds()`; hints are off by default (player
 feedback).
 
 Phones get a header (age vortex + VIT/WIL/PER/ESS rings) and a tab bar
-(Story, Status, Guide, Abandon). From 1180px wide the same entries move to
+(Story, Status, Guide). From 1180px wide the same entries move to
 a sidebar with the last two chronicle lines, the scene and the cards sit
 side by side, and Status opens as a full page (`.fiche`) beside the
 sidebar. Inside an Ordeal (`body.in-trial`, from `s.currentTrial`) the

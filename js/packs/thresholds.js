@@ -66,6 +66,46 @@
   Hooks.on("text", (str, s) => !str || str.indexOf("{") < 0 ? str : str
     .replace("{spark}", () => Lexicon.text(s.newcomer ? SPARK : SPARK_AGAIN[(s.eventCount ?? 0) % SPARK_AGAIN.length]))
     .replace("{warden}", () => Lexicon.text(s.unranked ? WARDEN : WARDEN_AGAIN)));
+  /* The steps that every life has: the same card, but not the same words. Which
+     one is kept in the life, and is never the one that this device saw last. */
+  const STEP = {
+    "told home": [
+      "{home} is in the middle of cooking. She makes you turn round, twice, with the spoon in her hand.\n\n\"You don't look any different,\" she says. Then she sees the clock in the hall. It has stopped, and so has the one in the kitchen, and so has her watch.",
+      "{home} is asleep in the chair with the lamp on. You put a blanket over her. You've lifted the chair off the floor, with her in it, before you notice.\n\n\"Put me down,\" she says, with her eyes shut. \"Was it bad?\" You put her down. You say that it was a bit bad.",
+      "{home} asks if you'll live longer now. You tell her how long. She does the sum on the back of an envelope, and then she turns the envelope over.\n\n\"Well, somebody will have to teach you how to iron,\" she says. \"You can't go three hundred years like that.\"",
+      "The door's locked. You turn the key, and it comes off in your hand, and then the handle does, and then the door.\n\n{home} is standing in the hall behind it with an umbrella over her shoulder, ready to hit somebody. She looks at you. She looks at the door. \"You passed, then,\" she says.",
+    ],
+    "told nobody": [
+      "It takes them nine days to notice. A child's ball has gone under a parked car, and you pick the car up to have a look.",
+      "You do four night shifts. On the fifth, the radio says that {{a r2}} would be useful, if anybody knows where to find one. There's a silence. \"It's me,\" you say. \"Sorry. I meant to mention it.\"",
+      "It's the canteen that finds out. You've had six breakfasts and you're looking at a seventh. The woman with the ladle leans over and looks at your wrist. She doesn't say a word to anybody, but from then on there's an extra plate.",
+    ],
+    "new hands": [
+      "They feel like somebody else's. You close them round a rock as big as a pram, and it breaks into crumbs.\n\nYou're there until it gets dark. Then you have to work out how to do up your buttons.",
+      "You jump, to see. You come down on the roof of a bus shelter two streets away. There's a man under it with a newspaper, and he folds it up.\n\n\"Is the 14 still running?\" he says. You can see over all the houses from there. You tell him that it's just turned the corner.",
+      "You call your {{gift}} as you always do, and it comes from much further down. All the birds in the street go up at once. When it's quiet again there's a crack in the road, as long as you are, and it has frost in it.\n\nYou put a cone next to it before you go home.",
+    ],
+    "down the well": [
+      "The rope burns your hands. At the bottom there's a light, and you let go.",
+      "Somebody behind you says good luck, and then says it again, because the first time came out as a squeak. You go in feet first.",
+      "There are steps for the first hundred metres. After that there are holes for your hands. After that you can hear the others breathing above you, and nobody has said a word for an hour.",
+      "You've tied your boots on with string, twice round. It's what you're looking at when the edge goes: your own two feet, and nothing under them.",
+    ],
+    "leaving the keys": [
+      "You leave your keys with a neighbour and tell them it might be a while.",
+      "You turn the gas off. You turn it back on, make some coffee, drink it standing up, and turn it off again. Then you go.",
+      "You've written a letter, in case. You read it again at the edge. It's mostly about the boiler. You put it under a stone, and climb down.",
+    ],
+  };
+  Hooks.on("text", (str, s) => !str || !s || str.indexOf("{") < 0 ? str
+    : str.replace(/\{([a-z ]+)\}/g, (all, k) => STEP[k] ? Engine.told(Lexicon.text(STEP[k][(s.steps ??= {})[k] ??= other(s, k)]), s) : all));
+  function other(s, k) {
+    const seen = read(), last = s.seed == null ? seen.steps?.[k] : null, n = STEP[k].length;
+    const i = last == null ? Math.floor(roll() * n) : (last + 1 + Math.floor(roll() * (n - 1))) % n;
+    if (s.seed == null) write({ ...seen, steps: { ...seen.steps, [k]: i } });
+    return i;
+  }
+
   /* What a Price looks like when it arrives in the middle of something. */
   const MOMENT = {
     sleepless: "Everything goes slow and far away, as it does after five nights without sleep. The edges of the room start to breathe.",

@@ -81,14 +81,14 @@ ev({
 }),
 ev({
   id: "cq_carried_out",
-  title: "Somebody You Carried",
-  text: "You don't recognise her. She has to tell you: the district with ninety thousand people in it, the stairwell, the dust. You had her over one shoulder for twelve floors.\n\nHer name is Ines Calloway. She was a tax inspector then. She's {{a r1}} herself now, and she's come to say she's on your side. She says it the way people tell you there's a parking space.\n\n\"I don't mean it as a thank you,\" she says. \"I mean it as a fact you can use.\"",
+  title: "Somebody Across The Road",
+  text: "You don't recognise her. You never saw her. She has to tell you: the district with ninety thousand people in it, the {{rift}}, the one radio that still worked. She lived across the road. When you went in, she stopped packing and helped her neighbours down the stairs instead.\n\nHer name is Ines Calloway. She was a tax inspector then. She's {{a r1}} herself now, and she's come to say she's on your side. She says it the way people tell you there's a parking space.\n\n\"I don't mean it as a thank you,\" she says. \"I mean it as a fact you can use.\"",
   choices: [
     { label: "Take her with me on the next one.", hint: "Perception. She's new, and she won't say so.",
       check: { stat: "perception", dc: 13, dcScale: 2 },
       success: { text: "She reads {{a rift}} the way she used to read accounts: she looks for the thing that has been left out. She finds it before you do. You split what it was carrying down the middle, and she checks the division.", effects: { stats: { perception: 2, essence: 3, renown: 3 }, kill: { rank: 1, size: 3 }, flags: { add: ["ines"] } } },
       failure: { text: "She freezes in the doorway, for one second, and you take what was meant for her. She apologises in writing. After that she never freezes again, and you have a scar in the shape of her first day.", effects: { stats: { vitality: -4, tether: 1 }, kill: { rank: 1, size: 1 }, flags: { add: ["ines"] } } } },
-    { label: "Tell her to go home and have the life I carried her out for.", effects: { stats: { tether: 2, willpower: 1 } },
+    { label: "Tell her to go home and have the life she got away with.", effects: { stats: { tether: 2, willpower: 1 } },
       text: "\"I did have it,\" Ines says. \"For four years. It was fine.\" She leaves a card with a number on it anyway. You find that you know the number by heart." },
     { label: "Ask what the {{houses}} really do with their money.", effects: { stats: { cunning: 4, renown: -1 }, flags: { add: ["ines"] } },
       text: "Her whole face changes. She has wanted somebody to ask that for years. It takes until two in the morning, and three napkins, and at the end of it you know who owns the building you live in." },

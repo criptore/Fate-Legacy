@@ -23,6 +23,9 @@ them as the first thing they skipped in a second life.
 - `{spark}` and `{warden}` give the full explanation until a life has got that
   far, and one line afterwards. `sl_after`, the page about the winter, follows the
   waking scene until the player has read it once.
+- `{told home}`, `{told nobody}`, `{new hands}`, `{down the well}` and
+  `{leaving the keys}` (`STEP`) are the outcomes that every life passes through,
+  each in several versions. A life never gets the one this device saw last.
 - `{price moment}` describes the player's Price arriving, one line for each
   Price. Also used by `aw_flaw` and `aw_flaw_aspect`.
 

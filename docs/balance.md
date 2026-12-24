@@ -71,9 +71,12 @@ What moved since v0.6, and why:
   Second Ordeal on, whatever you bring (`LEAST`), and the two strongest tools
   work once in each. A player who uses everything reached Daystar in 12% of lives
   before that, and in 6 to 7% afterwards.
-- **Serious things are always rolled.** What can kill you, an Ordeal and the
-  steps of the story ask for a 3 at least (`SHOW` in `js/engine.js`); only small
-  matters can be "good enough, no roll needed".
+- **Nothing is automatic once you have a rank.** Every roll asks for a 3 at least
+  (`SHOW` in `js/engine.js`). Before the first rank only small matters can be
+  "good enough, no roll needed".
+- **Tether has to be looked after.** From a Champion on, every long stretch of
+  years takes a point or two of it (`drift` in `js/engine.js`). It used to sit at
+  20 in every long life.
 - **Second throws are scarce.** Taking a roll back with one Relic puts all the
   others of its kind to rest, and one that takes back a death breaks.
 - **No three gentle scenes in a row.** After two scenes where nothing could be
