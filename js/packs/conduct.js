@@ -37,9 +37,15 @@
     }
   });
 
-  const HEART = { cold: "didn't look back much", warm: "never could walk past anybody", none: "helped some people and not others, and remembered which" };
+  /* Several ways to say each, or every kind player got the same epitaph. */
+  const HEART = {
+    cold: ["didn't look back much", "left before the thanks, and once or twice before the end", "kept a bag packed", "never asked how it turned out"],
+    warm: ["never could walk past anybody", "said yes before they'd finished asking", "always had somebody asleep on the sofa", "gave your gloves away every winter", "knew everybody's mother by name"],
+    none: ["helped some people and not others, and remembered which", "were kind on some days, and people learned which", "did what you'd said you would, and nothing extra"],
+  };
+  const oneOf = (list, s) => list[[...(s.name ?? "") + s.eventCount].reduce((n, ch) => n * 31 + ch.charCodeAt(0) >>> 0, 7) % list.length];
   const HAND = { force: "went through the door before trying the handle", trick: "had a story ready for everybody", watch: "always saw it first, and said so quietly", iron: "wouldn't be moved, not even when it would have been sensible", none: "did it a different way every time" };
-  Hooks.on("endTiles", s => s?.conduct && s.rank >= 1 ? [["What people said about you", `You ${HEART[heart(s.conduct) ?? "none"]}. You ${HAND[manner(s.conduct) ?? "none"]}.`, "wide"]] : null);
+  Hooks.on("endTiles", s => s?.conduct && s.rank >= 1 ? [["What people said about you", `You ${oneOf(HEART[heart(s.conduct) ?? "none"], s)}. You ${HAND[manner(s.conduct) ?? "none"]}.`, "wide"]] : null);
 
   /* For the last page (js/modules/afterwards.js). */
   const LAST = {
@@ -130,7 +136,7 @@ seen("cd_notebook", "cd_watch", {
 }),
 seen("cd_stone", "cd_iron", {
   title: "Lift With Your Knees",
-  text: "\"When did you last let anybody help you with something?\" says Dr. Farida Nasser. She's got your back up on the light box. It's like a picture of a road.\n\nYou think. You really do try. She waits. There's a clock.\n\n\"You held a door shut for nineteen hours,\" she says, reading. \"There were six people in the corridor. They've all told me the same thing. They said, *we did ask*.\" She turns the light off. \"I've got a man outside who'd like to carry your bag to the car. He's waited since ten. You're going to say no, aren't you?\"",
+  text: "On Tuesday night something wanted to come in at the end of a corridor, and you held the door shut. There were six other people in the corridor. They kept asking if you'd like to swap. It took nineteen hours.\n\nNow it's Thursday, and Dr. Farida Nasser has got your back up on the light box. It's like a picture of a road.\n\n\"When did you last let anybody help you with something?\" she says. You think. You really do try. She waits. There's a clock. \"They've all told me the same thing,\" she says. \"They said, *we did ask*.\" She turns the light off. \"I've got a man outside who'd like to carry your bag to the car. He's waited since ten. You're going to say no, aren't you?\"",
   choices: [
     { label: "Let him carry the bag.", hint: "Willpower. It's heavier than the door was.",
       check: self("willpower", 5),

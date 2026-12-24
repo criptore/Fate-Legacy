@@ -17,6 +17,22 @@
       put(c.effects, c, HOW[0]); put(c.success?.effects, c, HOW[1]); put(c.failure?.effects, c, HOW[2]);
     }
   }
+  /* A lock is only worth showing if its key was on the table. When none of
+     the scenes that leave the flag came up in this life, the choice is not
+     greyed out, it is not there. */
+  let sources = null;
+  function findSources() {
+    sources = {};
+    for (const ev of EVENTS) for (const c of ev.choices ?? []) for (const fx of [c.effects, c.success?.effects, c.failure?.effects])
+      for (const f of fx?.flags?.add ?? []) (sources[f] ??= new Set()).add(ev.id);
+  }
+  Hooks.on("hideChoice", (s, c) => {
+    const r = c.requires?.flags;
+    if (!r) return false;
+    if (!sources) findSources();
+    const has = f => s.flags.includes(f), offered = f => has(f) || [...(sources[f] ?? [])].some(id => s.seen[id]);
+    return !!r.all?.some(f => !offered(f)) || !!r.any && !r.any.some(offered);
+  });
   const bare = t => t.replace(/[.…]+$/, "");
   function flagNote(flag) {
     if (flag === "clan" || flag === "sworn_house") return Lexicon.text("Only for someone {{a house}} raised");

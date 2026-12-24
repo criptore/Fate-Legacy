@@ -38,3 +38,11 @@ from 43% to 5%, and scenes of a third life already seen from 74% to 47%. For two
 lives that both reach Paragon, the ambient scenes of the second one from Champion
 on repeat only the byname scene, and the second life runs 43 decisions against
 55.
+
+## The next Well comes by itself
+
+`DUE` in `js/modules/pacing.js` is how many scenes a rank lasts before the next
+Well opens, ready or not: 11 for a Warden, 15 for a Champion, 10 above. The wait
+trains the player up to what the Well asks. "Not yet" buys `AGAIN` (8) more. The
+line above the title says how close it is ("Third Well: getting close"). What was
+not dealt is left for another life.

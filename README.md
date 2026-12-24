@@ -58,7 +58,7 @@ home screen and the in-game toolbar.
   into
 - A Hall of Past Lives: your next character grows up hearing about the last one
 - A life of the day, the same for everyone, to compare with friends
-- 29 endings to find, a picture of each life to keep or share, and optional sound
+- 31 endings to find, a picture of each life to keep or share, and optional sound
 - Achievements and a full life summary on the end screen
 - Autosave, offline play (install it from your browser's "Add to Home
   Screen"), and a day mode

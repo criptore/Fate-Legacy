@@ -270,6 +270,9 @@ const Engine = (() => {
     }
     const answer = answerDue(s);
     if (answer) return answer;
+    /* The next Well, once a rank has had its share of scenes (js/modules/pacing.js). */
+    const due = Hooks.collect("wellDue", s)[0];
+    if (due) return EVENTS.find(e => e.id === due);
 
     const wornOut = () => EVENTS.find(e => e.id === Hooks.collect("wornOut", s)[0]) ?? null;
     let pool = EVENTS.filter(e => eligible(s, e) && !stale(s, e));
@@ -296,7 +299,7 @@ const Engine = (() => {
     /* A scene this player has not met in recent lives goes before one they
        have (js/modules/pacing.js). */
     const from = fresh.length || offers.length ? [...Hooks.reduce("freshEvents", fresh, s), ...offers] : pool;
-    /* Six to nine scenes into a rank, the next Well is what comes. */
+    /* The longer a rank has lasted, the likelier the next Well. */
     const waited = 3 * (inChapter(s) - OFFER_AFTER + 1);
     const worn = e => isOffer(e) ? Math.max(1, waited) : fresh.length ? Math.pow(0.1, timesSeen(s, e)) : Math.pow(0.4, timesSeen(s, e));
     return weighted(from.map(e => ({ e, w: Math.max(0.001, Hooks.reduce("weight", e.weight ?? 10, s, e) * worn(e)) }))).e;
@@ -450,6 +453,9 @@ const Engine = (() => {
     if (fx.kill) deltas.push(...harvest(s, fx.kill));
     if (fx.rank) {
       s.rank = Math.min(RANKS.length - 1, s.rank + fx.rank);
+      /* A new body, and a stronger one: Vitality is spent all along a life
+         and nothing else gave it back. */
+      applyStatBlock(s, { vitality: BODY * fx.rank }, deltas);
       /* Each rank pulls you further from the sunlit world. */
       s.stats.tether = clampStat("tether", s.stats.tether - rank(s).tetherLoss, s);
     }
@@ -476,6 +482,7 @@ const Engine = (() => {
     return deltas;
   }
 
+  const BODY = 4;
   function applyStatBlock(s, block, deltas) {
     for (const [id, d] of Object.entries(block ?? {})) {
       s.stats[id] = clampStat(id, (s.stats[id] ?? 0) + d, s);
@@ -611,7 +618,7 @@ const Engine = (() => {
     const deviation = ORIGINS.find(o => o.id === s.origin)?.deviation ??
       (s.origin === "outskirts" ? 2 : s.origin === "clan" ? -1 : 0);
     const graded = s.appraisal + deviation;
-    let rankIndex = graded >= 8 ? 3 : graded >= 5 ? 2 : graded >= 2 ? 1 : 0;
+    let rankIndex = graded >= 10 ? 3 : graded >= 6 ? 2 : graded >= 2 ? 1 : 0;
     if (rankIndex === 3) {
       /* Only an Ordeal already good enough for Paragon is even considered,
          and then it is mostly a matter of luck. Tuned against tools/sim.js so
@@ -765,13 +772,16 @@ const Engine = (() => {
   /* What a check needs on the die: d10 + stat + aid + mods >= dcOf(s, c).
 
      Every rank has a level its duties are written for (PAR), and that level
-     does not care who is asking. At par, a check needs its HARD number on the
-     die: the plain ones about 5, the worst 8. Every SPREAD points of attribute
-     above par take one off it, every SPREAD below add one, from 2 to 9: so an
+     does not care who is asking. It is what somebody of that rank usually
+     has of the attribute rolled: Willpower grows fast, Vitality hardly does,
+     and one figure for all of them made every feat of strength a lost cause. At par, a check needs its HARD number on the
+     die: the plain ones about 5, the worst 8. Every few points of attribute
+     (spreadOf) above par take one off it, every SPREAD below add one, from 2 to 9: so an
      attribute you have raised makes some cards clearly easy, one you have
      neglected makes them dangerous, and nothing is certain either way. A
      point of attribute weighs less at high ranks because there are more of
-     them to be had.
+     them to be had. When everything counted a 2 would do, there is no roll:
+     you are good enough, and it simply works.
 
      A check's own numbers say how hard it is for its rank: `dcSelf` checks
      carry it as `dc`, the others as the distance between their dc and what
@@ -779,8 +789,12 @@ const Engine = (() => {
 
      The last roll of an Ordeal is the exception: it is measured against you
      ("measured" hook), inside a range (js/modules/groundwork.js). */
-  const PAR = [7, 17, 29, 44, 58, 72, 86], SPREAD = [2, 3, 4, 5, 6, 7, 8];
-  const USUAL = [10, 16, 25, 28, 38, 48, 58], GENTLE = [3, 5, 5, 5, 6, 6, 6];
+  const PAR = {
+    willpower: [9, 22, 34, 52, 70, 86, 96], cunning: [6, 15, 23, 30, 36, 42, 48], perception: [7, 19, 28, 36, 41, 46, 52],
+    vitality: [7, 14, 17, 20, 23, 26, 29], essence: [3, 9, 18, 33, 52, 76, 90], tether: [10, 11, 12, 13, 13, 13, 13], renown: [3, 10, 35, 65, 85, 95, 99],
+  };
+  const parOf = (s, c) => PAR[c.check.stat][s.rank], spreadOf = (s, c) => Math.max(3, parOf(s, c) / 4.5);
+  const USUAL = [10, 16, 25, 28, 38, 48, 58], GENTLE = [4, 6, 7, 7, 7, 7, 7];
   const measured = (s, c) => Hooks.collect("measured", s, c).some(Boolean);
   const dutyOf = (s, c, have) => c.check.dcSelf ? have + c.check.dc
     : c.check.dc + (c.check.dcScale ?? 0) * s.rank + (c.check.dcEra ?? 0) * eraOf(s);
@@ -789,7 +803,7 @@ const Engine = (() => {
     : GENTLE[s.rank] + Math.max(-2, Math.min(3, Math.round((dutyOf(s, c) - USUAL[s.rank]) / 2)));
   function dcOf(s, c, have = statOf(s, c)) {
     if (measured(s, c)) return Hooks.reduce("bar", dutyOf(s, c, have), s, c, have);
-    const need = Math.round(hardOf(s, c) + (PAR[s.rank] - have) / SPREAD[s.rank]);
+    const need = Math.round(hardOf(s, c) + (parOf(s, c) - have) / spreadOf(s, c));
     return have + Math.max(2, Math.min(9, need));
   }
   /* Vitality heals in fractions; a roll uses the whole number you see. */
@@ -835,12 +849,15 @@ const Engine = (() => {
     /* The least the die itself must show, whatever is added to it: the last
        roll of a deep Ordeal (js/modules/groundwork.js). 0 = no such floor. */
     const least = Hooks.reduce("least", 0, s, c);
-    return { proxy, own, aid, stat, dc, mods, least,
+    /* And the most it can be asked to show, whatever is taken from it. */
+    const most = Hooks.reduce("most", Infinity, s, c);
+    return { proxy, own, aid, stat, dc, mods, least, most, last: measured(s, c),
       two: adv !== dis, best: adv && !dis,
       natWin: Math.min(11, ...own.filter(r => r.natWin).map(r => r.natWin)),
       reroll: own.find(r => r.reroll) ?? null,
       survive: own.find(r => r.survive) ?? null,
-      fatal: c.check.fatal == null ? null : c.check.fatal + own.reduce((n, r) => n + (r.fatalPlus ?? 0), 0),
+      /* The first week forgives one point more: you are new. */
+      fatal: c.check.fatal == null ? null : c.check.fatal + (s.rank ? 0 : 1) + own.reduce((n, r) => n + (r.fatalPlus ?? 0), 0),
       soak: own.reduce((n, r) => n + (r.soak ?? 0), 0),
       base: stat + aid.weapon + mods.reduce((n, m) => n + m.value, 0) - dc,
       /* Failing this one is death whatever the margin (the last rolls of a
@@ -848,10 +865,16 @@ const Engine = (() => {
       noWayOut: !!c.check && !!c.failure?.effects?.death };
   }
 
-  /* The lowest face that passes, from 2 up; above 10, none does. */
-  const needOf = (r, echoRoll) => Math.min(r.natWin, Math.max(2, r.least, -r.base - echoRoll));
-  /* By how much a die passes (0 or more) or misses. */
-  const marginFor = (r, d, echoRoll) => Math.min(d + r.base + echoRoll, r.least ? d - r.least : Infinity);
+  /* The lowest face that passes; above 10, none does. */
+  const rawNeed = (r, echoRoll) => Math.min(r.natWin, r.most, Math.max(r.least, -r.base - echoRoll));
+  const needOf = (r, echoRoll) => Math.max(2, rawNeed(r, echoRoll));
+  /* By how much a die passes (0 or more) or misses, counted from the number
+     on the card. */
+  const marginFor = (r, d, echoRoll) => d - rawNeed(r, echoRoll);
+  /* A 1 always fails, except when there was nothing left to fail: a roll that
+     needs a 2, outside the last roll of an Ordeal, is not a roll. */
+  const isSure = (r, echoRoll) => !r.last && rawNeed(r, echoRoll) <= 2;
+  const passes = (r, d, echoRoll) => isSure(r, echoRoll) || d > 1 && marginFor(r, d, echoRoll) >= 0;
 
   /* The chance, 0 to 1, that a check succeeds (win) or kills (die), before
      anything is rolled. Exact: it counts every face. */
@@ -868,7 +891,7 @@ const Engine = (() => {
       const p = !r.two ? 0.1 : r.best ? (2 * d - 1) / 100 : (21 - 2 * d) / 100;
       for (let e = 1; e <= faces; e++) {
         const m = marginFor(r, d, r.aid.echoDie ? e : 0);
-        if (d > 1 && (m >= 0 || d >= r.natWin)) win += p / faces;
+        if (passes(r, d, r.aid.echoDie ? e : 0)) win += p / faces;
         else if (r.fatal != null && m <= -r.fatal) { if (!guarded) die += p / faces; else if (r.survive?.warning) warned += p / faces; }
       }
     }
@@ -877,7 +900,7 @@ const Engine = (() => {
     if (r.reroll) { die *= 1 - win; warned *= 1 - win; win += (1 - win) * win; }
     /* From how many points short a miss kills; null if it cannot. */
     const from = r.noWayOut || bleeds ? 1 : r.fatal == null || guarded ? null : Math.max(1, r.fatal);
-    return { win, die, warned, from, bleeds, need: needOf(r, Math.floor(r.aid.echoDie / 2)), floored: r.least > 0 && r.base + faces > -r.least ? r.least : 0 };
+    return { win, die, warned, from, bleeds, sure: win > 0.9999, need: needOf(r, Math.floor(r.aid.echoDie / 2)), floored: r.least > 0 && r.base + faces > -r.least ? r.least : 0 };
   }
   const odds = (s, c) => forecast(s, c)?.win ?? null;
 
@@ -908,8 +931,8 @@ const Engine = (() => {
       const t = throwDie(r), echoRoll = r.aid.echoDie ? roll(r.aid.echoDie) : 0;
       const total = marginFor(r, t.die, echoRoll);
       return s.thrown = { index, at: s.eventCount, ...t, echoRoll, margin: total,
-        ok: t.die > 1 && (total >= 0 || t.die >= r.natWin), rerolls: !!r.reroll,
-        kills: r.noWayOut || wouldBleedOut(s, c) || r.fatal != null && !r.survive && !r.proxy && total <= -r.fatal && !(t.die > 1 && t.die >= r.natWin) };
+        ok: passes(r, t.die, echoRoll), rerolls: !!r.reroll,
+        kills: r.noWayOut || wouldBleedOut(s, c) || r.fatal != null && !r.survive && !r.proxy && total <= -r.fatal };
     });
   }
 
@@ -945,18 +968,18 @@ const Engine = (() => {
       s.thrown = null;
       let t = { dice: first.dice, die: first.die };
       const marginOf = d => marginFor(r, d, echoRoll);
-      const passes = d => d > 1 && (marginOf(d) >= 0 || d >= r.natWin);   // a 1 always fails
-      if (!passes(t.die) && r.reroll) {
+      const enough = d => passes(r, d, echoRoll);
+      if (!enough(t.die) && r.reroll) {
         out.notes.push(`${r.reroll.label}: a ${t.die}, taken back and thrown again.`);
         t = throwDie(r);
       }
       const margin = marginOf(t.die);
-      out.ok = passes(t.die);
+      out.ok = enough(t.die);
       out.rollInfo = { die: t.die, dice: t.dice, stat: r.stat, dc: r.dc, need: needOf(r, echoRoll), usual: measured(s, c) ? null : hardOf(s, c), statId: c.check.stat, margin,
-                       least: r.least, weapon: r.aid.weapon, echoDie: r.aid.echoDie, echoRoll, mods: r.mods,
+                       sure: isSure(r, echoRoll), least: r.least, most: Number.isFinite(r.most) ? r.most : 0, weapon: r.aid.weapon, echoDie: r.aid.echoDie, echoRoll, mods: r.mods,
                        proxy: r.proxy?.name ?? null };
       if (!out.ok && margin >= 0) out.notes.push("A 1 always fails.");
-      if (out.ok && margin < 0) out.notes.push(`${rules.find(x => x.natWin === r.natWin).label}: a ${t.die} is enough.`);
+      if (out.ok && r.natWin < 11 && t.die >= r.natWin && t.die < -r.base - echoRoll) out.notes.push(`${rules.find(x => x.natWin === r.natWin).label}: a ${t.die} is enough.`);
       out.rules = rules;
 
       // A catastrophic miss is fatal. This is where the game's lethality lives.

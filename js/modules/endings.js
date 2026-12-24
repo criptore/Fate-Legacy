@@ -39,6 +39,8 @@
     E("saint_fall", "The Fall Of {{a r3}}", "It was seen from four hundred miles away. Children were told that it was weather.", "Die {{a r3}}, on your feet.", s => s.rank === 3),
     E("first", "Never Woke", "Something in your First {{trial}} killed you. Back home, your body looks as if it's only asleep.", "Don't survive the First {{trial}}.", s => s.rank === 0 && s.chapter === "aspirant"),
     E("winter", "The Longest Night", "You came back from the first {{trial}}. The {{farside}} kept you.", "Don't survive the winter.", s => s.rank === 0),
+    E("so_close", "All But The Last Thing", "You'd won everything in there, one thing after another. There was one left.", "Die on the last roll of {{a trial}} after winning the ones before it.", s => s.causeKind === "nightmare" && (s.ground ?? 0) >= 2),
+    E("third_door", "In Pencil", "There's a list of {{r3s}} in the registrar's desk, and your name's on it in pencil. She hasn't rubbed it out.", "Die in a Third {{trial}}.", s => s.causeKind === "nightmare" && s.currentTrial?.tier === "third"),
     E("second", "One Door Too Many", "You'd walked out of one of those before. You thought it would help.", "Die in a later {{trial}}.", s => s.causeKind === "nightmare"),
     E("gate", "On Duty", "The phone rang, and you went. That's all it says on the plaque.", "Die at {{a rift}}.", s => s.causeKind === "gate"),
     E("wounds", "A Thousand Small Ones", "No single wound killed you. All of them together did.", "Simply run out of blood.", () => true),

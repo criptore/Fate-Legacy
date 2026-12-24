@@ -36,7 +36,9 @@
   Hooks.on("effects", (s, fx) => {
     if (fx.chapter !== "ascended" || s.thread) return;
     s.thread = { id: nextThread(s), step: 0, from: s.ageDays, last: s.ageDays };
-    (s.queue ??= []).push({ id: FIRST[s.thread.id], at: s.eventCount + 1 });
+    /* Pip Crane comes up twenty minutes after you: nothing may come between. */
+    if (s.thread.id === "second") (s.queue ??= []).unshift({ id: FIRST.second, at: s.eventCount });
+    else (s.queue ??= []).push({ id: FIRST[s.thread.id], at: s.eventCount + 1 });
   });
 
   const isOurs = ev => /^(tc|ob|sp)_/.test(ev.id) && ev.thread;

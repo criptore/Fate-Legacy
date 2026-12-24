@@ -35,3 +35,9 @@ Every last scene keeps at least two choices open to everyone.
 
 The road to Paragon without a Third Ordeal (`ms_ancient`) is a personal trial
 now: with a fixed difficulty it had become the safe way.
+
+## No last roll is lost in advance
+
+`MOST` is what the best way out still open can need on the die at worst (6 in a
+First Ordeal, 7 after that). The other ways out can need 2 more. So whatever went
+wrong before, one choice keeps at least 40%.

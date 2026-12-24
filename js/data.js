@@ -1442,7 +1442,7 @@ const EVENTS = [
   id:"ev_weave", weight:0.006, once:true, days:20,
   requires:{ chapter:["awakened", "ascended", "transcendent", "supreme"], flags:{ none:["no_lineage", "weaver"] } },
   title:"The Black Thread",
-  text:"You've just killed something at {{a rift}}. When its body falls apart, one thing is left on the ground: a thin black thread.\n\nYou pick it up, and it slides under your skin. You can feel it moving through your blood, looking for your {{blood}}, and starting to eat it.\n\nYou know the old stories. The Hand is the one who draws the marks on people, and its own blood was forbidden to everyone, even by the old suns. This thread is a piece of it.",
+  text:"The thing you've just killed at {{a rift}} falls apart, and one bit of it doesn't. It's a black thread, about as long as your arm.\n\nYou pick it up. That's a mistake. It goes in under your thumbnail, and you can feel it going up the inside of your arm, slowly, as if it was reading.\n\nWhat it's reading is your {{blood}}: whatever your family handed down to you. It's eating it, too, a line at a time. Where it's been, there's something else written, and it's a lot older than your family.",
   choices:[
     { label:"Let it finish. Let it replace your {{blood}}.", effects:{ lineage:"weaver", stats:{ vitality:-4 }, flags:{ add:["weaver"] } },
       text:"It takes a week. When it's over, the {{trait}} your family gave you is gone, and there's something older there. You carry the Hand's own blood now. Nobody alive was ever supposed to." },
@@ -1582,7 +1582,7 @@ const EVENTS = [
   id:"st_fourth", chapter:"transcendent", weight:16, cooldown:120, days:400,
   requires:{ stats:{ willpower:{ min:38 }, essence:{ min:34 } }, flags:{ none:["chose_to_stay"] } },
   title:"The Fourth {{trial}}",
-  text:"Only three people have ever survived a Fourth {{trial}}: {{archon1}}, {{archon2}} and {{archon3}}. They came back as {{r4s}}, and they've ruled the {{houses}} ever since. They have never told anyone what they saw in there.\n\nNow {{a well}} has opened that's deep enough for a fourth person. If you win, you'll live for six thousand years. But the {{homeside}} won't be able to hold you any more, except for short visits.",
+  text:"Hardly anybody has ever survived a Fourth {{trial}}. {{archon1}}, {{archon2}} and {{archon3}} did. They came back as {{r4s}}, and they've ruled the {{houses}} ever since. They have never told anyone what they saw in there.\n\nNow {{a well}} has opened that's deep enough for another. If you win, you'll live for six thousand years. But the {{homeside}} won't be able to hold you any more, except for short visits.",
   choices:[
     { label:"Go down into the {{well}}.", hint:"Almost nobody survives this. There's no way out except winning.", effects:{ nightmare:"fourth" },
       text:"You take a last look at the sky, and step off the edge." },

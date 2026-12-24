@@ -59,11 +59,9 @@
     const p = Math.max(0, Math.min(100, Math.round(v / top * 100)));
     return `<span class="ring ${size}" style="--p:${p}%;--c:${RING_COLOR[def.id] ?? "var(--red)"}"><b>${v}</b></span>`;
   }
-  /* "VIT" -> "Vit": the small caps face draws the rest as small capitals. */
-  const shortName = def => def.short[0] + def.short.slice(1).toLowerCase();
-  /* A ring with its short name beside it: the header, the sidebar, the end. */
+  /* A ring with its name: the header, the sidebar, the end. */
   function statHTML(def, value, size = "") {
-    return `<span class="stat" title="${escape(def.name)}: ${escape(def.desc)}">${ringHTML(def, value, size)}<span class="stat-k">${escape(shortName(def))}</span></span>`;
+    return `<span class="stat" title="${escape(def.name)}: ${escape(def.desc)}">${ringHTML(def, value, size)}<span class="stat-k">${escape(def.name)}</span></span>`;
   }
 
   /* A Price's mechanical price, spelled out. Player feedback: the poetic
@@ -194,7 +192,7 @@
     }
     el.kicker.textContent = trial
       ? `${TRIAL_TIER_NAME[trial.tier] ?? T("{{Trial}}")} · ${trial.name}`
-      : rankLabel();
+      : [rankLabel(), ...(S.dead || !S.current ? [] : Hooks.collect("kicker", S, Engine.eventById(S.current)))].filter(Boolean).join(" · ");
   }
 
   /* ---------- stat hints ----------
@@ -239,8 +237,8 @@
   function statLine(c) {
     if (!showStatHints) return "";
     if (c.check) {
-      const { need } = Engine.forecast(S, c);
-      return `${Engine.statDef(c.check.stat)?.name ?? c.check.stat} ${Math.floor(S.stats[c.check.stat] ?? 0)}${aidHint(c)} · ${need > 10 ? "can't succeed" : `${need} or more`}`;
+      const { need, sure } = Engine.forecast(S, c);
+      return `${Engine.statDef(c.check.stat)?.name ?? c.check.stat} ${Math.floor(S.stats[c.check.stat] ?? 0)}${aidHint(c)} · ${sure ? "you're good enough" : need > 10 ? "can't succeed" : `${need} or more`}`;
     }
     return STATS.some(d => d.name === c.hint) ? c.hint : "";
   }
@@ -260,6 +258,7 @@
   const ruleLine = r => typeof r.show === "string" ? r.show : `${r.say ?? r.label}: ${signed(r.value)}`;
   function armedOf(c) {
     if (!c.check || !S) return "";
+    if (cardNotes(c).some(n => /would change nothing here$/.test(n))) return "";   // said once, not beside a bonus
     return Engine.rulesFor(S, c, true).filter(r => r.show).map(ruleLine).join(". ");
   }
   function detailsOf(c) {
@@ -313,7 +312,7 @@
       return `<span class="tarot-stat"></span><span class="tarot-label">${escape(c.label)}</span><span class="tarot-lock">${escape(why)}</span><span class="tarot-odds"></span>`;
     }
     return `<span class="tarot-stat">${escape(statLine(c))}</span>
-      <span class="tarot-label">${escape(Engine.told(c.label, S))}${flav ? `<span class="tarot-hint">${escape(flav)}</span>` : ""}</span>
+      <span class="tarot-label">${escape(Engine.told(c.label, S))}${flav ? `<span class="tarot-hint">${escape(Engine.told(flav, S))}</span>` : ""}</span>
       ${cardNotes(c).filter(n => !n.detail).map(n => `<span class="tarot-note">${escape(n)}</span>`).join("")}
       ${detailsOf(c).map(n => `<span class="tarot-note tarot-detail">${escape(n)}</span>`).join("")}
       <span class="tarot-armed">${escape(armedOf(c))}</span>
@@ -416,6 +415,7 @@
       r.echoDie ? T(`Your {{thrall}}, ${r.echoRoll} on a d${r.echoDie}: ${eased(r.echoRoll)}.`) : null,
       ...(r.mods ?? []).filter(m => m.value).map(m => `${escape(m.label)}: ${eased(m.value)}.`),
       r.least && r.need === r.least ? `This roll never needs less than ${r.least}.` : null,
+      r.most && r.need === r.most ? `This roll never needs more than ${r.most}.` : null,
     ].filter(Boolean).map(t => `<li>${t}</li>`).join("");
   }
 
@@ -441,7 +441,8 @@
     if (out.rollInfo) {
       const r = out.rollInfo;
       const name = Engine.statDef(r.statId)?.name ?? r.statId;
-      parts.push(`<div class="roll${out.ok ? "" : " fail"}">
+      if (r.sure) parts.push(`<div class="note roll-sure">${escape(name)} ${r.stat}: good enough. No roll needed.</div>`);
+      else parts.push(`<div class="roll${out.ok ? "" : " fail"}">
         <span class="vortex"><span class="vortex-core">${r.die}</span></span>
         <span class="roll-txt">
           <span class="roll-head">${escape(name)} · ${out.ok ? "success" : r.margin < 0 ? `missed by ${-r.margin}` : "failure"}${out.fatal ? ", and that kills" : ""}</span>

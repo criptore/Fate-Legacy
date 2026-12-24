@@ -72,6 +72,18 @@
     return ev && ev.choices.includes(c) && isLast(ev) ? Math.max(n, LEAST[s.currentTrial.tier]) : n;
   });
 
+  /* And no last roll is lost before it is thrown. Whatever went wrong on the
+     way, the best way out still open needs MOST at worst, the others MOST + 2. */
+  const MOST = { first: 6, second: 7, third: 7, fourth: 7, fifth: 7, sixth: 7 };
+  const asks = (s, c) => Engine.dcOf(s, c) - Math.floor(s.stats[c.check.stat] ?? 0) - ground(s, c) - boons(s, c).reduce((n, b) => n + b.value, 0);
+  Hooks.on("most", (n, s, c) => {
+    const ev = s.currentTrial && MOST[s.currentTrial.tier] && Engine.eventById(s.current);
+    if (!ev || !ev.choices.includes(c) || !isLast(ev)) return n;
+    const open = ev.choices.filter(x => x.check && Engine.choiceAvailable(s, x));
+    const best = !open.includes(c) || asks(s, c) <= Math.min(...open.map(x => asks(s, x)));
+    return Math.min(n, MOST[s.currentTrial.tier] + (best ? 0 : 2));
+  });
+
   const ends = fx => !!fx && (/_resolve$/.test(fx.goto ?? "") || !!fx.conquered);
   /* The last scene of an Ordeal: one of its rolls ends it. */
   const isLast = ev => ev.scripted && ev.choices.some(c => c.check && (ends(c.effects) || ends(c.success?.effects)));

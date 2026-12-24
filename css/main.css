@@ -222,7 +222,9 @@ body.in-game .theme-toggle{display:none}
 
 /* ---------- game: phone header ---------- */
 .hud{display:flex;align-items:center;gap:12px;padding:16px 0 4px}
-.hud-stats{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hud-stats{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.hud-stats .stat{flex-direction:column;gap:2px}
+.hud-stats .stat-k{font-size:12px}
 
 /* ---------- game: the scene ---------- */
 .play{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 0 8px;animation:fade .35s ease}
@@ -312,7 +314,7 @@ body.in-game .theme-toggle{display:none}
 .sb-name{font-family:var(--f-sc);font-size:18px;line-height:1.15}
 .sb-sub{font-family:var(--f-sc);font-size:13px;letter-spacing:1px;color:var(--gold)}
 .sb-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.sb-stats .stat{gap:10px}
+.sb-stats .stat{flex-direction:column;gap:4px}
 .sb-stats .stat-k{font-size:14px}
 .sb-nav{display:flex;flex-direction:column;border-top:1px solid var(--line)}
 .sb-nav button{text-align:left;padding:12px 0;border-bottom:1px solid var(--line-soft);font-size:18px}

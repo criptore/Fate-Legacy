@@ -49,6 +49,33 @@
     return next.id;
   });
 
+  /* ---------- the next Well ----------
+     A rank used to last as long as there was something new to deal, up to
+     forty scenes, and a story with no end in sight stops being one. Now the
+     next Well opens after DUE scenes, ready or not: the wait has trained you
+     up to it. Turning it down buys AGAIN more. What was not dealt is left
+     for another life. A line above the title says how close it is. */
+  const DUE = { awakened: 11, ascended: 15, transcendent: 10, supreme: 10, sacred: 10 }, AGAIN = 8;
+  const NTH = { awakened: "Second", ascended: "Third", transcendent: "Fourth", supreme: "Fifth", sacred: "Sixth" };
+  function wellIn(s) {
+    if (!DUE[s.chapter] || s.currentTrial) return null;
+    const next = nextOffer(s);
+    if (!next) return null;
+    const last = s.lastCount?.[next.id];
+    return Math.max(0, DUE[s.chapter] - Engine.inChapter(s), last == null || last < (s.chapterFrom ?? 0) ? 0 : AGAIN - (s.eventCount - last));
+  }
+  Hooks.on("wellDue", s => {
+    if (wellIn(s) !== 0) return null;
+    const next = nextOffer(s);
+    for (const [id, n] of missing(s, next)) s.stats[id] = Engine.clampStat(id, s.stats[id] + n, s);
+    return next.id;
+  });
+  Hooks.on("kicker", (s, ev) => {
+    const n = ev.scripted && !ev.ambient || Engine.isOffer(ev) ? null : wellIn(s);
+    if (n == null) return null;
+    return Lexicon.text(`${NTH[s.chapter]} {{well}}: ${n > 9 ? "quiet for now" : n > 5 ? "starting to stir" : n > 2 ? "getting close" : "any day now"}`);
+  });
+
   /* What happened meanwhile, out of what this life actually contains. */
   const MEANWHILE = [
     s => s.rival?.alive ? `{rival} is {rivalRank} now. You hear it from someone who assumed you already knew.` : null,
