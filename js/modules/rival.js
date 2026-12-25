@@ -98,7 +98,7 @@
   Hooks.on("endTiles", S => {
     const r = S.rival; if (!r) return null;
     return [["Your rival", r.alive
-      ? `${r.name} outlived you, as ${rankName(r.rank)}. At the end they were ${standingWord(r.standing)}.`
+      ? `${r.name} outlived you, as ${rankName(r.rank)}. At the end ${/^would/.test(standingWord(r.standing)) ? "they" : "they were"} ${standingWord(r.standing)}.`
       : `${r.name}. ${r.fate ?? ""}`, "wide"]];
   });
 

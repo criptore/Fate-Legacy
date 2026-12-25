@@ -10,4 +10,5 @@ death by itself, or anything inside an Ordeal. In a fight with a Thrall beside
 you, the Thrall steps in first. State: `s.closeCall`.
 
 The First Ordeal of somebody who has never finished a life counts as outside, up
-to its last roll: the first deadly miss there is a warning too.
+to its last roll: the first deadly miss there is a warning too. The life of
+the day counts too.

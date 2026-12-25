@@ -13,9 +13,10 @@
    ============================================================= */
 (() => {
   /* The very first Ordeal of somebody who has never played counts as outside,
-     up to its last roll: dying on the third card of the game taught nothing. */
+     up to its last roll: dying on the third card of the game taught nothing. The life of the day
+     counts too: it is one of the first buttons a new player sees. */
   const learning = s => s.firstLife && s.currentTrial?.tier === "first" && !Groundwork.isLast(Engine.eventById(s.current));
-  Hooks.on("newRun", s => { s.firstLife = s.seed == null && !(globalThis.LegacyHall?.read() ?? []).length; });
+  Hooks.on("newRun", s => { s.firstLife = !(globalThis.LegacyHall?.read() ?? []).length; });
   const open = (s, c) => !s.closeCall && (!s.currentTrial || learning(s)) && c.check?.fatal != null
     && !(Engine.isCombat(c) && (s.echoes?.length ?? 0) > 0);
 
