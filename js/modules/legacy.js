@@ -44,10 +44,11 @@
 
   /* ---------- recording a finished life ---------- */
   Hooks.on("death", s => {
-    if (s.hallId) return;
+    if (s.hallId || s.seed != null) return;   // the daily life leaves no legend
     s.hallId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     const entry = {
       id: s.hallId, at: Date.now(),
+      name: s.name ?? null, byname: s.byname && !s.byname.secret ? s.byname.name : null,
       origin: s.origin, rank: s.rank, age: Engine.years(s),
       aspect: ASPECTS.find(a => a.id === s.aspect)?.name ?? null,
       cause: s.cause, kind: s.causeKind,
@@ -56,6 +57,7 @@
       trial: s.causeKind === "nightmare" && s.currentTrial && s.currentTrial.tier !== "first"
         ? { id: s.currentTrial.id, name: s.currentTrial.name } : null,
       org: s.org && !s.org.gone ? { name: s.org.name, kind: s.org.kind, size: s.org.size } : null,
+      house: globalThis.Houses?.entry(s) ?? null,
       epithet: globalThis.Chronicle?.epithet(s) ?? null,
       heir: s.legacy?.id ?? null,
     };
@@ -65,6 +67,7 @@
 
   /* ---------- the next life hears of it ---------- */
   Hooks.on("newRun", s => {
+    if (s.seed != null) return;
     const recent = read().slice(0, 10).filter(e => e.rank >= 1 || e.trial);
     if (!recent.length) return;
     const best = recent.sort((a, b) => notability(b) - notability(a))[0];
@@ -81,10 +84,12 @@
     murdered: "was murdered by another Awakened", war: "fell in the war of the Domains",
     chain: "died in the Chain of Nightmares", age: "died of old age, which almost nobody does",
     wounds: "died of their wounds", woven: "wove themselves into the law of the world",
-    beyond: "stepped over the edge of the Dream Realm" };
+    beyond: "stepped over the edge of the Dream Realm", laid_down: "put it all down one day, and walked away" };
 
+  /* Nothing killed these. */
+  const UNKILLED = ["age", "laid_down", "woven", "beyond"];
   const article = w => /^[AEIOU]/.test(w) ? "an" : "a";
-  const pastName = e => e.epithet ? `the ${rankCommon(e.rank)} remembered as ${e.epithet}` : `${article(rankCommon(e.rank))} ${rankCommon(e.rank)}`;
+  const pastName = e => e.name ? `${e.name}, ${e.byname ? `called ${e.byname}` : `the ${rankCommon(e.rank)} remembered as ${e.epithet ?? "nobody in particular"}`}` : e.epithet ? `the ${rankCommon(e.rank)} remembered as ${e.epithet}` : `${article(rankCommon(e.rank))} ${rankCommon(e.rank)}`;
 
   /* Past lives happened in this world, so the firsts the Spell's history
      counts have to include them. Canon has three Sovereigns before the
@@ -111,6 +116,11 @@
   Hooks.on("text", str => firsts(str));
 
   Hooks.on("text", (str, s) => !str || !s?.legacy ? str : str
+    .replace(/\{pastHeard\}/g, s.bornTo?.founder?.name && s.bornTo.founder.name === s.legacy.name
+      ? "You heard it before you could read, because you were born in their house" : "You heard it first when you were nine")
+    .replace(/\{pastLesson\}/g, UNKILLED.includes(s.legacy.kind)
+      ? "You do not need the glory. You need the {pastAge} years, and you think that you can see how it was done: they checked the straps every morning, and they went home when it was time to go home. Nobody has ever put that in the story. You write it on the back of a beer mat."
+      : "You do not need the glory. You need the mistake, and you think you can see it: the moment {pastRank} decided to go on when they should have gone back. You will not make that one. You will make your own.")
     .replace(/\{past\}/g, pastName(s.legacy))
     .replace(/\{pastRank\}/g, rankCommon(s.legacy.rank))
     .replace(/\{pastAge\}/g, String(s.legacy.age))
@@ -132,7 +142,7 @@
   Hooks.on("effects", (s, fx) => { if (fx.legacyNotes && s.legacy?.trial) s.legacyNotes = s.legacy.trial.id; });
 
   Hooks.on("checkMods", s =>
-    s.legacyNotes && s.currentTrial?.id === s.legacyNotes ? { label: "Their notes", value: 3 } : null);
+    s.legacyNotes && s.currentTrial?.id === s.legacyNotes ? { label: "You read the notes they left", value: 3 } : null);
 
   /* Conquering the Nightmare that killed the one before you. */
   Hooks.on("choose", s => {
@@ -151,7 +161,7 @@
     const deepest = Math.max(...list.map(e => e.rank));
     const rows = list.slice(0, 8).map(e => `
       <li><b>${esc(RANKS[e.rank].name)}</b>
-        <span>${esc(e.epithet ? `Remembered as ${e.epithet}. ` : "")}${esc(originName(e.origin))}, ${e.age} years${e.aspect ? `, ${esc(e.aspect)}` : ""}.
+        <span>${e.name ? `<strong>${esc(e.name)}</strong>${e.byname ? `, ${esc(e.byname)}` : ""}. ` : ""}${esc(e.epithet && e.epithet !== e.byname ? `Remembered as ${e.epithet}. ` : "")}${esc(originName(e.origin))}, ${e.age} years${e.aspect ? `, ${esc(e.aspect)}` : ""}.
         <i>${esc(e.cause)}</i></span></li>`).join("");
     home.innerHTML = `<section class="hall">
       <h3 class="section-title">Hall of Past Lives</h3>
@@ -191,7 +201,9 @@
     ? `<div class="sheet-section">Who came before</div><div class="sheet-line"><span>${esc(rankCommon(S.legacy.rank))}</span><span>${esc(originName(S.legacy.origin))}, ${S.legacy.age} years. ${esc(S.legacy.cause)}${S.legacyNotes ? " · you carry their notes" : ""}</span></div>`
     : null);
 
-  globalThis.LegacyHall = { read, setHall: list => { override = list; }, notability };
+  /* A death taken back (js/modules/anchor.js) never happened here. */
+  const forget = id => { write(read().filter(e => e.id !== id)); render(); };
+  globalThis.LegacyHall = { read, forget, setHall: list => { override = list; }, notability };
 
   Pack.add({
     id: "legacy",
@@ -204,15 +216,15 @@
   id: "hall_legend", weight: 30, once: true, days: 10,
   requires: { chapter: ["awakened", "ascended"], flags: { all: ["legacy_legend"] } },
   title: "A Story You Grew Up On",
-  text: "Every Awakened in this city knows the story. You heard it first when you were nine: {past}, raised in {pastOrigin}, Aspect of {pastAspect}, who lived {pastAge} years and then {pastCause}.\n\nTonight an old Master at the next table is telling it to a pair of Sleepers, and getting it wrong.",
+  text: "Every Awakened in this city knows the story. {pastHeard}: {past}, raised in {pastOrigin}, Aspect of {pastAspect}, who lived {pastAge} years and then {pastCause}.\n\nTonight an old Master at the next table is telling it to a pair of Sleepers, and getting it wrong.",
   choices: [
     { label: "Correct him. You know how it really went.", hint: "Perception. A story you have heard so many times you can see the gaps in it.",
       check: { stat: "perception", dc: 10, dcScale: 2 },
       success: { text: "You tell it properly, with the parts nobody likes. The Sleepers listen as if their lives depend on it, which, in a few years, they might.", effects: { stats: { perception: 1, renown: 2 } } },
       failure: { text: "You get halfway and realise your version is no truer than his. The story has been told too many times to belong to anyone.", effects: { stats: { willpower: 1 } } } },
-    { label: "Learn from how it ended.", hint: "Cunning. Not the glory: the mistake.",
+    { label: "Learn from how it ended.", hint: "Cunning. Not the glory: the rest of it.",
       effects: { stats: { cunning: 1, vitality: 1 } },
-      text: "You do not need the glory. You need the mistake, and you think you can see it: the moment {pastRank} decided to go on when they should have gone back. You will not make that one. You will make your own." },
+      text: "{pastLesson}" },
     { label: "It is just a story.", effects: { stats: { willpower: 1 } },
       text: "You finish your drink and leave them to it. Your life is not going to be a sequel to anyone's." },
   ],

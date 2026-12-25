@@ -21,8 +21,12 @@ a roll. Tap one to arm it, then pick a choice:
 | Ascended | Master | +4 | +1 | 2 |
 | Transformation | Saint | +6 | +1 | 4 |
 
-- **Personal trials** (`dcSelf`) take only +1. They measure you, and your
-  Aspect is already part of you.
+- **Personal trials** (`dcSelf`) take about half the bonus on the Aspect's own
+  attributes (+1, +2, +2, +3): they measure you, and your Aspect is already
+  part of you. Until v0.6.1 they took +1 whatever the tier while the button
+  still advertised +6, so a Saint paid 4 Essence for +1 without being told.
+  The button now shows what the Ability adds to the choices on screen, and
+  every choice card shows its own number while an Ability is armed.
 - **Names.** Each of the 14 Aspects has its own four names (Shadow: *Out of
   the Light*, *Second Silhouette*, *Where The Light Isn't*, *The Long Dusk*; Iron:
   *Hard Grain*, *Forge Stance*, *Unbending*, *Living Bulwark*...). None copies

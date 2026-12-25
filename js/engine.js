@@ -34,15 +34,23 @@ const Engine = (() => {
     return Math.max(d.min, Math.min(statMax(id, s), v));
   }
 
-  function roll(sides) { return 1 + Math.floor(Math.random() * sides); }
+  function roll(sides) { return 1 + Math.floor(Rng.next() * sides); }
 
-  function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function pickRandom(arr) { return arr[Math.floor(Rng.next() * arr.length)]; }
 
   /* ---------- run creation ---------- */
   /* Everyone's attributes before the Origin adds its own. */
   const BASE_STATS = { vitality:8, willpower:5, perception:5, cunning:5, essence:0, renown:0, tether:10 };
 
-  function newRun(originId) {
+  /* opts.name: what the character is called. opts.points: {stat: n}, the
+     extra points spent at creation. opts.seed: every draw of this life comes
+     from that seed (js/hooks.js, Rng), so two people making the same choices
+     live the same life. */
+  function newRun(originId, opts = {}) {
+    return Rng.using(opts.seed == null ? null : `${opts.seed}:birth`, () => birth(originId, opts));
+  }
+
+  function birth(originId, opts) {
     const o = ORIGINS.find(x => x.id === originId) || ORIGINS[0];
     const s = {
       rank: 0,
@@ -74,22 +82,26 @@ const Engine = (() => {
       dead: false,
       cause: null,
       causeKind: null,
+      name: opts.name || null,
+      seed: opts.seed ?? null,
+      points: opts.points ?? null,
     };
     for (const [id, d] of Object.entries(o.stats)) s.stats[id] = clampStat(id, (s.stats[id] ?? 0) + d, s);
     for (const f of o.flags ?? []) s.flags.push(f);
+    for (const [id, d] of Object.entries(opts.points ?? {})) s.stats[id] = clampStat(id, (s.stats[id] ?? 0) + d, s);
     /* Order matters only for readability — these two deliberately do not
        consult one another. Canon: "Possessing a lineage of a certain divine
        creature doesn't mean their aspect has to be related to it as well." */
     awardLineage(s);
     awardAspect(s);
-    Hooks.emit("newRun", s);
+    Hooks.emit("newRun", s, opts);
     return s;
   }
 
   /* ---------- lifespan ---------- */
   function lifespanYears(s) {
-    const r = rank(s);
-    return r.lifespan;                 // null = no natural limit
+    const span = rank(s).lifespan;     // null = no natural limit
+    return span == null ? null : Math.round(Hooks.reduce("lifespan", span, s));
   }
 
   function lifeRemaining(s) {
@@ -127,12 +139,15 @@ const Engine = (() => {
     s.stats.essence = clampStat("essence", s.stats.essence - loss, s);
   }
 
+  /* At most this much per scene, however many years it spans: past Awakened
+     every wound had closed before the next card, so being hurt meant nothing. */
+  const HEAL_CAP = 2.5;
   function heal(s, days) {
     if (s.dead) return;
     s.vitCap = Math.max(s.vitCap ?? 0, s.stats.vitality);
     const room = s.vitCap - s.stats.vitality;
     if (room <= 0) return;
-    s.stats.vitality = clampStat("vitality", s.stats.vitality + Math.min(room, days / 50), s);
+    s.stats.vitality = clampStat("vitality", s.stats.vitality + Math.min(room, Hooks.reduce("heal", Math.min(HEAL_CAP, days / 50), s)), s);
   }
 
   function checkLifespan(s) {
@@ -179,6 +194,9 @@ const Engine = (() => {
       if (req.org.min != null && n < req.org.min) return false;
       if (req.org.max != null && n > req.org.max) return false;
     }
+    if (req.fragments?.min != null && (s.fragments ?? 0) < req.fragments.min) return false;
+    if (req.signs != null && !!s.signs?.length !== req.signs) return false;
+    if (req.house != null && !!(s.house && !s.house.fallen) !== req.house) return false;
     if (req.soulClass) {
       const c = s.soulClass ?? 0;
       if (req.soulClass.min != null && c < req.soulClass.min) return false;
@@ -187,8 +205,19 @@ const Engine = (() => {
     return true;
   }
 
+  /* A Seed offer ("A Seed Is Growing" and its later-rank versions) is any
+     ambient event with a choice that enters a Nightmare. "Not yet" has to
+     mean something: at high ranks one decision spans years, so a cooldown in
+     days ran out after two or three events and players were asked the same
+     question four times in a row. The wait is counted in decisions instead. */
+  const OFFER_GAP = 6;
+  const isOffer = ev => !ev.scripted && !ev.overreach && ev.choices.some(c => c.effects?.nightmare);
+
   function eligible(s, ev) {
     if (ev.scripted) return false;
+    const gap = ev.gap ?? (isOffer(ev) ? OFFER_GAP : 0);
+    const last = s.lastCount?.[ev.id];
+    if (gap && last != null && s.eventCount - last < gap) return false;
     if (ev.chapter && ev.chapter !== s.chapter) return false;
     if (ev.once && s.seen[ev.id]) return false;
     if (ev.cooldown != null && s.lastSeen[ev.id] != null) {
@@ -198,27 +227,92 @@ const Engine = (() => {
     return meets(s, ev.requires);
   }
 
-  /* ---------- event selection ---------- */
+  /* ---------- event selection ----------
+     A life is made of scenes, not of a rotation. In order:
+     1. whatever a choice or a chain put next;
+     2. an answer to something you did earlier, once its time has come
+        (`later:{ id, in }` in effects);
+     3. a scene whose text this life has not shown yet and that this rank has
+        not dealt, or a Seed offer once the chapter has had a few scenes of
+        its own (OFFER_AFTER);
+     4. when a chapter has nothing new left, the next Seed, at once, for
+        whoever is ready for it;
+     5. or else the years pass in one card (js/modules/pacing.js) instead of
+        the same Gate for the ninth time;
+     6. failing that, something already seen, the least worn first. */
+  const OFFER_AFTER = 5;
+  const texts = ev => 1 + (ev.variants?.length ?? 0);
+  const timesSeen = (s, ev) => s.seen[ev.id] ?? 0;
+  /* Recurring scenes come once per rank: the centuries of a Saint had become
+     a rota of the same four cards. */
+  const dealt = (s, ev) => s.dealt?.chapter === s.chapter && !!s.dealt.ids[ev.id];
+  const inChapter = s => s.eventCount - (s.chapterFrom ?? 0);
+
+  /* Read too recently to be dealt again, in another life of this player
+     (js/modules/pacing.js). `always` marks the few scenes that are a step
+     rather than a story. */
+  const stale = (s, ev) => !ev.always && !isOffer(ev) && Hooks.collect("stale", s, ev).some(Boolean);
+
+  function answerDue(s) {
+    for (const q of s.queue ?? []) {
+      if (q.at > s.eventCount) continue;
+      const ev = EVENTS.find(e => e.id === q.id);
+      if (ev && stale(s, ev)) { s.queue = s.queue.filter(x => x !== q); continue; }
+      if (ev && meets(s, ev.requires) && !(ev.once && s.seen[ev.id])) {
+        s.queue = s.queue.filter(x => x !== q);
+        return ev;
+      }
+      if (s.eventCount - q.at > 12) s.queue = s.queue.filter(x => x !== q);   // its moment is gone
+    }
+    return null;
+  }
+
   function nextEvent(s) {
     if (s.pending) {
       const forced = EVENTS.find(e => e.id === s.pending);
       s.pending = null;
       if (forced) return forced;
     }
-    const pool = EVENTS.filter(e => eligible(s, e));
-    if (!pool.length) return null;
+    const answer = answerDue(s);
+    if (answer) return answer;
 
-    const total = pool.reduce((n, e) => n + (e.weight ?? 10), 0);
-    let r = Math.random() * total;
-    for (const e of pool) {
-      r -= (e.weight ?? 10);
-      if (r <= 0) return e;
+    const wornOut = () => EVENTS.find(e => e.id === Hooks.collect("wornOut", s)[0]) ?? null;
+    let pool = EVENTS.filter(e => eligible(s, e) && !stale(s, e));
+    const previous = s.history[s.history.length - 1];
+    if (!pool.length) {
+      const pass = wornOut();
+      if (pass?.id !== previous) return pass;
+      /* The same empty years twice running are worse than a scene from
+         another life: deal those first. */
+      pool = EVENTS.filter(e => eligible(s, e) && e.id !== previous);
+      if (!pool.length) return pass;
     }
-    return pool[pool.length - 1];
+    /* Never the same event twice running while there is anything else. */
+    if (pool.length > 1) pool = pool.filter(e => e.id !== previous);
+
+    const fresh = pool.filter(e => !isOffer(e) && !dealt(s, e) && timesSeen(s, e) < texts(e));
+    const offers = !fresh.length || inChapter(s) >= OFFER_AFTER ? pool.filter(isOffer) : [];
+    if (!fresh.length && !offers.length) {
+      const pass = wornOut();
+      const others = pool.some(e => !dealt(s, e));
+      if (pass && pass.id !== previous) return pass;
+      if (others) pool = pool.filter(e => !dealt(s, e));
+    }
+    /* A scene this player has not met in recent lives goes before one they
+       have (js/modules/pacing.js). */
+    const from = fresh.length || offers.length ? [...Hooks.reduce("freshEvents", fresh, s), ...offers] : pool;
+    /* Six to nine scenes into a rank, the next Seed is what comes. */
+    const waited = 3 * (inChapter(s) - OFFER_AFTER + 1);
+    const worn = e => isOffer(e) ? Math.max(1, waited) : fresh.length ? Math.pow(0.1, timesSeen(s, e)) : Math.pow(0.4, timesSeen(s, e));
+    return weighted(from.map(e => ({ e, w: Math.max(0.001, Hooks.reduce("weight", e.weight ?? 10, s, e) * worn(e)) }))).e;
   }
 
+  const seedAt = (s, what) => s.seed == null ? null : `${s.seed}:${s.eventCount}:${what}`;
+
   /* Draw and mount the next event, paying its time cost first. */
-  function draw(s) {
+  function draw(s) { return Rng.using(seedAt(s, "draw"), () => drawNext(s)); }
+
+  function drawNext(s) {
     let ev = nextEvent(s);
     // Nothing eligible right now: drift forward and look again. Only a run
     // that stays empty until the lifespan runs out actually ends here.
@@ -234,12 +328,29 @@ const Engine = (() => {
     advance(s, ev.days ?? 0, ev.fixedTime);
     if (s.dead) return null;
 
+    /* A step with one button and nothing to decide is not dealt twice to
+       someone who knows it: it happens, and the next scene opens on it. */
+    const skipped = ev.choices.length === 1 && !ev.choices[0].check ? Hooks.collect("skipStep", s, ev)[0] : null;
+    if (skipped) {
+      s.seen[ev.id] = 1;
+      s.current = ev.id;
+      const out = { text: null, ok: null, notes: [], deltas: applyEffects(s, ev.choices[0].effects) };
+      Hooks.emit("choose", s, ev, ev.choices[0], out);
+      if (s.dead) return null;
+      const next = drawNext(s);
+      if (next) s.prelude = { id: next.id, text: skipped };
+      return next;
+    }
+
     s.current = ev.id;
     pickVariant(s, ev);
     s.seen[ev.id] = (s.seen[ev.id] ?? 0) + 1;
     s.lastSeen[ev.id] = s.ageDays;
     s.history.push(ev.id);
     s.eventCount++;
+    if (s.dealt?.chapter !== s.chapter) s.dealt = { chapter: s.chapter, ids: {} };
+    s.dealt.ids[ev.id] = 1;
+    (s.lastCount ??= {})[ev.id] = s.eventCount;
     if (s.history.length > 60) s.history.shift();
     Hooks.emit("draw", s, ev);
     return ev;
@@ -248,28 +359,34 @@ const Engine = (() => {
   /* ---------- text variants ----------
      A recurring event (Gate duty above all) may carry `variants`: alternate
      opening texts that sit alongside `text` and share its choices. A tester
-     got the same Gate text three times in one run (issue #3). The pick never
-     repeats the previous one for that event, and is stored on the state so
+     got the same Gate text three times in one run (issue #3). No text comes
+     back before every other one has been shown, and the pick is stored on the state so
      resuming a save shows the same text that was on screen. */
   function pickVariant(s, ev) {
     const n = 1 + (ev.variants?.length ?? 0);
-    s.lastVariant ??= {};
     let i = 0;
     if (n > 1) {
-      const prev = s.lastVariant[ev.id];
-      i = Math.floor(Math.random() * n);
-      if (i === prev) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
-      s.lastVariant[ev.id] = i;
+      let used = (s.usedVariants ??= {})[ev.id] ?? [];
+      if (used.length >= n) used = used.slice(-1);
+      const left = Hooks.reduce("freshTexts", [...Array(n).keys()].filter(k => !used.includes(k)), s, ev);
+      i = pickRandom(left);
+      s.usedVariants[ev.id] = [...used, i];
     }
     s.currentVariant = i;
   }
 
+  /* Any text as this life reads it. A name put in at the start of a sentence
+     ("the Unslept") gets its capital. */
+  const told = (str, s) => Hooks.reduce("text", str, s)?.replace(/(^|[.!?]["”]?\s+)(the|a|an) (?=[A-Z])/g, (m, before, word) => before + word[0].toUpperCase() + word.slice(1) + " ");
+
   function eventText(s, ev) {
     const i = s.current === ev.id ? (s.currentVariant ?? 0) : 0;
-    return Hooks.reduce("text", i > 0 ? (ev.variants?.[i - 1] ?? ev.text) : ev.text, s);
+    const before = s.prelude?.id === ev.id ? s.prelude.text + "\n\n" : "";
+    return before + told(Hooks.reduce("page", i > 0 ? (ev.variants?.[i - 1] ?? ev.text) : ev.text, s, ev), s);
   }
 
   /* ---------- effects ---------- */
+  let spared = false;   // true while the result of a successful roll is applied
   function applyEffects(s, fx) {
     const deltas = [];
     if (!fx) return deltas;
@@ -282,6 +399,9 @@ const Engine = (() => {
         if (after !== before) deltas.push({ id, d: after - before });
       }
     }
+    /* Emptied by this wound: nothing given in the same breath, nor the years
+       that follow it, brings you back. The odds on the card count on that. */
+    const emptied = !spared && fx.stats?.vitality < 0 && s.stats.vitality < 1;
     if (fx.flags) {
       for (const f of fx.flags.add ?? []) if (!s.flags.includes(f)) s.flags.push(f);
       for (const f of fx.flags.remove ?? []) s.flags = s.flags.filter(x => x !== f);
@@ -319,7 +439,7 @@ const Engine = (() => {
          until the matching _resolve node fires `conquered:true` below — a
          run that dies inside the Hollow Choir must not show up on the end
          screen as having beaten the Hollow Choir. */
-      const sc = pickRandom(NIGHTMARES[fx.nightmare]);
+      const sc = pickRandom(Hooks.reduce("pickTrial", NIGHTMARES[fx.nightmare], s, fx.nightmare));
       s.currentTrial = { tier: fx.nightmare, id: sc.id, name: sc.name };
       s.pending = sc.entry;
     }
@@ -329,7 +449,7 @@ const Engine = (() => {
       s.currentTrial = null;
     }
     if (fx.solstice) {
-      const r = pickRandom(SOLSTICE);
+      const r = pickRandom(Hooks.reduce("pickTrial", SOLSTICE, s, "solstice"));
       s.region = r.name;
       s.pending = r.entry;
     }
@@ -342,7 +462,8 @@ const Engine = (() => {
          Supremes are tied to the Dream Realm instead of Earth. */
       s.stats.tether = clampStat("tether", s.stats.tether - rank(s).tetherLoss, s);
     }
-    if (fx.chapter) s.chapter = fx.chapter;
+    if (fx.chapter) { s.chapter = fx.chapter; s.chapterFrom = s.eventCount; }
+    if (fx.later) for (const l of [fx.later].flat()) (s.queue ??= []).push({ id: l.id, at: s.eventCount + (l.in ?? 3) });
     if (fx.days) advance(s, fx.days, false);
     /* `years`: an exact span of the character's life, never scaled by rank.
        For outcomes whose text says how long they took ("Two hundred and ten
@@ -354,7 +475,11 @@ const Engine = (() => {
     if (fx.death) kill(s, typeof fx.death === "string" ? fx.death : fx.death.text,
                        typeof fx.death === "string" ? "killed" : fx.death.kind);
 
-    if (s.stats.vitality < 1 && !s.dead) {
+    /* A roll you won never takes the last of you: "it worked, and you died of
+       it" read as the game cheating. */
+    if (s.stats.vitality < 1 && spared) s.stats.vitality = 1;
+    if ((emptied || s.stats.vitality < 1) && !s.dead) {
+      s.stats.vitality = 0;
       kill(s, `Your body gave out at ${years(s)}. The Core outlived it by a few seconds.`, "wounds");
     }
     return deltas;
@@ -401,6 +526,9 @@ const Engine = (() => {
     "the Ash Road", "the Unslept",
   ];
   function orgSize(s) { return s.org && !s.org.gone ? s.org.size : 0; }
+
+  /* {org}: the name of whatever you founded, wherever a text needs it. */
+  Hooks.on("text", (str, s) => str && s?.org ? str.replace(/\{org\}/g, s.org.name) : str);
 
   function applyOrg(s, o) {
     if (o.found && (!s.org || s.org.gone)) {
@@ -460,7 +588,10 @@ const Engine = (() => {
   /* Aspect: drawn at infection, weighted by origin. Dormant rank, no ability
      and no Flaw yet — exactly as the Spell hands it to an Aspirant. */
   function awardAspect(s) {
-    const pool = ASPECTS.map(a => ({ a, w: (a.origins ?? []).includes(s.origin) ? 30 : 10 }));
+    /* Points spent on an attribute at creation pull toward the Aspects that
+       live on it: affinity is made of what you already are. */
+    const lean = a => Object.keys(a.stats ?? {}).reduce((n, id) => n + (s.points?.[id] ?? 0), 0);
+    const pool = ASPECTS.map(a => ({ a, w: ((a.origins ?? []).includes(s.origin) ? 30 : 10) + 14 * lean(a) }));
     s.aspect = weighted(pool).a.id;
   }
 
@@ -511,7 +642,7 @@ const Engine = (() => {
       /* Only a trial already good enough for Transcendent is even considered,
          and then it is mostly a matter of luck. Tuned against tools/sim.js so
          that a Divine Aspect stays about as rare as canon implies. */
-      const r = Math.random();
+      const r = Rng.next();
       if (graded >= 13 && r < 0.008) rankIndex = 6;       // Divine  ~0.04% of survivors
       else if (graded >= 13 && r < 0.05) rankIndex = 5;   // Sacred  ~0.2%
       else if (graded >= 11 && r < 0.12) rankIndex = 4;   // Supreme ~1%
@@ -572,7 +703,7 @@ const Engine = (() => {
 
   function weighted(pool) {
     const total = pool.reduce((n, x) => n + x.w, 0);
-    let r = Math.random() * total;
+    let r = Rng.next() * total;
     for (const x of pool) { r -= x.w; if (r <= 0) return x; }
     return pool[pool.length - 1];
   }
@@ -624,6 +755,7 @@ const Engine = (() => {
     return [...(s.echoes ?? [])].sort((a, b) => (ECHOES[b].bound ?? 0) - (ECHOES[a].bound ?? 0))[0];
   }
 
+  const goodbye = (s, id) => Hooks.reduce("echoGoodbye", `${ECHOES[id].name} steps into what was meant for you, and is unmade.`, s, id);
   function loseEcho(s, id, deltas) {
     s.echoes = s.echoes.filter(e => e !== id);
     const neg = Object.fromEntries(Object.entries(ECHOES[id].stats ?? {}).map(([k, v]) => [k, -v]));
@@ -632,16 +764,25 @@ const Engine = (() => {
        not be what kills you a moment later. */
     if (s.stats.vitality < 1) s.stats.vitality = 1;
     s.echoesLost = (s.echoesLost ?? 0) + 1;
+    Hooks.emit("echoLost", s, id);
   }
 
-  /* A failure branch's Vitality loss, after armor. Never turns a loss into a
-     gain, and never touches the check's own deaths. */
-  function soaked(s, fx) {
-    const soak = armorSoak(s);
+  /* A branch's Vitality loss, after armor and whatever else absorbs it.
+     Never turns a loss into a gain, never touches the check's own deaths. */
+  function soaked(s, fx, extra = 0, bare = false) {
+    const soak = (bare ? 0 : armorSoak(s)) + extra;
     const v = fx?.stats?.vitality;
     if (!soak || v == null || v >= 0) return { fx, soak: 0 };
     const nv = Math.min(0, v + soak);
     return { fx: { ...fx, stats: { ...fx.stats, vitality: nv } }, soak: nv - v };
+  }
+
+  /* What reaches you when an Echo went instead: the result and the credit,
+     not the wounds and not the lessons. */
+  function byProxy(fx) {
+    if (!fx?.stats) return fx;
+    const { renown, essence, tether } = fx.stats;
+    return { ...fx, stats: Object.fromEntries(Object.entries({ renown, essence, tether }).filter(([, v]) => v)) };
   }
 
   /* ---------- resolving a choice ---------- */
@@ -658,109 +799,256 @@ const Engine = (() => {
     return Math.min(ERA_CAP, Math.floor(years(s) / 20));
   }
 
-  /* The bar a check must clear: d10 + stat + aid + mods >= dcOf(s, c). */
-  function dcOf(s, c) {
-    return c.check.dcSelf
-      ? (s.stats[c.check.stat] ?? 0) + c.check.dc
-      : c.check.dc + (c.check.dcScale ?? 0) * s.rank + (c.check.dcEra ?? 0) * eraOf(s);
+  /* What a check needs on the die: d10 + stat + aid + mods >= dcOf(s, c).
+
+     Every rank has a level its duties are written for (PAR), and that level
+     does not care who is asking. At par, a check needs its HARD number on the
+     die: the plain ones about 5, the worst 8. Every SPREAD points of attribute
+     above par take one off it, every SPREAD below add one, from 2 to 9: so an
+     attribute you have raised makes some cards clearly easy, one you have
+     neglected makes them dangerous, and nothing is certain either way. A
+     point of attribute weighs less at high ranks because there are more of
+     them to be had.
+
+     A check's own numbers say how hard it is for its rank: `dcSelf` checks
+     carry it as `dc`, the others as the distance between their dc and what
+     duty usually asks at that rank (USUAL).
+
+     The last roll of a Nightmare is the exception: it is measured against you
+     ("measured" hook), inside a range (js/modules/groundwork.js). */
+  const PAR = [7, 17, 29, 44, 58, 72, 86], SPREAD = [2, 3, 4, 5, 6, 7, 8];
+  const USUAL = [10, 16, 25, 28, 38, 48, 58], GENTLE = [3, 5, 5, 5, 6, 6, 6];
+  const measured = (s, c) => Hooks.collect("measured", s, c).some(Boolean);
+  const dutyOf = (s, c, have) => c.check.dcSelf ? have + c.check.dc
+    : c.check.dc + (c.check.dcScale ?? 0) * s.rank + (c.check.dcEra ?? 0) * eraOf(s);
+  /* How hard a check is for somebody at par: the number the die must show. */
+  const hardOf = (s, c) => c.check.dcSelf ? c.check.dc
+    : GENTLE[s.rank] + Math.max(-2, Math.min(3, Math.round((dutyOf(s, c) - USUAL[s.rank]) / 2)));
+  function dcOf(s, c, have = statOf(s, c)) {
+    if (measured(s, c)) return Hooks.reduce("bar", dutyOf(s, c, have), s, c, have);
+    const need = Math.round(hardOf(s, c) + (PAR[s.rank] - have) / SPREAD[s.rank]);
+    return have + Math.max(2, Math.min(9, need));
+  }
+  /* Vitality heals in fractions; a roll uses the whole number you see. */
+  const statOf = (s, c) => Math.floor(s.stats[c.check.stat] ?? 0);
+
+  /* ---------- roll rules ----------
+     Aspects, Flaws, Memories, Echoes and signs change how a check is rolled,
+     not only how much is added to it. Each is a rule, collected from the
+     "rollRules" hook (and from "checkMods", the plain {label, value} kind):
+
+       label      shown on the roll line with its value
+       value      added to the roll
+       say        the same as a sentence the player can act on ("You rolled
+                  Cunning last time too"): used instead of the label on the
+                  cards and under the die
+       show       true, or a text: listed on the choice card beforehand.
+                  On a roll that can kill, everything with a value is listed
+       noted      the card already says it another way (cardNote)
+       adv, dis   roll two dice, keep the best / the worst
+       natWin     a die at or above this always succeeds
+       reroll     one failed roll is thrown again
+       fatalPlus  how much worse a miss has to be before it kills
+       survive    a killing miss becomes an ordinary failure
+       proxy      {name, power}: something else rolls in your place, with its
+                  own strength instead of your attribute
+       soak       Vitality taken off whatever the outcome costs you
+       spent(s, out)  called once the roll is over, to pay for it
+
+     forecast() reads the same rules with peek:true, so the odds on a card
+     are the odds of the roll, whatever is armed. */
+  function rulesFor(s, c, peek) {
+    return [...Hooks.collect("checkMods", s, c), ...Hooks.collect("rollRules", s, c, !!peek)];
   }
 
-  /* The chance, 0 to 1, that a check succeeds, before the die is rolled.
-     Shown on the choice cards. It counts the stat, a Weapon, the Echo's die
-     and the passive mods (a Domain, a past life's notes); an Aspect Ability
-     is counted only while it is armed. Deterministic, like checkAid: it
-     never rolls and never spends anything. */
-  function odds(s, c, extraMods = 0) {
+  function setup(s, c, rules) {
+    const proxy = rules.find(r => r.proxy)?.proxy ?? null;
+    const own = rules.filter(r => !proxy || r.withProxy);   // your talents stay home with you
+    const aid = proxy ? { weapon: 0, echoDie: 0 } : checkAid(s, c);
+    if (rules.some(r => r.noEcho)) aid.echoDie = 0;
+    const stat = proxy ? proxy.power : statOf(s, c), dc = dcOf(s, c, stat);
+    const mods = own.filter(r => r.value).map(r => ({ label: r.say ?? r.label, value: r.value }));
+    const adv = own.some(r => r.adv), dis = own.some(r => r.dis);
+    /* The least the die itself must show, whatever is added to it: the last
+       roll of a deep Nightmare (js/modules/groundwork.js). 0 = no such floor. */
+    const least = Hooks.reduce("least", 0, s, c);
+    return { proxy, own, aid, stat, dc, mods, least,
+      two: adv !== dis, best: adv && !dis,
+      natWin: Math.min(11, ...own.filter(r => r.natWin).map(r => r.natWin)),
+      reroll: own.find(r => r.reroll) ?? null,
+      survive: own.find(r => r.survive) ?? null,
+      fatal: c.check.fatal == null ? null : c.check.fatal + own.reduce((n, r) => n + (r.fatalPlus ?? 0), 0),
+      soak: own.reduce((n, r) => n + (r.soak ?? 0), 0),
+      base: stat + aid.weapon + mods.reduce((n, m) => n + m.value, 0) - dc,
+      /* Failing this one is death whatever the margin (the last rolls of a
+         Third Nightmare and beyond). */
+      noWayOut: !!c.check && !!c.failure?.effects?.death };
+  }
+
+  /* The lowest face that passes, from 2 up; above 10, none does. */
+  const needOf = (r, echoRoll) => Math.min(r.natWin, Math.max(2, r.least, -r.base - echoRoll));
+  /* By how much a die passes (0 or more) or misses. */
+  const marginFor = (r, d, echoRoll) => Math.min(d + r.base + echoRoll, r.least ? d - r.least : Infinity);
+
+  /* The chance, 0 to 1, that a check succeeds (win) or kills (die), before
+     anything is rolled. Exact: it counts every face. */
+  function forecast(s, c) {
     if (!c.check) return null;
-    const aid = checkAid(s, c);
-    const base = (s.stats[c.check.stat] ?? 0) + aid.weapon + extraMods - dcOf(s, c);
-    const faces = aid.echoDie || 1;
-    let hit = 0;
-    for (let e = 1; e <= faces; e++)
-      for (let r = 1; r <= 10; r++)
-        if (r + base + (aid.echoDie ? e : 0) >= 0) hit++;
-    return hit / (10 * faces);
+    const r = setup(s, c, rulesFor(s, c, true));
+    /* Wounds count too: when a miss would cost more Vitality than is left,
+       every miss kills, and nothing that stops the blow stops that. */
+    const bleeds = wouldBleedOut(s, c);
+    const guarded = r.proxy || r.survive || (isCombat(c) && (s.echoes?.length ?? 0) > 0);
+    const faces = r.aid.echoDie || 1;
+    let win = 0, die = 0, warned = 0;
+    for (let d = 1; d <= 10; d++) {
+      const p = !r.two ? 0.1 : r.best ? (2 * d - 1) / 100 : (21 - 2 * d) / 100;
+      for (let e = 1; e <= faces; e++) {
+        const m = marginFor(r, d, r.aid.echoDie ? e : 0);
+        if (d > 1 && (m >= 0 || d >= r.natWin)) win += p / faces;
+        else if (r.fatal != null && m <= -r.fatal) { if (!guarded) die += p / faces; else if (r.survive?.warning) warned += p / faces; }
+      }
+    }
+    if (r.noWayOut || bleeds) die = 1 - win;
+    if (r.noWayOut || bleeds) warned = 0;
+    if (r.reroll) { die *= 1 - win; warned *= 1 - win; win += (1 - win) * win; }
+    /* From how many points short a miss kills; null if it cannot. */
+    const from = r.noWayOut || bleeds ? 1 : r.fatal == null || guarded ? null : Math.max(1, r.fatal);
+    return { win, die, warned, from, bleeds, need: needOf(r, Math.floor(r.aid.echoDie / 2)), floored: r.least > 0 && r.base + faces > -r.least ? r.least : 0 };
   }
+  const odds = (s, c) => forecast(s, c)?.win ?? null;
 
-  function choose(s, ev, index) {
-    const out = resolveChoice(s, ev, index);
-    if (out.text) out.text = Hooks.reduce("text", out.text, s);
-    Hooks.emit("choose", s, ev, ev.choices[index], out);
-    return out;
+  /* What this choice would take that you do not have: true when its wounds
+     (on a failure, or for certain if there is no roll) are more Vitality
+     than you have left. The card says so. */
+  function wouldBleedOut(s, c) {
+    const r = c.check ? setup(s, c, rulesFor(s, c, true)) : null;
+    if (r?.proxy) return false;
+    let fx = c.check ? c.failure?.effects : c.effects;
+    /* The most any rule adds to a wound is well under 10: skip the copy. */
+    if (!fx || s.stats.vitality + (fx.stats?.vitality ?? 0) > 10) return false;
+    fx = Hooks.reduce("branchFx", fx, JSON.parse(JSON.stringify(s)), { ok: c.check ? false : null, c, ev: eventOf(s), out: { notes: [], deltas: [] } });
+    if (r) fx = soaked(s, fx, r.soak, !isCombat(c)).fx;
+    return s.stats.vitality + (fx?.stats?.vitality ?? 0) < 1;
   }
+  const eventOf = s => EVENTS.find(e => e.id === s.current);
 
-  function resolveChoice(s, ev, index) {
+  /* The throw comes first and is kept in s.thrown, so the UI can show a
+     failed die and offer what could still take it back (arsenal.js) before
+     anything has happened. choose() throws by itself when nobody asked. */
+  function throwFor(s, ev, index) {
+    if (s.thrown?.index === index && s.thrown.at === s.eventCount) return s.thrown;
     const c = ev.choices[index];
-    const out = { text: null, ok: null, deltas: [] };
+    if (!c.check) return null;
+    return Rng.using(seedAt(s, "throw"), () => {
+      const r = setup(s, c, rulesFor(s, c, true));
+      const t = throwDie(r), echoRoll = r.aid.echoDie ? roll(r.aid.echoDie) : 0;
+      const total = marginFor(r, t.die, echoRoll);
+      return s.thrown = { index, at: s.eventCount, ...t, echoRoll, margin: total,
+        ok: t.die > 1 && (total >= 0 || t.die >= r.natWin), rerolls: !!r.reroll,
+        kills: r.noWayOut || wouldBleedOut(s, c) || r.fatal != null && !r.survive && !r.proxy && total <= -r.fatal && !(t.die > 1 && t.die >= r.natWin) };
+    });
+  }
+
+  /* opts.late: a rule found after the throw (a held second throw). */
+  function choose(s, ev, index, opts = {}) {
+    throwFor(s, ev, index);
+    return Rng.using(seedAt(s, "choose"), () => {
+      const out = resolveChoice(s, ev, index, opts.late);
+      if (out.text) out.text = told(out.text, s);
+      Hooks.emit("choose", s, ev, ev.choices[index], out);
+      return out;
+    });
+  }
+
+  function throwDie(r) {
+    const dice = r.two ? [roll(10), roll(10)] : [roll(10)];
+    return { dice, die: r.best ? Math.max(...dice) : Math.min(...dice) };
+  }
+
+  function resolveChoice(s, ev, index, late) {
+    const c = ev.choices[index];
+    const out = { text: null, ok: null, deltas: [], notes: [] };
+    const apply = (fx, ok) => {
+      spared = !!out.ok;
+      out.deltas.push(...applyEffects(s, fx && Hooks.reduce("branchFx", fx, s, { ok, c, ev, out })));
+      spared = false;
+    };
 
     if (c.check) {
-      const aid = checkAid(s, c);
-      const echoRoll = aid.echoDie ? roll(aid.echoDie) : 0;
-      const r = roll(10);
-      const stat = s.stats[c.check.stat] ?? 0;
-      /* Recurring duties scale with rank: a Master is not sent to the Gates an
-         Awakened is sent to. Without this, a high stat makes a fixed-DC event
-         mathematically unkillable, and the run stops being a life and starts
-         being a spreadsheet. */
-      /* Two pressures raise the bar. Rank, because a Master is not sent to an
-         Awakened's Gates. And era: canon has Obel theorising that every
-         Ascension thickens the Gates worldwide, so the longer you live the
-         worse the world you live in gets. An Awakened who refuses to climb
-         does not get to coast to a peaceful old age. */
-      /* dcSelf: the trial is measured against the challenger, not against a
-         fixed bar. Canon uses this for the personal trials — the Fifth
-         Nightmare has "a personal trial tailored specifically to the
-         challenger" — and mechanically it is what stops a high stat from
-         turning the late game into a formality. Being strong stops being
-         the same thing as being safe. */
-      const dc = dcOf(s, c);
-      /* Modules may add to a roll (an Aspect Ability, an ally). Each mod is
-         {label, value} and is shown on the roll line. */
-      const mods = Hooks.collect("checkMods", s, c);
-      const modSum = mods.reduce((n, m) => n + (m.value ?? 0), 0);
-      const margin = (r + stat + aid.weapon + echoRoll + modSum) - dc;
-      out.ok = margin >= 0;
-      out.rollInfo = { die: r, stat, dc, statId: c.check.stat, margin,
-                       weapon: aid.weapon, echoDie: aid.echoDie, echoRoll, mods };
+      const rules = [...rulesFor(s, c, false), ...(late ? [late] : [])];
+      const r = setup(s, c, rules);
+      const first = s.thrown, echoRoll = first.echoRoll;
+      s.thrown = null;
+      let t = { dice: first.dice, die: first.die };
+      const marginOf = d => marginFor(r, d, echoRoll);
+      const passes = d => d > 1 && (marginOf(d) >= 0 || d >= r.natWin);   // a 1 always fails
+      if (!passes(t.die) && r.reroll) {
+        out.notes.push(`${r.reroll.label}: a ${t.die}, taken back and thrown again.`);
+        t = throwDie(r);
+      }
+      const margin = marginOf(t.die);
+      out.ok = passes(t.die);
+      out.rollInfo = { die: t.die, dice: t.dice, stat: r.stat, dc: r.dc, need: needOf(r, echoRoll), usual: measured(s, c) ? null : hardOf(s, c), statId: c.check.stat, margin,
+                       least: r.least, weapon: r.aid.weapon, echoDie: r.aid.echoDie, echoRoll, mods: r.mods,
+                       proxy: r.proxy?.name ?? null };
+      if (!out.ok && margin >= 0) out.notes.push("A 1 always fails.");
+      if (out.ok && margin < 0) out.notes.push(`${rules.find(x => x.natWin === r.natWin).label}: a ${t.die} is enough.`);
+      out.rules = rules;
 
       // A catastrophic miss is fatal. This is where the game's lethality lives.
-      if (!out.ok && c.check.fatal != null && margin <= -c.check.fatal) {
-        const shield = isCombat(c) ? strongestEcho(s) : null;
-        if (!shield) {
+      if (!out.ok && r.fatal != null && margin <= -r.fatal) {
+        out.wouldKill = true;
+        const shield = isCombat(c) && !r.proxy ? strongestEcho(s) : null;
+        out.survivedBy = r.survive;
+        if (r.survive) out.notes.push(r.survive.surviveText ?? `${r.survive.label}: it should have killed you.`);
+        else if (r.proxy) { /* it was not you standing there */ }
+        else if (shield) out.echoLost = shield;   // lost below, after the failure lands
+        else {
           out.fatal = true;
           out.text = c.check.fatalText ?? "It goes as badly as it can go.";
           kill(s, c.check.fatalCause ?? out.text, c.check.fatalKind ?? "killed");
+          for (const x of rules) x.spent?.(s, out);
           return out;
         }
-        out.echoLost = shield;   // lost below, after the failure lands
       }
       const branch = out.ok ? c.success : c.failure;
       if (branch) {
         let fx = branch.effects;
-        if (!out.ok && isCombat(c)) { const a = soaked(s, fx); fx = a.fx; out.soaked = a.soak; }
-        out.text = branch.text ?? null;
-        if (out.echoLost) out.text = `${ECHOES[out.echoLost].name} steps into what was meant for you, and is unmade.` + (out.text ? `\n\n${out.text}` : "");
-        out.deltas.push(...applyEffects(s, fx));
+        if (!out.ok && r.noWayOut) out.fatal = true;
+        if (r.proxy) fx = byProxy(fx);
+        else if (!out.ok && isCombat(c)) { const a = soaked(s, fx, r.soak); fx = a.fx; out.soaked = a.soak; }
+        else if (r.soak) fx = soaked(s, fx, r.soak, true).fx;
+        /* The scene was written for you. If something else went, it says how that went. */
+        out.text = (r.proxy && Hooks.collect("proxyText", s, r.proxy, out)[0]) ?? branch.text ?? null;
+        if (out.echoLost) out.text = goodbye(s, out.echoLost) + (out.text ? `\n\n${out.text}` : "");
+        apply(fx, out.ok);
+        if (s.dead && s.causeKind === "wounds") {
+          out.fatal = out.bled = true;
+          out.text = Hooks.reduce("bledOut", "It is not the worst wound you ever had. It is only the last one there was room for. You sit down against something, to get your breath, and you are still sitting there when they find you.", s, ev, c);
+        }
       } else if (out.echoLost) {
-        out.text = `${ECHOES[out.echoLost].name} steps into what was meant for you, and is unmade.`;
+        out.text = goodbye(s, out.echoLost);
       }
+      for (const x of rules) x.spent?.(s, out);
       /* The Echo goes after the ordinary failure has landed, so its own
          stat bonus is never what kills you (loseEcho keeps Vitality >= 1). */
       if (out.echoLost && !s.dead) loseEcho(s, out.echoLost, out.deltas);
     }
-    out.deltas.push(...applyEffects(s, c.effects));
+    apply(c.effects, null);
     if (!c.check && c.text) out.text = c.text;   // a plain choice may narrate its outcome
     return out;
   }
 
-  function choiceAvailable(s, c) { return meets(s, c.requires); }
+  function choiceAvailable(s, c) { return meets(s, c.requires) && !choiceHidden(s, c); }
+  const choiceHidden = (s, c) => Hooks.collect("hideChoice", s, c).some(Boolean);
 
   return {
-    newRun, draw, choose, choiceAvailable, applyEffects, harvest, ORIGINS: () => ORIGINS,
-    checkAid, odds, dcOf, BASE_STATS, isCombat, weaponBonus, armorSoak, orgSize, migrate, AID,
+    newRun, draw, choose, choiceAvailable, choiceHidden, applyEffects, harvest, ORIGINS: () => ORIGINS,
+    checkAid, odds, forecast, throwFor, wouldBleedOut, rulesFor, loseEcho, isOffer, meets, inChapter, addYears: (s, y) => advance(s, y * DAYS_PER_YEAR, true), dcOf, BASE_STATS, clampStat, isCombat, weaponBonus, armorSoak, orgSize, migrate, AID,
     soulClass: s => CLASSES[s.soulClass ?? 0],
     maxClassFor,
-    rank, years, lifeRemaining, lifespanYears, statDef, shown, eventText, era: eraOf,
+    rank, years, lifeRemaining, lifespanYears, statDef, shown, eventText, told, era: eraOf,
     DAYS_PER_YEAR,
     eventById: id => EVENTS.find(e => e.id === id),
   };

@@ -67,7 +67,7 @@ for (const e of EVENTS) {
     }
     // A scripted node is part of a chain. If a choice inside one has no way
     // onward, the chain breaks and the player falls back to the ambient pool.
-    if (e.scripted) {
+    if (e.scripted && !e.ambient) {      // ambient: put in front of you by a module, then life goes on
       const leads = ex.some(x => ["goto", "chapter", "rank", "nightmare", "solstice"].includes(x.kind));
       const kills = ex.every(x => x.kind === "death" || x.kind === "fatal") && ex.length > 0;
       if (!leads && !kills) P("ERROR", e.id, `choice ${i} ("${String(c.label).slice(0, 40)}") is a dead end inside a scripted chain`);
@@ -174,7 +174,6 @@ for (const e of EVENTS) {
     if (typeof v !== "string" || !v.trim()) P("ERROR", e.id, `variant ${i} is empty`);
     else if (v === e.text) P("WARN", e.id, `variant ${i} repeats the main text`);
   });
-  if (e.once) P("WARN", e.id, "variants on a once-only event will never be seen");
 }
 
 // A Memory or Echo that no choice ever awards is dead content: it exists in

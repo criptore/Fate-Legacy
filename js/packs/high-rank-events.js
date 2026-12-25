@@ -24,6 +24,7 @@ Pack.add({
   id: "high-rank-events",
 
   achievements: {
+    held_the_line: { name:"Held The Line", desc:"Kept a section of the war exactly where it was for forty years, so that the people behind it could forget about it." },
     great_citadel: { name:"A Great Citadel", desc:"Held three Citadels at once as a Sovereign: a Domain the size of the old Great Clans'." },
   },
 
@@ -72,6 +73,7 @@ Pack.add({
 },
 {
   id:"sv_godgrave", chapter:"supreme", weight:18, cooldown:30, days:200,
+  requires:{ flags:{ none:["neutral"] } },   // they said no to this war once already
   title:"Godgrave",
   text:"The front of the war between the Domains runs along the bones of a dead god.\n\nGodgrave is a skeleton thousands of kilometres long, under a sky of permanent twilight, on a ground of ash. The clans have fortified its shoulders. In the hollows beneath its ribs there are Citadels nobody has found yet, and Death Zone things that have been there since the god fell.\n\nBoth sides want you on their line. Neither side is asking.",
   choices:[
@@ -85,7 +87,7 @@ Pack.add({
       check:{ stat:"vitality", dc:26, dcScale:4, fatal:5, fatalKind:"war",
         fatalText:"A rival Sovereign comes for your section in person, inside the reach of their own Domain, where they are practically invincible.",
         fatalCause:"Killed on the shoulder of Godgrave, inside another Sovereign's Domain." },
-      success:{ text:"You hold it for forty years. The line does not move, and the people behind it never learn your name, and that is how you know you did it properly.", effects:{ stats:{ renown:14, vitality:-6 }, flags:{ add:["war_saint"] } } },
+      success:{ text:"You hold it for forty years. The line does not move, and the people behind it never learn your name, and that is how you know you did it properly.", effects:{ years:40, stats:{ renown:14, vitality:-6 }, flags:{ add:["held_the_line"] } } },
       failure:{ text:"You hold it, barely. The ash on the god's shoulder is a different colour where you stood.", effects:{ stats:{ vitality:-12, renown:6 } } } },
     { label:"Refuse the war, and spend those years at the Gates instead.", effects:{ stats:{ willpower:4, renown:-4 }, flags:{ add:["neutral"] } } },
   ]
@@ -156,7 +158,11 @@ Pack.add({
     /* "Within their Domains, they are practically invincible": +1 per
        Citadel on a dangerous check, from Supreme up. */
     Hooks.on("checkMods", (s, c) =>
-      s.rank >= 4 && s.domain > 0 && Engine.isCombat(c) ? { label:"Domain", value:s.domain } : null);
+      s.rank >= 4 && s.domain > 0 && Engine.isCombat(c) ? { label:"You are standing in your own Domain", value:s.domain } : null);
+    /* What you have built is not offered again, and a choice marked `only` is
+       hidden, not greyed out, until its flag is there. */
+    Hooks.on("hideChoice", (s, c) => (!!c.effects?.flags?.add?.includes("built_refuge") && s.flags.includes("built_refuge"))
+      || (!!c.only && !s.flags.includes(c.only)));
     Hooks.on("sheet", S => S.domain ? `<div class="sheet-section">Domain</div><div class="sheet-line"><span>Citadels</span><span>${S.domain} · +${S.domain} on dangerous checks</span></div>` : null);
     Hooks.on("endTiles", S => S.domain ? [["Domain", `${S.domain} Citadel${S.domain > 1 ? "s" : ""}`]] : null);
   },

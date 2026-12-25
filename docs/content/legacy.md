@@ -45,7 +45,7 @@ A chain of 3,000 random lives, each one inheriting from the Hall:
 - the notes: 21%;
 - *Finished What They Started*: 8 lives, so it is rare.
 
-`sim.js` is unchanged, because it has no storage and therefore no past lives.
+`sim.js` empties its storage before each life, so it has no past lives.
 
 ## Lore
 

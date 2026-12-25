@@ -46,7 +46,7 @@
     }
     if (b.region && b.region !== a.region) write(s, `Woke in the Dream Realm, in ${b.region}.`);
     if (b.trial && b.trial !== a.trial) write(s, `Entered a Nightmare: ${s.currentTrial.name}.`);
-    if (b.trials > a.trials) for (const t of s.trials.slice(a.trials)) write(s, `Conquered ${t.name}.`);
+    if (b.trials > a.trials) for (const t of s.trials.slice(a.trials)) write(s, `${Outlived.verb(t)} ${t.name}.`);
     if (b.rank > a.rank) for (let r = a.rank + 1; r <= b.rank; r++) write(s, `Became ${rankLabel(r)}.`);
     if (b.lineage !== a.lineage && b.lineage && b.lineage !== "none") write(s, a.lineage
       ? `The blood changed. Lineage rewritten: ${lineageName(b.lineage)}.`
@@ -68,7 +68,7 @@
   Hooks.on("newRun", s => {
     s.chronicle = [];
     const o = ORIGINS.find(x => x.id === s.origin);
-    write(s, `Born${o ? `: ${o.name}` : ""}.${s.lineage && s.lineage !== "none" ? ` Lineage: ${lineageName(s.lineage)}.` : ""}`);
+    write(s, `${s.name ? `${s.name}, born` : "Born"}${o ? `: ${o.name}` : ""}.${s.lineage && s.lineage !== "none" ? ` Lineage: ${lineageName(s.lineage)}.` : ""}`);
     s._chron = snap(s);
   });
 
@@ -90,9 +90,10 @@
   const BY_STAT = { vitality: "the Unbroken", willpower: "the Unbending", cunning: "the Quiet Knife",
     perception: "Who Saw It Coming", essence: "the Deep-Souled", renown: "the Well-Known" };
   const BY_KIND = { age: "Who Outlived Everyone", hollow: "the Hollowed", lost: "Who Never Came Back",
-    murdered: "the Betrayed", woven: "Author of a Law", beyond: "Who Stepped Over The Edge" };
+    murdered: "the Betrayed", laid_down: "Who Walked Away", woven: "Author of a Law", beyond: "Who Stepped Over The Edge" };
 
   function epithet(s) {
+    if (s.byname && !s.byname.secret) return s.byname.name;
     if (BY_KIND[s.causeKind] && s.rank >= 1) return BY_KIND[s.causeKind];
     if ((s.echoesLost ?? 0) >= 2) return "the Many-Times Spared";
     if ((s.trials ?? []).length >= 4) return "Breaker of Nightmares";
@@ -104,7 +105,7 @@
 
   function asText(s) {
     const r = RANKS[s.rank];
-    const head = [`FATE LEGACY — A CHRONICLE`, `${r.name}, ${epithet(s)}`, ""];
+    const head = [`FATE LEGACY — A CHRONICLE`, `${s.name ? `${s.name}. ` : ""}${r.name}, ${epithet(s)}`, ""];
     const lines = (s.chronicle ?? []).map(e => `Age ${String(e.y).padStart(5)}  ${e.t}`);
     return head.concat(lines).join("\n") + "\n";
   }

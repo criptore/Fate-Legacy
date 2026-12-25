@@ -137,6 +137,39 @@ body.in-game .theme-toggle{display:none}
 .nature-note{font-size:15px;color:var(--ink-dim);line-height:1.3}
 .nature-mod{font-family:var(--f-sc);font-size:15px;color:var(--gold);margin-left:6px}
 .nature-mod.down{color:var(--red-text)}
+.create-extra:empty{display:none}
+.begin{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+.begin-name{display:flex;gap:8px}
+.begin-name .field{flex:1;min-width:0;margin:0;font-size:18px}
+.begin-name .btn{width:auto;padding:8px 14px;margin:0}
+.begin-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
+.begin-left{font-size:15px;color:var(--ink-dim)}
+.begin-points{display:grid;gap:6px}
+.begin-row{display:grid;grid-template-columns:1fr 44px 2ch 44px;align-items:center;gap:8px;font-size:17px}
+.begin-row .btn{width:44px;height:44px;padding:0;margin:0;font-size:20px;line-height:1}
+.begin-row .btn:disabled{opacity:.3;cursor:not-allowed}
+.begin-row b{text-align:center;font-family:var(--f-sc);font-weight:400;font-size:20px;color:var(--gold)}
+.begin-anchor{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:10px 0 4px}
+.begin-anchor input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--red)}
+.begin-anchor span{display:flex;flex-direction:column}
+.begin-anchor b{font-weight:400;font-family:var(--f-sc);font-size:18px}
+.begin-anchor span span{font-size:15px;color:var(--ink-dim);line-height:1.35}
+.daily{margin:34px 0;text-align:left}
+.daily h3{margin:0 0 8px}
+.ending{margin:0 0 26px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.ending-name{font-family:var(--f-title);font-weight:400;font-size:clamp(34px,9vw,46px);line-height:1;color:var(--ink-title);margin:6px 0 10px}
+.ending p{margin:0;font-style:italic;font-size:18px;color:var(--ink-body)}
+.ending .ending-new{margin-top:8px;font-style:normal;font-size:16px;color:var(--gold)}
+.end-card-img{display:block;width:100%;max-width:420px;height:auto;margin:0 0 12px;background:#0b0a09}
+.end-card-actions{display:flex;gap:10px;max-width:420px}
+.found{border-top:1px solid var(--line);padding:4px 0}
+.found summary{cursor:pointer;padding:10px 0;font-family:var(--f-sc);font-size:18px}
+.found ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.found li{display:flex;flex-direction:column;font-size:16px;line-height:1.35}
+.found li b{font-weight:400;font-family:var(--f-sc);font-size:18px;color:var(--red-text)}
+.found .hid b{color:var(--ink-faint)}
+.found .hid span{color:var(--ink-dim);font-style:italic}
+.daily-result{margin:0 0 10px;padding:14px;border:1px solid var(--line);background:var(--bg-2);font:inherit;white-space:pre-wrap;user-select:all}
 .create-desc{margin:0;font-size:17px;font-style:italic;line-height:1.4;color:var(--ink-body)}
 
 /* ---------- tarot cards: choices and origins ----------
@@ -154,6 +187,20 @@ body.in-game .theme-toggle{display:none}
 .tarot-label{flex:1;font-size:15px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .tarot-hint{display:block;margin-top:6px;font-weight:400;font-style:italic;font-size:.88em;color:var(--ink-dim)}
 .tarot:focus-visible .tarot-hint,.tarot.picked .tarot-hint{color:var(--on-red)}
+.tarot-armed,.tarot-note{font-size:12px;line-height:1.2;color:var(--gold)}
+.tarot-note{color:var(--ink-dim)}
+.tarot-armed:empty{display:none}
+.tarot-danger{font-size:12px;line-height:1.2;color:var(--red-text)}
+.tarot.picked .tarot-danger,.tarot:focus-visible .tarot-danger{color:var(--on-red)}
+.tarot-lock{font-size:12px;line-height:1.3;color:var(--ink-dim);font-style:italic}
+.reveal{display:flex;flex-direction:column;gap:4px;padding:14px 0;border-top:1px solid var(--line);animation:reveal .5s ease-out}
+.reveal:first-child{border-top:0}
+.reveal-kicker{font-size:13px;color:var(--ink-dim)}
+.reveal-name{font-family:var(--f-sc);font-size:26px;font-weight:400;line-height:1.1;color:var(--red-text)}
+.reveal-rule{color:var(--gold)}
+@keyframes reveal{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.reveal{animation:none}}
+.tarot.picked .tarot-armed,.tarot.picked .tarot-note,.tarot:focus-visible .tarot-armed,.tarot:focus-visible .tarot-note{color:var(--on-red)}
 .tarot-odds{font-family:var(--f-sc);font-size:22px;line-height:1;min-height:1em}
 .tarot:focus-visible,.tarot.picked{background:var(--red-text);border-color:var(--red-text);color:var(--on-red)}
 .tarot:focus-visible .tarot-stat,.tarot.picked .tarot-stat{color:var(--on-red)}
@@ -161,9 +208,11 @@ body.in-game .theme-toggle{display:none}
    stuck, and the next event's card under the finger would come up red. */
 @media (hover:hover){
   .tarot:hover:not([disabled]){background:var(--red-text);border-color:var(--red-text);color:var(--on-red)}
-  .tarot:hover:not([disabled]) .tarot-stat,.tarot:hover:not([disabled]) .tarot-hint{color:var(--on-red)}
+  .tarot:hover:not([disabled]) .tarot-stat,.tarot:hover:not([disabled]) .tarot-hint,.tarot:hover:not([disabled]) .tarot-armed,.tarot:hover:not([disabled]) .tarot-note,.tarot:hover:not([disabled]) .tarot-danger{color:var(--on-red)}
 }
 .tarot[disabled]{cursor:not-allowed;opacity:.38}
+.tarot[disabled]:has(.tarot-lock){opacity:1}
+.tarot[disabled] .tarot-label:has(+ .tarot-lock){opacity:.45}
 .tarot.picked[disabled]{opacity:1}
 .tarot.spent{opacity:.32}
 .tarot-name{font-family:var(--f-title);font-size:30px;line-height:1}
@@ -191,6 +240,7 @@ body.in-game .theme-toggle{display:none}
 .event-text{font-size:17px;line-height:1.4;color:var(--ink-body);white-space:pre-wrap}
 .event-text em{color:var(--gold)}
 
+.anchor-line{margin:0 0 10px;color:var(--ink-dim);font-style:italic;font-size:15px}
 .trial-bar{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:1px solid var(--wine);background:var(--bg-2)}
 .trial-name{font-family:var(--f-title);font-size:32px;line-height:1;color:var(--ink-title)}
 
@@ -203,6 +253,21 @@ body.in-game .theme-toggle{display:none}
 .cards{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
 .cards[data-n="1"]{--n:1}.cards[data-n="2"]{--n:2}.cards[data-n="4"]{--n:2}
 .cards[data-n="1"] .tarot{min-height:120px;padding-top:26px}
+
+/* What you have at hand (js/modules/arsenal.js). */
+.ability-bar{display:flex;flex-direction:column;gap:8px}
+.hand-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.hand-k{font-family:var(--f-sc);font-size:14px;color:var(--ink-dim)}
+.hand-tab{appearance:none;background:none;border:0;border-bottom:1px solid transparent;padding:8px 0;cursor:pointer;font:400 16px/1 var(--f-sc);color:var(--gold)}
+.hand-tab[aria-expanded="true"]{color:var(--ink);border-color:var(--bone)}
+.hand-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hand-list:empty{display:none}
+.ability{appearance:none;text-align:left;padding:9px 12px;border:1px solid var(--line-2);border-radius:0;background:var(--bg-2);color:var(--ink);cursor:pointer;min-width:0}
+.ability:only-child{grid-column:1 / -1}
+.ability:disabled{opacity:.45;cursor:not-allowed}
+.ability.armed{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.ability-name{display:block;font:400 16px/1.2 var(--f-sc)}
+.ability-meta{display:block;font-size:14px;line-height:1.25;color:var(--ink-dim);margin-top:2px}
 
 .outcome{display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.45;color:var(--ink-body);animation:fade .3s ease}
 .roll{display:flex;align-items:center;gap:14px;padding:12px 0 0;border-top:1px solid var(--line)}
@@ -309,6 +374,7 @@ body.in-game .theme-toggle{display:none}
 .fiche-box.price .kicker{color:var(--red-text)}
 .fiche-box b{font:400 19px/1.15 var(--f-sc)}
 .fiche-box span{font-size:16px;line-height:1.3;color:var(--ink-body)}
+.fiche-box .fiche-rule{border-top:1px solid var(--line);padding-top:8px;color:var(--ink)}
 .relic{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid var(--track);padding-bottom:10px}
 .relic i{width:14px;height:14px;margin-top:5px;flex:none;border-radius:50%;border:2px solid var(--c,var(--red));display:block}
 .relic.echo i{background:var(--gold);border-color:var(--gold)}
@@ -323,6 +389,16 @@ body.in-game .theme-toggle{display:none}
 .sheet-line span:last-child{color:var(--ink-body);text-align:right}
 .sheet-note{margin:4px 0 6px;color:var(--ink-dim);font-size:15px;line-height:1.4}
 .sheet-section{margin:20px 0 6px;font:400 26px/1 var(--f-title);color:var(--red-text)}
+
+/* ---------- dialogs and fields ---------- */
+.dialog{align-items:center;padding:16px;z-index:40}
+.dialog .sheet{border:6px double var(--bone)}
+.field{
+  width:100%;border:1px solid var(--line-2);border-radius:0;background:var(--bg-2);color:var(--ink);
+  font:17px/1.4 var(--f-body);padding:12px;
+}
+textarea.field{resize:vertical}
+.fb-label{display:block;margin-bottom:10px;color:var(--ink-body)}
 
 /* ---------- guide ---------- */
 #guide{align-items:center;padding:16px;z-index:40}
@@ -374,6 +450,7 @@ body.in-game .theme-toggle{display:none}
   .tarot-stat{font-size:14px;letter-spacing:1px}
   .tarot-label{font-size:19px;line-height:1.25}
   .tarot-odds{font-size:30px}
+  .tarot-armed,.tarot-note,.tarot-danger,.tarot-lock{font-size:15px}
   .cards[data-n="1"] .tarot{min-height:200px;padding-top:44px}
   .roll{padding-top:18px;gap:16px}
   .roll-head{font-size:16px}
@@ -433,6 +510,12 @@ body.in-game .theme-toggle{display:none}
   .fiche-col{gap:18px}
   #sheet .sheet-actions{max-width:620px}
 }
+@media (min-width:1180px) and (max-width:1440px){
+  /* A narrow desktop: the cards need the width more than the scene does. */
+  .play-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px}
+  .cards{gap:10px}
+  .cards .tarot{padding-left:10px;padding-right:10px}
+}
 @media (min-width:1180px) and (max-width:1320px){
   .fiche{grid-template-columns:260px minmax(0,1fr) minmax(0,1fr)}
   .fiche-visual{height:320px}
@@ -460,3 +543,10 @@ body.in-game .theme-toggle{display:none}
 @media (max-width:360px){
   .hud-stats .stat-k{display:none}
 }
+
+/* What counts on a roll: hidden until asked for. */
+.cards:not(.more) .tarot-detail{display:none}
+.details-toggle{display:block;margin:10px auto 0;font-size:15px}
+.roll-sums{font-size:15px;color:var(--ink-dim)}
+.roll-sums summary{cursor:pointer;width:max-content;padding:4px 0}
+.roll-sums ul{margin:2px 0 0;padding:0 0 0 18px}

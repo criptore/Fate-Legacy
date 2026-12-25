@@ -502,7 +502,7 @@ const ACHIEVEMENTS = {
   faced_it:           { name:"Faced It",           desc:"Looked the First Nightmare's fear in the eye without flinching." },
   outsmarted_it:      { name:"Outwitted the Nightmare", desc:"Beat the First Nightmare on wit rather than force." },
   walked_toward:      { name:"Walked Toward It",   desc:"Walked toward the thing in the dark, on purpose, in your First Nightmare." },
-  blooded:            { name:"Bloodied",           desc:"Helped bring down a Fallen-ranked Nightmare Creature as an Awakened." },
+  blooded:            { name:"Bloodied",           desc:"Helped bring down something far above your own rank." },
   went_first:         { name:"First Across",       desc:"Crossed the Saltglass Flats first, alone, with everyone else watching." },
   led:                { name:"Led Them",           desc:"Talked eight Awakened out of a fight that would have killed most of them." },
   declined_fifth:     { name:"Chose Humanity",     desc:"Declined the Fifth Nightmare. Anvil and Ki Song never dared it either." },
@@ -1105,12 +1105,12 @@ const EVENTS = [
       failure:{ text:"They know. By the end of the month, everyone who matters knows, and a known Flaw is a handle.", effects:{ stats:{ renown:-4 }, flags:{ add:["flaw_known"] } } } },
     { label:"Work around it. Build a life shaped to its edges.", hint:"Willpower. Years of it.",
       check:{ stat:"willpower", dc:14, dcScale:2, dcEra:2 },
-      success:{ text:"You spend a decade building around your own weakness like a river around a stone. It has not gone anywhere. You simply do not walk into it any more.", effects:{ stats:{ willpower:4, essence:2 }, flags:{ add:["flaw_worked"] }, days:60 } },
+      success:{ text:"You spend a decade building around your own weakness like a river around a stone. It has not gone anywhere. You simply do not walk into it any more.", effects:{ stats:{ willpower:4, essence:2 }, flags:{ add:["flaw_worked"] }, years:10 } },
       failure:{ text:"You learn only that it goes deeper than you thought and further back.", effects:{ stats:{ willpower:-1, vitality:-2 } } } },
     /* One choice per Flaw, shown only to its holder (issue #3): the Flaw
        becomes something you can work with, not only a penalty. */
     { label:"Take the night watches nobody else can stay awake for.", requires:{ flaw:["sleepless"] },
-      effects:{ stats:{ renown:3, vitality:-2 }, flags:{ add:["flaw_used"] } }, text:"You never sleep properly anyway. Three years of night watches later, half the district knows your name." },
+      effects:{ stats:{ renown:3, vitality:-2 }, flags:{ add:["flaw_used"] }, years:3 }, text:"You never sleep properly anyway. Three years of night watches later, half the district knows your name." },
     { label:"Go and see the person whose claim on you the Spell can feel.", requires:{ flaw:["tether"] },
       effects:{ stats:{ willpower:3, tether:2, essence:-1 }, flags:{ add:["flaw_used"] } }, text:"You sit in their kitchen for an afternoon. The claim does not go away, but you stop fighting it." },
     { label:"Feed it properly for once: hunt until your Core stops asking.", requires:{ flaw:["hunger"] },
@@ -1144,7 +1144,7 @@ const EVENTS = [
     { label:"Stop fighting it. Keep moving and answer Gates anywhere.", requires:{ flaw:["unhoused"] },
       effects:{ stats:{ renown:3, tether:-2 }, flags:{ add:["flaw_used"] } }, text:"Nowhere holds you, so you go everywhere. Every district on the coast has seen you once." },
     { label:"Drill the reflex until it moves first in the right direction.", requires:{ flaw:["first"] },
-      effects:{ stats:{ perception:2, vitality:1, willpower:1 }, flags:{ add:["flaw_used"] } }, text:"You will always move before you decide. After two years of drills, the move is usually the right one." },
+      effects:{ stats:{ perception:2, vitality:1, willpower:1 }, flags:{ add:["flaw_used"] }, years:2 }, text:"You will always move before you decide. After two years of drills, the move is usually the right one." },
     { label:"Push your Aspect to its limit and see what it is holding back.", requires:{ flaw:["unspent"] }, hint:"Essence",
       check:{ stat:"essence", dc:13, dcScale:2, dcEra:2 },
       success:{ text:"It still holds a part back. But you have seen the edge of that part now, and you can lean on it.", effects:{ stats:{ essence:3, willpower:1 }, flags:{ add:["flaw_used"] } } },
@@ -1301,6 +1301,12 @@ const EVENTS = [
         fatalCause:"Killed trying to burn the Iron Orchard." },
       success:{ text:"It takes eleven days and it works, in the end, because everything works in the end if you are willing to still be standing there.", effects:{ stats:{ vitality:-6, willpower:4, renown:4 }, kill:{ rank:2, size:1 }, goto:"sn_resolve" } },
       failure:{ text:"It half-burns. Half is enough for the Nightmare to lose coherence, and not enough for anyone to call it conquered cleanly.\n\nYou are eleven days in the smoke and you come out of it with your lungs ruined and a hand you will never fully close again.", effects:{ stats:{ vitality:-8 }, goto:"sn_resolve" } } },
+    { label:"Walk in with empty hands and pick one, the way the farmers did.", hint:"Perception. Somebody planted this. It must have been harvested once.",
+      check:{ stat:"perception", dc:4, dcSelf:true, fatal:3, fatalKind:"nightmare",
+        fatalText:"You pick the wrong one. The branch it hangs from has been holding it at the ready.",
+        fatalCause:"Killed under the first tree of the Iron Orchard, reaching for a knife." },
+      success:{ text:"There is one that turns easily on its stem. It is a kitchen knife, a small one, for apples. It comes away in your hand.\n\nThe tree has waited longer than there have been words for somebody to take one because they needed it. It lets go of all the others. It rains iron for a minute, and none of it touches you.", effects:{ stats:{ perception:4, renown:5 }, kill:{ rank:2, size:1 }, goto:"sn_resolve" } },
+      failure:{ text:"You take one that was not ripe. The whole row swings round to look. You get it out of the orchard, which is what a harvest is, and you leave a good deal of yourself on the way.", effects:{ stats:{ vitality:-7, perception:1 }, goto:"sn_resolve" } } },
   ]
 },
 {
@@ -1447,8 +1453,8 @@ const EVENTS = [
       check:{ stat:"cunning", dc:16, fatal:5, fatalKind:"murdered",
         fatalText:"They are decades ahead of you at this. They have been doing it since before you were infected.",
         fatalCause:"Removed. The record says a Gate; the record is not correct." },
-      success:{ text:"You spend forty years being smaller than you are. It works. When you finally move, nobody who matters is looking at you.", effects:{ stats:{ cunning:5, renown:-6 }, flags:{ add:["went_quiet"] }, days:120 } },
-      failure:{ text:"They notice. Nothing happens for eleven years, and then a great deal happens at once, and you spend a century rebuilding.", effects:{ stats:{ renown:-10, vitality:-4 } } } },
+      success:{ text:"You spend forty years being smaller than you are. It works. When you finally move, nobody who matters is looking at you.", effects:{ stats:{ cunning:5, renown:-6 }, flags:{ add:["went_quiet"] }, years:40 } },
+      failure:{ text:"They notice. Nothing happens for eleven years, and then a great deal happens at once, and you spend a long time rebuilding.", effects:{ stats:{ renown:-10, vitality:-4 }, years:11 } } },
     { label:"Refuse, publicly, and dare them.",
       effects:{ stats:{ renown:6, willpower:3 }, flags:{ add:["defiant","watched"] } } },
   ]
@@ -1515,6 +1521,18 @@ const EVENTS = [
         fatalCause:"Seated. You are the eleven thousand and first mouth of the Assembly." },
       success:{ text:"You give it an answer that does not need a chamber to hold it, and eleven thousand mouths close, and stay closed.\n\nOutside, the landscape stops changing and settles into being one thing, at last, forever.\n\nThe Spell writes a word on the inside of your eyes and the word is not one it uses often.", effects:{ stats:{ willpower:6, renown:12 }, memory:"assembly_tooth", echo:"mouth", flags:{ add:["answered"] }, goto:"tn_resolve" } },
       failure:{ effects:{ death:{ kind:"nightmare", text:"Your answer held for nine hundred seconds, and then the Assembly moved to the next item. You are the eleven thousand and first mouth of the Assembly." } } } },
+    { label:"Take the empty chair, and refuse to put the motion to a vote.", hint:"Cunning. A parliament is mostly furniture and rules.",
+      check:{ stat:"cunning", dc:7, dcSelf:true, fatal:2, fatalKind:"nightmare",
+        fatalText:"The chair was empty for a reason, and the reason has teeth, and it is under the cushion.",
+        fatalCause:"Eaten by the chair, in the Assembly of Mouths." },
+      success:{ text:"Nobody had sat there in an age. You ring the little bell. You recognise a speaker, thank them, and adjourn until a date that you make up.\n\nEleven thousand mouths look for the rule against it, and there isn't one. They file out by rows, still arguing, in lower and lower voices, and the last one holds the door for you.", effects:{ stats:{ cunning:6, renown:10 }, memory:"assembly_tooth", flags:{ add:["answered"] }, goto:"tn_resolve" } },
+      failure:{ effects:{ death:{ kind:"nightmare", text:"Ruled out of order by the Assembly of Mouths, unanimously, for the first time in its history." } } } },
+    { label:"Read out the names of everyone who tried to answer before you.", requires:{ flags:{ all:["knows_the_motion"] } }, hint:"Perception. They were people once. You know which benches.",
+      check:{ stat:"perception", dc:7, dcSelf:true, fatal:2, fatalKind:"nightmare",
+        fatalText:"You get one name wrong. It was somebody's.",
+        fatalCause:"Shouted down in the Assembly of Mouths, four hundred names in." },
+      success:{ text:"You go bench by bench. A mouth that hears its own name stops, and seems to be trying to remember what it came in for. By the third day the hall is full of people blinking at each other. Nobody can say what the motion was.", effects:{ stats:{ perception:6, willpower:3, renown:12 }, echo:"mouth", flags:{ add:["answered"] }, goto:"tn_resolve" } },
+      failure:{ effects:{ death:{ kind:"nightmare", text:"You ran out of names before the Assembly of Mouths ran out of benches." } } } },
   ]
 },
 {
@@ -1702,6 +1720,12 @@ const EVENTS = [
         fatalCause:"Lost in the Quiet Between Stars. No body, no Gateway, no record." },
       success:{ text:"You cross it, and crossing it is the answer, because a distance that has been crossed once is no longer the kind of distance this place was built out of.\n\nSomething very old stops being true.\n\nYou come back through with an authority you did not go in with, and the Spell has no word for you, and neither does anyone else. There have been three. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ essence:14, renown:20, willpower:8 }, flags:{ add:["fourth"] }, conquered:true } },
       failure:{ text:"You do not cross it. You do not die of it either, not yet, and that is the only distinction the interval recognises.\n\nThere is no way back. There was never going to be: a Nightmare ends when it is conquered or when you are.", effects:{ stats:{ willpower:3, tether:-4 }, goto:"qn1_2" } } },
+    { label:"Stay exactly where you are, and make a noise.", hint:"Essence. Nothing here has ever been called.",
+      check:{ stat:"essence", dc:9, dcSelf:true, fatal:2, fatalKind:"nightmare",
+        fatalText:"You burn yourself for a signal. It is a good one. It will arrive somewhere, in time.",
+        fatalCause:"Burned out in the Quiet Between Stars, calling." },
+      success:{ text:"You strike your own Core like a bell and wait. It is a very long wait. Then, from no direction, something small and terribly far away does the same thing back.\n\nThat is all it takes. A distance with somebody at both ends of it is only a road.\n\nYou come back with an authority you did not go in with. There have been three of you. You are the fourth.", effects:{ rank:1, chapter:"supreme", stats:{ essence:8, renown:20, perception:8 }, flags:{ add:["fourth"] }, conquered:true } },
+      failure:{ text:"You call until there is very little of you left to call with. Nothing answers. When you turn round, the place you came in by has gone, and there is only the interval, and your feet.", effects:{ stats:{ essence:-4, tether:-4 }, goto:"qn1_2" } } },
   ]
 },
 /* Until v0.4.0 a failed crossing, or turning around, sent a Saint home alive
@@ -1743,7 +1767,10 @@ const EVENTS = [
   choices:[
     { label:"Hold a Gate no one else can hold.", effects:{ stats:{ renown:12, essence:6, vitality:-2 }, kill:{ rank:5, size:1 } } },
     { label:"Go looking for what makes the Nightmares.", effects:{ stats:{ essence:10, perception:8 } } },
+    /* Offered until it is built; then the last choice takes its place. */
     { label:"Build a landing zone. The waking world will not last forever.", effects:{ stats:{ renown:10, cunning:6 }, flags:{ add:["built_refuge"] }, org:{ found:"refuge", kind:"refuge", grow:3 } } },
+    { label:"Spend a century in the refuge you built, as nobody.", only:"built_refuge", effects:{ stats:{ tether:3, willpower:4 } },
+      text:"You take a room over a bakery. Nobody knows you. In the third winter the boiler fails, and you are out in the snow with eleven neighbours and one spanner, and a girl hands you the torch and tells you to hold it still.\n\nWhen you leave they give you a mug with the wrong name on it." },
   ]
 },
 {
@@ -2096,6 +2123,12 @@ const EVENTS = [
         fatalCause:"Overrun at the bench of the Uncounted Debts." },
       success:{ text:"It takes every bailiff the court can field and the better part of a day, but you reach the seat and put your hand on the founding page before anything can stop you, and the courthouse folds without ever managing a final ruling.", effects:{ stats:{ vitality:-6, renown:6 }, kill:{ rank:2, size:1 }, goto:"sn_resolve" } },
       failure:{ text:"You reach the bench. You do not reach the page. What is left of you is escorted from the gallery and the docket, absurdly, is marked settled in full.", effects:{ stats:{ vitality:-8 }, goto:"sn_resolve" } } },
+    { label:"Ask the judge what they are owed.", hint:"Perception. Six hundred years on the bench, and nobody has asked.",
+      check:{ stat:"perception", dc:4, dcSelf:true, fatal:3, fatalKind:"nightmare",
+        fatalText:"The judge begins to answer. The bailiffs have never heard that voice say anything but a sum, and they do not take it well.",
+        fatalCause:"Removed from the bench of the Uncounted Debts for an improper question." },
+      success:{ text:"The judge puts down the pen. It takes them until evening to remember: a horse, lent to a cousin, in the first year. It never came back.\n\nYou write it down. You pay it, in coin, out of your own pocket, and the judge signs for it with a shaking hand. That was the entry. There is nothing else in the book.", effects:{ stats:{ perception:4, renown:6, essence:-1 }, flags:{ add:["struck_ledger"] }, goto:"sn_resolve" } },
+      failure:{ text:"\"Owed,\" says the judge, and weeps, and cannot stop. The court adjourns in confusion with you underneath it.", effects:{ stats:{ vitality:-7, perception:1 }, goto:"sn_resolve" } } },
   ]
 },
 
@@ -2371,7 +2404,7 @@ const EVENTS = [
       effects:{ stats:{ renown:8, essence:-4 }, flags:{ add:["demonstrated"] } } },
     { label:"Refuse everything and keep the ceiling to yourself.", hint:"Cunning",
       check:{ stat:"cunning", dc:15, dcScale:2, dcEra:2 },
-      success:{ text:"You spend forty years being slightly disappointing in public. It works completely.", effects:{ stats:{ cunning:4, willpower:2 }, flags:{ add:["went_quiet"] } } },
+      success:{ text:"You spend forty years being slightly disappointing in public. It works completely.", effects:{ stats:{ cunning:4, willpower:2 }, flags:{ add:["went_quiet"] }, years:40 } },
       failure:{ text:"They work it out anyway, from the shape of the things you decline to do.", effects:{ stats:{ renown:5, cunning:-1 } } } },
   ]
 },
@@ -2456,7 +2489,7 @@ const EVENTS = [
       check:{ stat:"perception", dc:20, dcScale:4, fatal:5, fatalKind:"gate",
         fatalText:"You are the last one through the line you drew, which is the correct order and the wrong place to be standing.",
         fatalCause:"Killed covering an evacuation at a Gate nothing had graded." },
-      success:{ text:"Forty million people out, over eleven years, and a dead region behind them that will still be dead in a thousand.", effects:{ stats:{ renown:8, willpower:5, vitality:-4 }, flags:{ add:["carried_them"] } } },
+      success:{ text:"Forty million people out, over eleven years, and a dead region behind them that will still be dead in a thousand.", effects:{ years:11, stats:{ renown:8, willpower:5, vitality:-4 }, flags:{ add:["carried_them"] } } },
       failure:{ text:"Most of them. You will be given the exact figure and it will not help.", effects:{ stats:{ vitality:-9, renown:-4 } } } },
   ]
 },
