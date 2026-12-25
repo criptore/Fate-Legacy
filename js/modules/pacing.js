@@ -10,9 +10,9 @@
    asks for, at the price of the years that takes.
 
    WHAT YOU SAW LAST TIME. The Ordeals and Black Noon regions of
-   recent lives are not dealt again until the others have been. Up to
-   Warden, a scene you have not read goes before one you have. From
-   Champion on, a scene read in the last three lives is not dealt at all,
+   recent lives are not dealt again until the others have been. While
+   Kindled, a scene you have not read goes before one you have. From
+   Warden on, a scene read in the last three lives is not dealt at all,
    nor what follows from it: a second long life is shorter instead of
    being the first one again. Kept
    in localStorage "fatelegacy.recent", outside any save. Seeded
@@ -43,10 +43,52 @@
      gets more years, and then the Well again, until one of them ends it. */
   Hooks.on("wornOut", s => {
     if (!CHAPTER_OF[s.chapter]) return null;
+    if (toTheEnd(s)) return EVENING;
+    /* Where there is no old age, another way to stop (js/modules/farewell.js). */
+    const way = !nextOffer(s) && s.quiet?.[s.chapter] ? globalThis.Farewell?.another(s) : null;
+    if (way) return way;
     const next = s.history[s.history.length - 1] === ID ? nextOffer(s) : null;
     if (!next) return ID;
     for (const [id, n] of missing(s, next)) s.stats[id] = Engine.clampStat(id, s.stats[id] + n, s);
     return next.id;
+  });
+
+  /* No Well will ever come (turned down for good) and the years have gone by
+     once already: nothing is left to say but how it ends. The rest passes in
+     a line, and "The Last Good Years" is next. */
+  function toTheEnd(s) {
+    if (nextOffer(s) || s.evening === s.rank || (s.quiet?.[s.chapter] ?? 0) < 1 || Engine.lifespanYears(s) == null) return false;
+    const years = Math.max(0, Math.floor(left(s) - span(s) * 0.08));
+    if (years) Engine.addYears(s, years);
+    s.prelude = { id: EVENING, text: years ? `${say(years)[0].toUpperCase() + say(years).slice(1)} go by, a lot like the ones before them.` : "The years go by, a lot like the ones before them." };
+    return true;
+  }
+
+  /* ---------- the next Well ----------
+     A rank used to last as long as there was something new to deal, up to
+     forty scenes, and a story with no end in sight stops being one. Now the
+     next Well opens after DUE scenes, ready or not: the wait has trained you
+     up to it. Turning it down buys AGAIN more. What was not dealt is left
+     for another life. A line above the title says how close it is. */
+  const DUE = { awakened: 11, ascended: 13, transcendent: 8, supreme: 6, sacred: 6 }, AGAIN = 6;
+  const NTH = { awakened: "Second", ascended: "Third", transcendent: "Fourth", supreme: "Fifth", sacred: "Sixth" };
+  function wellIn(s) {
+    if (!DUE[s.chapter] || s.currentTrial) return null;
+    const next = nextOffer(s);
+    if (!next) return null;
+    const last = s.lastCount?.[next.id];
+    return Math.max(0, DUE[s.chapter] - Engine.inChapter(s), last == null || last < (s.chapterFrom ?? 0) ? 0 : AGAIN - (s.eventCount - last));
+  }
+  Hooks.on("wellDue", s => {
+    if (wellIn(s) !== 0) return null;
+    const next = nextOffer(s);
+    for (const [id, n] of missing(s, next)) s.stats[id] = Engine.clampStat(id, s.stats[id] + n, s);
+    return next.id;
+  });
+  Hooks.on("kicker", (s, ev) => {
+    const n = ev.scripted && !ev.ambient || Engine.isOffer(ev) ? null : wellIn(s);
+    if (n == null) return null;
+    return Lexicon.text(`${NTH[s.chapter]} {{trial}}: ${n > 9 ? "quiet for now" : n > 5 ? "starting to stir" : n > 2 ? "getting close" : "any day now"}`);
   });
 
   /* What happened meanwhile, out of what this life actually contains. */
@@ -67,7 +109,7 @@
     () => Lexicon.text("The {{rifts}} keep to their schedule and so do you, and one winter you notice you've stopped counting them."),
     () => "You learn to cook one dish properly. It takes longer than your first two ranks did.",
     () => Lexicon.text("A young {{r1}} asks how you've lived so long. You give an honest answer and watch them stop listening halfway."),
-    () => "The people who came up with you're mostly names on a wall now. You know the wall well enough to find each of them in the dark.",
+    () => "The people who came up with you are mostly names on a wall now. You know the wall well enough to find each of them in the dark.",
     () => "There's a chair in the control room that everyone leaves empty for you. You never asked for that.",
   ];
 
@@ -146,14 +188,14 @@
   });
   Hooks.on("draw", (s, ev) => {
     if (s.seed != null) return;
-    if (!ev.scripted || ev.ambient && ev.id !== ID) memory.events[ev.id] = memory.life;
+    if (!ev.scripted || ev.ambient && ev.id !== ID || KNOWN[ev.id]) memory.events[ev.id] = memory.life;
     if (ev.variants?.length) {
       const read = memory.texts[ev.id] ?? [], i = s.currentVariant ?? 0;
       memory.texts[ev.id] = read.includes(i) ? (read.length > ev.variants.length ? [i] : read) : [...read, i];
     }
     keep();
   });
-  const LIVES = 3, FROM_RANK = 2;
+  const LIVES = 3, FROM_RANK = 1;
   Hooks.on("stale", (s, ev) => {
     if (s.seed != null || s.rank < FROM_RANK) return false;
     const ago = memory.life - (memory.events[ev.id] ?? -99);
@@ -183,11 +225,17 @@
     return ago === 0 || ago > 2 || follows || Engine.isOffer(ev) ? w : w * 0.1;
   });
 
+  /* A scene where nothing can be lost: a visit, a talk, an old neighbour. After
+     two of them running, the next one had better have teeth. */
+  const calm = ev => !ev.choices.some(c => [c, c.success, c.failure].some(b => b?.effects?.kill || b?.effects?.death) || c.check?.fatal != null);
+  Hooks.on("choose", (s, ev) => { if (!ev.scripted) s.calm = calm(ev) ? (s.calm ?? 0) + 1 : 0; });
+  Hooks.on("weight", (w, s, ev) => (s.calm ?? 0) >= 2 && !Engine.isOffer(ev) && calm(ev) ? w * 0.08 : w);
+
   const KNOWN = {
     sl_solstice: Lexicon.text("Then the {{noon}} comes, and the cold, and you wake up in the {{farside}}."),
     sl_return: Lexicon.text("You came home through {{a crossing}}, on your knees, on cold concrete, and the {{caller}} wrote one word on the inside of your eyelids: {{r1}}."),
   };
-  Hooks.on("skipStep", (s, ev) => s.seed == null && memory.life > 1 ? KNOWN[ev.id] : null);
+  Hooks.on("skipStep", (s, ev) => s.seed == null && memory.events[ev.id] < memory.life ? KNOWN[ev.id] : null);
 
   Pack.add({ id: "pacing", events: [
 {
@@ -215,11 +263,11 @@
     { label: "Went looking for the next {{well}}.", effects: { seek: true },
       text: "You read every report, walk every rumour to its end, and train for what you expect to find there. In the end you find it." },
     { label: "Kept my body and my blade ready.", effects: { stats: { vitality: 2, willpower: 1 } },
-      text: "Every morning, the same yard, the same hour. You outlive three training dummies and one instructor." },
+      text: "{quiet answer 1}" },
     { label: "Looked after the people I still have.", effects: { stats: { tether: 1, renown: 2 }, org: { grow: 1 } },
-      text: "Birthdays. Funerals. A roof that needed fixing. You're there for more of them than anyone expected of you." },
+      text: "{quiet answer 2}" },
     { label: "Studied what I am.", effects: { stats: { essence: 2, perception: 1 } },
-      text: "You sit with your own {{core}} until you can tell its moods apart. It has more of them than you do." },
+      text: "{quiet answer 3}" },
   ],
 },
   ] });

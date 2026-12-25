@@ -60,7 +60,7 @@
     /* A deadly roll passed by one or two points is the kind of day people
        remember. */
     const ri = out?.rollInfo;
-    if (ri && out.ok && ri.margin <= 1 && ev && ev.choices.some(c => c.check?.fatal != null))
+    if (ri && out.ok && ri.need >= 5 && ri.margin <= 1 && ev && ev.choices.some(c => c.check?.fatal != null))
       write(s, `Lived through "${ev.title}" by ${ri.margin === 0 ? "nothing at all" : "a hair"}.`);
     s._chron = b;
   }

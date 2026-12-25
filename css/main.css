@@ -222,7 +222,9 @@ body.in-game .theme-toggle{display:none}
 
 /* ---------- game: phone header ---------- */
 .hud{display:flex;align-items:center;gap:12px;padding:16px 0 4px}
-.hud-stats{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hud-stats{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.hud-stats .stat{flex-direction:column;gap:2px}
+.hud-stats .stat-k{font-size:12px}
 
 /* ---------- game: the scene ---------- */
 .play{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 0 8px;animation:fade .35s ease}
@@ -231,7 +233,7 @@ body.in-game .theme-toggle{display:none}
 .scene{display:flex;flex-direction:column;gap:10px;padding:12px 12px 14px}
 /* Reserved for the scene's own picture, to come. Until then, the eclipse. */
 .scene-visual{
-  height:176px;flex:none;border:1px solid var(--bone);border-radius:999px 999px 0 0;overflow:hidden;
+  height:112px;flex:none;border:1px solid var(--bone);border-radius:999px 999px 0 0;overflow:hidden;
   background:radial-gradient(circle at 50% 58%, var(--void) 0 24%, var(--gold) 25%, var(--red) 28%, var(--red-deep) 40%, transparent 56%), var(--bg-2);
 }
 .scene-kicker{font-family:var(--f-sc);font-size:14px;letter-spacing:2px;color:var(--gold);text-align:center}
@@ -269,7 +271,7 @@ body.in-game .theme-toggle{display:none}
 .ability-name{display:block;font:400 16px/1.2 var(--f-sc)}
 .ability-meta{display:block;font-size:14px;line-height:1.25;color:var(--ink-dim);margin-top:2px}
 
-.outcome{display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.45;color:var(--ink-body);animation:fade .3s ease}
+.outcome{display:flex;flex-direction:column;gap:10px;background:var(--bg);font-size:17px;line-height:1.45;color:var(--ink-body);animation:fade .3s ease}
 .roll{display:flex;align-items:center;gap:14px;padding:12px 0 0;border-top:1px solid var(--line)}
 .roll .vortex{width:56px;height:56px;-webkit-mask:none;mask:none;background:repeating-radial-gradient(circle, var(--bg-2) 0 2px, var(--gold) 2px 3px)}
 .roll .vortex-core{width:36px;height:36px;font-size:18px}
@@ -285,6 +287,9 @@ body.in-game .theme-toggle{display:none}
 .term-tip{position:absolute;z-index:50;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:10px 14px;background:var(--bg-2);border:1px solid var(--gold);color:var(--ink-body);font-size:16px;line-height:1.4;animation:fade .15s ease}
 .term-tip b{font-family:var(--f-sc);font-weight:400;color:var(--gold);margin-right:4px}
 .outcome .note{font-size:15px;color:var(--ink-dim)}
+.fallen{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid var(--red-text);background:var(--bg-2)}
+.fallen .label-sc{color:var(--red-text)}
+.fallen b{font-family:var(--f-title);font-weight:400;font-size:28px;line-height:1;color:var(--ink-title)}
 .deltas{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-sc);font-size:15px}
 .delta.up{color:var(--gold)} .delta.down{color:var(--red-text)}
 .next:empty{display:none}
@@ -292,7 +297,7 @@ body.in-game .theme-toggle{display:none}
 /* ---------- game: phone tab bar ---------- */
 .tabbar{
   position:sticky;bottom:0;z-index:5;
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   border-top:1px solid var(--line);background:var(--bg);margin-top:6px;
   padding-bottom:env(safe-area-inset-bottom);
 }
@@ -312,7 +317,7 @@ body.in-game .theme-toggle{display:none}
 .sb-name{font-family:var(--f-sc);font-size:18px;line-height:1.15}
 .sb-sub{font-family:var(--f-sc);font-size:13px;letter-spacing:1px;color:var(--gold)}
 .sb-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.sb-stats .stat{gap:10px}
+.sb-stats .stat{flex-direction:column;gap:4px}
 .sb-stats .stat-k{font-size:14px}
 .sb-nav{display:flex;flex-direction:column;border-top:1px solid var(--line)}
 .sb-nav button{text-align:left;padding:12px 0;border-bottom:1px solid var(--line-soft);font-size:18px}
@@ -555,3 +560,9 @@ textarea.field{resize:vertical}
 .roll-sums{font-size:15px;color:var(--ink-dim)}
 .roll-sums summary{cursor:pointer;width:max-content;padding:4px 0}
 .roll-sums ul{margin:2px 0 0;padding:0 0 0 18px}
+
+/* What is armed says so, and so do the cards it counts for. */
+.hand-ready{margin:0;font-size:15px;color:var(--gold)}
+.tarot:not(:disabled):has(.tarot-armed:not(:empty)){border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.sheet-quit{margin:28px 0 0;text-align:left}
+.sheet-quit .btn{width:auto;padding:8px 16px;font-size:15px;color:var(--red-text)}

@@ -32,7 +32,7 @@
   });
 
   const bench = (o) => ({
-    id: o.id, chapter: o.chapter, once: true, weight: 14, days: 40,
+    id: o.id, chapter: o.chapter, once: true, weight: 90, days: 40,
     requires: { fragments: { min: o.cost } },
     title: o.title, text: o.text,
     choices: [
@@ -63,7 +63,7 @@ bench({ id: "cf_bench_1", chapter: "awakened", cost: 8, dc: 12, echo: "paper_hou
   reforged: "She heats it over a flame with no colour, and taps it, and listens, and taps it again. \"It was tired,\" says Tove Haldane. \"Nobody ever lets them get their breath back.\"",
   fed: "You swallow them one at a time, sitting on her step. Each of them was something that wanted to live. You're sick in her yard afterwards, and stronger.",
   kept: "\"Sensible,\" Tove Haldane says, and gives you back your {{cinders}} in a twist of paper, like sweets. You notice that there's one more than you came in with." }),
-bench({ id: "cf_bench_2", chapter: "ascended", cost: 20, dc: 18, echo: "glass_warden", feed: 5,
+bench({ id: "cf_bench_2", chapter: "ascended", cost: 14, dc: 18, echo: "glass_warden", feed: 5,
   title: "The Glazier",
   text: "Every window in the old quarter was made by Leopold Szabo, who is {{a r2}}, and who hates fighting so much that he took up the slowest trade he could find.\n\n\"People bring me {{cinders}} and ask for swords,\" he says. \"I do windows. But a window is a kind of guard, if you think about it.\" He has been thinking about it for forty years. There's a shape under a sheet at the back of the workshop, nine feet tall, and it's only missing the {{cinders}} in your bag.",
   make: "Finish the thing under the sheet.",
@@ -72,7 +72,7 @@ bench({ id: "cf_bench_2", chapter: "ascended", cost: 20, dc: 18, echo: "glass_wa
   reforged: "He sets it in glass for a night and breaks it out in the morning. It comes back quicker, and it rings a little. \"They only want somewhere quiet to stand,\" says Leopold.",
   fed: "He gives you a room with no windows to do it in. You come out after two days. He has cleaned your boots and drawn your portrait, and in the portrait your eyes are a different colour, and he's right.",
   kept: "\"Then I will wait,\" says Leopold Szabo, and draws the sheet back up over it, as you would for a child." }),
-bench({ id: "cf_bench_3", chapter: "transcendent", cost: 40, dc: 25, echo: "brass_twin", feed: 8,
+bench({ id: "cf_bench_3", chapter: "transcendent", cost: 28, dc: 25, echo: "brass_twin", feed: 8,
   title: "A Commission",
   text: "Benno Attwell makes likenesses of {{r3s}}. He has no mark, he's seventy-nine, and he has turned down two of the {{houses}} because he didn't like the way they sat.\n\nHe walks round you twice. \"I could do you,\" he says. \"In brass. One that walks, and fights. You would need to give up a good deal of what you've been carrying.\"\n\nHe means the {{cinders}}. You think he does, anyway.",
   make: "Sit for him.",

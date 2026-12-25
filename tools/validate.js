@@ -72,7 +72,7 @@ for (const e of EVENTS) {
       const kills = ex.every(x => x.kind === "death" || x.kind === "fatal") && ex.length > 0;
       if (!leads && !kills) P("ERROR", e.id, `choice ${i} ("${String(c.label).slice(0, 40)}") is a dead end inside a scripted chain`);
       // A check with success/failure branches must lead onward on BOTH sides.
-      if (c.check && !c.effects?.goto && !c.effects?.chapter && !c.effects?.rank) {
+      if (c.check && !c.effects?.goto && !c.effects?.chapter && !c.effects?.rank && !c.effects?.nightmare) {
         const sOK = c.success?.effects && (c.success.effects.goto || c.success.effects.chapter || c.success.effects.rank);
         // A failure that kills is a way out too: an Ordeal ends in conquest or death.
         const fOK = c.failure?.effects && (c.failure.effects.goto || c.failure.effects.chapter || c.failure.effects.rank || c.failure.effects.death);

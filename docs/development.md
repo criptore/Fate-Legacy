@@ -80,7 +80,7 @@ the odds of passing, from `Engine.odds()`; hints are off by default (player
 feedback).
 
 Phones get a header (age vortex + VIT/WIL/PER/ESS rings) and a tab bar
-(Story, Status, Guide, Abandon). From 1180px wide the same entries move to
+(Story, Status, Guide). From 1180px wide the same entries move to
 a sidebar with the last two chronicle lines, the scene and the cards sit
 side by side, and Status opens as a full page (`.fiche`) beside the
 sidebar. Inside an Ordeal (`body.in-trial`, from `s.currentTrial`) the
@@ -154,14 +154,16 @@ registered with `Pack.add` or `Hooks.on`, and loaded through its own slot in
 ```
 
 **What a check needs.** Every rank has a level its duties are written for (`PAR`
-in `js/engine.js`), whoever is asking. A check carries how hard it is as a number
-on the die: for `dcSelf` checks that is `dc` itself, for the others 5 or so, plus
+in `js/engine.js`, one row per attribute: Willpower grows much faster than
+Vitality), whoever is asking. A check carries how hard it is as a number
+on the die: for `dcSelf` checks that is `dc` itself, for the others 6 or 7, plus
 or minus how far their dc is from what duty usually asks at that rank (`USUAL`).
-Every `SPREAD` points of attribute above the level take one off that number and
-every `SPREAD` below add one, from 2 to 9. So an attribute the player raised makes
+Every few points of attribute above the level (`spreadOf`) take one off that number
+and every few below add one, from 2 to 9. So an attribute the player raised makes
 cards clearly easy, and one they neglected makes them dangerous. Until v0.8.0 the
 bar followed the attribute, and growing bought nothing. Tools, Gifts and mods
-are added after it. A 1 always fails.
+are added after it. A 1 always fails, but when a 2 would be enough there is no roll, unless the choice can kill (then it needs a 3):
+the choice simply works, and says so. Misses are counted from the number on the card.
 
 The last roll of an Ordeal is the exception: it is measured against the player
 (`docs/content/groundwork.md`).

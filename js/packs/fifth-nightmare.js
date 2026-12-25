@@ -81,13 +81,13 @@ Pack.add({
   patch() {
     /* Came out of both trials whole: the rarest thing in the game. */
     Hooks.on("choose", (s, ev) => {
-      if (ev.id === "fv_resolve" && !s.flags.includes("fifth_changed") && !s.flags.includes("still_yourself"))
+      if (/^f[vs]_resolve$/.test(ev.id) && !s.flags.includes("fifth_changed") && !s.flags.includes("still_yourself"))
         s.flags.push("still_yourself");
     });
-    Hooks.on("text", (str, s) => s?.current === "fv_resolve" && s.flags?.includes("fifth_changed") && str?.startsWith("The door closes")
-      ? str + "\n\nYou remember your whole life. You just can't remember why some of it used to make you cry."
-      : s?.current === "fv_resolve" && str?.startsWith("The door closes")
-        ? str + "\n\nYou try humming the song from your kitchen. It's still there. So are you."
-        : str);
+    const OUT = { fv_resolve: /^The door closes/, fs_resolve: /^It gets light/ };
+    const WHOLE = { fv_resolve: "You try humming the song from your kitchen. It's still there. So are you.",
+      fs_resolve: "You can still hear her calling up the stairs. It's the real one, this time." };
+    Hooks.on("text", (str, s) => !OUT[s?.current]?.test(str ?? "") ? str
+      : str + "\n\n" + (s.flags?.includes("fifth_changed") ? "You remember your whole life. You just can't remember why some of it used to make you cry." : WHOLE[s.current]));
   },
 });

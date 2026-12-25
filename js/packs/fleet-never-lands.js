@@ -87,7 +87,7 @@ Pack.add({
 {
   id:"tn3_3", scripted:true, once:true, days:60, fixedTime:true,
   title:"The Endless Fleet",
-  text:"The storm is faster than the ships now. It will catch you before the end of the year.\n\nEveryone has a different idea. Ines wants to turn round and take the shore back. Another one wants to kill the Shepherd, so that the fleet can go where it likes. Josef has stopped talking to anybody. He's building something at the bottom of the flagship.\n\nHowever it goes, the fleet has to stop running. That's what ends this {{trial}}.",
+  text:"The storm is faster than the ships now. It will catch you before the end of the year.\n\nEveryone has a different idea. A captain called Ines wants to turn round and take the shore back. Another one wants to kill the Shepherd, so that the fleet can go where it likes. Josef, who cooks on your ship and who used to draw maps, has stopped talking to anybody. He's building something at the bottom of the flagship.\n\nHowever it goes, the fleet has to stop running. That's what ends this {{trial}}.",
   choices:[
     { label:"Turn the whole fleet round and take back the shore.", requires:{ flags:{ any:["fleet_shore", "fleet_council"] } }, hint:"Willpower. Ten thousand ships have to follow you.",
       check:{ stat:"willpower", dc:6, dcSelf:true, fatal:2, fatalKind:"nightmare",
@@ -111,7 +111,7 @@ Pack.add({
       check:{ stat:"cunning", dc:8, dcSelf:true, fatal:2, fatalKind:"nightmare",
         fatalText:"You sail for a year and the horizon never changes. Then the storm finds you, all alone.",
         fatalCause:"Lost at sea, trying to sail away from the Endless Fleet." },
-      success:{ text:"You sail for a year, and then you see black clouds ahead of you. You've come round to the far side of the storm.\n\nThe thing in the shore is reaching out after the fleet with everything it has. It isn't looking behind it. You drop anchor very quietly.", effects:{ stats:{ cunning:4, renown:6 }, kill:{ rank:4, size:1 }, flags:{ add:["made_landfall"] }, goto:"tn_resolve" } },
+      success:{ text:"You sail for a year, and then you see black clouds ahead of you. You've come round to the far side of the storm.\n\nThe thing in the shore is reaching out after the fleet with everything it has. It isn't looking behind it. You drop anchor very quietly.", effects:{ stats:{ cunning:4, renown:6 }, kill:{ rank:4, size:1 }, flags:{ add:["left_the_fleet"] }, goto:"tn_resolve" } },
       failure:{ text:"You get back just in time to see the others finish it without you. You get your rank all the same. Nobody says goodbye to you.", effects:{ stats:{ vitality:-6, renown:-5 }, goto:"tn_resolve" } } },
   ]
 },

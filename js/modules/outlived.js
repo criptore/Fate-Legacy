@@ -28,7 +28,7 @@
   id: "ol_question", scripted: true, ambient: true, once: true, days: 20,
   requires: { chapter: ["awakened", "ascended", "transcendent"] },
   title: "What Happened to the Others",
-  text: "A primary school has asked you to come and talk about your First {{trial}}. There are eleven children, on very small chairs. You tell them how you hid, and waited, and got out alive.\n\nA boy called Wen, with tape on his glasses, puts his hand up.\n\n\"You said there were other people in there,\" he says. \"What happened to them?\"",
+  text: "A primary school has asked you to come and talk about your First {{trial}}. There are nine children, on very small chairs. You tell them how you hid, and waited, and got out alive.\n\nA boy called Wen, with tape on his glasses, puts his hand up.\n\n\"You said there were other people in there,\" he says. \"What happened to them?\"",
   choices: [
     { label: "\"They died. I could have tried to help, and I didn't.\"", effects: { stats: { willpower: 3, renown: -2 }, flags: { add: ["said_it_plainly"] } },
       text: "Nobody moves. The teacher looks at the clock. Wen thinks about it. \"Would you try now?\" he says. You say yes, and you mean it. You've never said any of this out loud before." },

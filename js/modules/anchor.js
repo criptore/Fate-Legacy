@@ -132,6 +132,8 @@
       "It's an old man with a goat. He looks at you for a long time. \"My grandmother used to tell a story,\" he says. \"Somebody came for the throne, and never got there.\"\n\nHe walks with you as far as the crossroads. By the evening there are forty people walking with you. They want to see if you get there this time."],
     fv_1: ["fifth_held", "Tell it that you've died here once, and what happened next.",
       "It says that it did fine without you. You tell it which of the voices went quiet first.\n\nIt doesn't answer for a long time. It had thought that everything would be easier once you were gone. You were there for the first minute of it, and you tell it the truth: nobody was in charge, and all those people were frightened."],
+    fs_1: ["fifth_held", "Don't get up when you're called.",
+      "Last time you ate the breakfast. This time you stay where you are, with your eyes shut, and you listen to the voice at the bottom of the stairs.\n\nIt calls you four times. The fourth time it forgets to sound like anybody. You put your shoes on then, and go down, and there isn't any kitchen."],
     sx_1: ["sx_understood", "Tell the old woman what dying is like.",
       "You're the only person in this world who can. You sit down on the edge of the bed and tell her. You don't make it sound better than it was, or worse.\n\n\"Is that all?\" she says. Nobody has heard her speak for ten thousand years. Her son has to go and stand by the window. She pats your hand, and asks if you'll be here when it happens."],
   };

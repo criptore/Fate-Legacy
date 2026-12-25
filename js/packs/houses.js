@@ -61,7 +61,7 @@
   /* What the children of the house are told about whoever founded it: true
      things, out of the record of that life. */
   const LEFT_BY = {
-    age: "They died of old age, in their own bed",
+    age: "They lived until they were too old to go on, which hardly anybody in the family has managed since",
     laid_down: "One day they retired, moved to the coast, and never came back",
     nightmare: Lexicon.text("They went into {{a trial}} and never came out. The family still lights a lamp by the door every night"),
     gate: Lexicon.text("They were killed at {{a rift}}. There's a photograph of the street in the hall"),

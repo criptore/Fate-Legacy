@@ -20,3 +20,18 @@ text says so. Passing both cleanly earns *Still You*.
 ## Numbers
 6000 runs from the first test at Archon stats, random choices: 14% become
 Luminaries, 86% die. A little over half of the winners pass both tests cleanly.
+
+## The other one: The Last Fire
+
+`js/packs/last-winter.js`. The game deals the one you have not seen lately. Same
+rules, two other tests.
+
+**Alone (`fs_1`).** You wake up at seventeen and none of it ever happened. Hold on
+to the worst thing you know, find what is wrong with the house, or write the
+truth in an exam.
+
+**Together (`fs_2`).** The only other people who got this far, from worlds that
+are gone, sit round a fire that burns what you give it. Give more, get them to
+find something they had forgotten, or put it out.
+
+Both packs share the flags `fifth_held`, `fifth_changed` and `fifth_led`.
